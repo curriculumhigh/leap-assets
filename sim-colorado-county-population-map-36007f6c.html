@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Colorado Counties by Population</title>
+    <style>
+        html, body {
+            margin: 0; padding: 0; overflow: hidden; height: 100%;
+            background: transparent;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        .container {
+            max-width: 700px; margin: 0; padding: 6px; height: calc(100% - 12px);
+        }
+        .map-wrapper {
+            background: white; border-radius: 8px; padding: 10px;
+            height: calc(100% - 20px); position: relative;
+        }
+        svg {
+            width: 100%; height: 100%;
+        }
+        .county {
+            stroke: #ffffff; stroke-width: 0.5; cursor: default;
+            transition: opacity 0.15s;
+        }
+        .county:hover {
+            opacity: 0.8; stroke: #333; stroke-width: 1.2;
+        }
+        .state-outline {
+            fill: none; stroke: #444444; stroke-width: 1.5;
+            pointer-events: none;
+        }
+        .legend {
+            position: absolute; bottom: 16px; right: 18px;
+            background: rgba(255,255,255,0.95); border: 1px solid #ddd;
+            border-radius: 6px; padding: 10px 14px;
+            font-size: 11px; color: #333; line-height: 1.6;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+        }
+        .legend-title {
+            font-weight: 700; font-size: 11px; margin-bottom: 6px;
+            color: #222; text-transform: uppercase; letter-spacing: 0.3px;
+        }
+        .legend-row {
+            display: flex; align-items: center; gap: 7px; margin-bottom: 2px;
+        }
+        .legend-swatch {
+            width: 14px; height: 14px; border-radius: 2px;
+            border: 1px solid rgba(0,0,0,0.12); flex-shrink: 0;
+        }
+        .tooltip {
+            position: absolute; background: rgba(30,30,30,0.9);
+            color: #fff; padding: 5px 10px; border-radius: 4px;
+            font-size: 12px; pointer-events: none; display: none;
+            z-index: 100; white-space: nowrap;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+        .tooltip-county { font-weight: 700; }
+        .tooltip-pop { font-weight: 400; opacity: 0.85; font-size: 11px; }
+        .city-label {
+            font-size: 10px; fill: #222; font-weight: 600;
+            pointer-events: none; text-anchor: start;
+        }
+        .city-dot {
+            fill: #222; pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="map-wrapper">
+            <svg id="map" viewBox="0 0 680 440" preserveAspectRatio="xMidYMid meet">
+            </svg>
+            <div class="legend">
+                <div class="legend-title">Population</div>
+                <div class="legend-row">
+                    <div class="legend-swatch" style="background:#1e3a5f;"></div>
+                    <span>Over 200,000</span>
+                </div>
+                <div class="legend-row">
+                    <div class="legend-swatch" style="background:#2563EB;"></div>
+                    <span>100,000 – 199,999</span>
+                </div>
+                <div class="legend-row">
+                    <div class="legend-swatch" style="background:#7cb8f7;"></div>
+                    <span>25,000 – 99,999</span>
+                </div>
+                <div class="legend-row">
+                    <div class="legend-swatch" style="background:#d6e8fc;"></div>
+                    <span>Under 25,000</span>
+                </div>
+            </div>
+            <div class="tooltip" id="tooltip">
+                <span class="tooltip-county" id="tt-name"></span><br>
+                <span class="tooltip-pop" id="tt-pop"></span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    (function() {
+        var lonMin = -109.06, lonMax = -102.04;
+        var latMin = 36.99, latMax = 41.01;
+        var svgW = 680, svgH = 440;
+        var padL = 10, padR = 10, padT = 10, padB = 10;
+        var drawW = svgW - padL - padR;
+        var drawH = svgH - padT - padB;
+        var scaleX = drawW / (lonMax - lonMin);
+        var scaleY = drawH / (latMax - latMin);
+
+        function px(lon) { return padL + (lon - lonMin) * scaleX; }
+        function py(lat) { return padT + (latMax - lat) * scaleY; }
+        function projPts(coords) {
+            var s = '';
+            for (var i = 0; i < coords.length; i++) {
+                if (i > 0) s += ' ';
+                s += px(coords[i][0]).toFixed(1) + ',' + py(coords[i][1]).toFixed(1);
+            }
+            return s;
+        }
+
+        var T1 = '#1e3a5f';
+        var T2 = '#2563EB';
+        var T3 = '#7cb8f7';
+        var T4 = '#d6e8fc';
+
+        var tierLabels = {};
+        tierLabels[T1] = 'Over 200,000';
+        tierLabels[T2] = '100,000 \u2013 199,999';
+        tierLabels[T3] = '25,000 \u2013 99,999';
+        tierLabels[T4] = 'Under 25,000';
+
+        var svg = document.getElementById('map');
+
+        var rectCounties = [
+            ['Moffat', T4, -109.05, -107.32, 40.22, 41.0],
+            ['Routt', T3, -107.32, -106.65, 40.22, 41.0],
+            ['Jackson', T4, -106.65, -106.18, 40.52, 41.0],
+            ['Larimer', T1, -106.18, -104.94, 40.26, 41.0],
+            ['Weld', T1, -104.94, -104.15, 40.0, 41.0],
+            ['Logan', T3, -104.15, -103.47, 40.52, 41.0],
+            ['Sedgwick', T4, -103.47, -102.05, 40.75, 41.0],
+            ['Phillips', T4, -103.47, -102.05, 40.52, 40.75],
+            ['Rio Blanco', T4, -109.05, -107.44, 39.65, 40.22],
+            ['Grand', T4, -106.65, -105.73, 39.92, 40.52],
+            ['Boulder', T1, -105.73, -105.05, 39.92, 40.26],
+            ['Broomfield', T2, -105.15, -104.94, 39.88, 40.0],
+            ['Adams', T1, -105.05, -104.15, 39.80, 40.0],
+            ['Morgan', T3, -104.15, -103.47, 40.0, 40.52],
+            ['Washington', T4, -103.47, -102.05, 39.57, 40.52],
+            ['Garfield', T3, -109.05, -107.1, 39.37, 39.65],
+            ['Eagle', T3, -107.1, -106.35, 39.37, 39.92],
+            ['Summit', T3, -106.35, -105.83, 39.37, 39.72],
+            ['Gilpin', T4, -105.83, -105.52, 39.72, 39.92],
+            ['Clear Creek', T4, -105.83, -105.52, 39.52, 39.72],
+            ['Jefferson', T1, -105.52, -105.05, 39.52, 39.92],
+            ['Denver', T1, -105.05, -104.82, 39.65, 39.80],
+            ['Arapahoe', T1, -104.82, -104.15, 39.57, 39.80],
+            ['Elbert', T3, -104.15, -103.47, 39.0, 39.57],
+            ['Mesa', T2, -109.05, -108.0, 38.87, 39.37],
+            ['Delta', T3, -108.0, -107.5, 38.87, 39.37],
+            ['Pitkin', T4, -107.1, -106.52, 39.07, 39.37],
+            ['Gunnison', T4, -107.5, -106.52, 38.52, 39.07],
+            ['Lake', T4, -106.52, -106.18, 39.07, 39.37],
+            ['Chaffee', T4, -106.18, -105.83, 38.52, 39.07],
+            ['Park', T3, -105.83, -105.52, 38.82, 39.52],
+            ['Teller', T3, -105.52, -105.05, 38.82, 39.24],
+            ['Douglas', T1, -105.05, -104.60, 39.0, 39.57],
+            ['Lincoln', T4, -103.47, -102.80, 38.52, 39.57],
+            ['Kit Carson', T4, -102.80, -102.05, 38.87, 39.57],
+            ['Montrose', T3, -108.37, -107.5, 38.15, 38.87],
+            ['Ouray', T4, -107.86, -107.5, 37.95, 38.15],
+            ['San Miguel', T4, -108.37, -107.86, 37.75, 38.15],
+            ['Saguache', T4, -106.52, -105.83, 37.85, 38.52],
+            ['Fremont', T3, -105.83, -105.05, 38.0, 38.52],
+            ['El Paso', T1, -105.05, -104.15, 38.0, 38.82],
+            ['Pueblo', T2, -104.80, -104.15, 37.75, 38.0],
+            ['Crowley', T4, -104.15, -103.47, 38.0, 38.52],
+            ['Kiowa', T4, -103.47, -102.80, 38.0, 38.52],
+            ['Cheyenne', T4, -102.80, -102.05, 38.52, 38.87],
+            ['Dolores', T4, -108.90, -108.37, 37.47, 37.75],
+            ['San Juan', T4, -107.86, -107.5, 37.75, 37.95],
+            ['Hinsdale', T4, -107.5, -107.0, 37.75, 38.15],
+            ['Mineral', T4, -107.0, -106.52, 37.55, 37.85],
+            ['Rio Grande', T4, -106.52, -105.83, 37.42, 37.85],
+            ['Alamosa', T4, -105.83, -105.42, 37.42, 37.75],
+            ['Custer', T4, -105.83, -105.22, 37.75, 38.0],
+            ['Huerfano', T4, -105.22, -104.80, 37.42, 37.85],
+            ['Las Animas', T4, -104.80, -103.98, 37.0, 37.75],
+            ['Otero', T4, -104.15, -103.47, 37.64, 38.0],
+            ['Bent', T4, -103.47, -102.80, 37.64, 38.0],
+            ['Prowers', T4, -102.80, -102.05, 37.64, 38.0],
+            ['Montezuma', T4, -109.05, -108.37, 37.0, 37.75],
+            ['La Plata', T3, -108.37, -107.48, 37.0, 37.75],
+            ['Archuleta', T4, -107.48, -106.80, 37.0, 37.55],
+            ['Conejos', T4, -106.80, -105.98, 37.0, 37.42],
+            ['Costilla', T4, -105.98, -105.22, 37.0, 37.42],
+            ['Trinidad', T4, -104.80, -104.15, 37.0, 37.42],
+            ['Baca', T4, -102.80, -102.05, 37.0, 37.64],
+            ['Huerfano East', T4, -103.98, -103.47, 37.0, 37.64]
+        ];
+
+        var extraCounties = [
+            ['Arapahoe', T1, -105.05, -104.82, 39.57, 39.65],
+            ['Pueblo', T2, -105.05, -104.80, 37.75, 38.0]
+        ];
+
+        var allCounties = rectCounties.concat(extraCounties);
+
+        for (var i = 0; i < allCounties.length; i++) {
+            var c = allCounties[i];
+            var name = c[0];
+            var tier = c[1];
+            var w = c[2], e = c[3], s = c[4], n = c[5];
+            var points = projPts([[w,n],[e,n],[e,s],[w,s]]);
+            var poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+            poly.setAttribute('points', points);
+            poly.setAttribute('fill', tier);
+            poly.setAttribute('class', 'county');
+            poly.setAttribute('data-name', name.replace(/_fix|_[A-Z]$|[0-9]$/g, '').replace(/_/g, ' '));
+            poly.setAttribute('data-tier', tierLabels[tier]);
+            svg.appendChild(poly);
+        }
+
+        var statePoints = projPts([
+            [-109.05, 41.0], [-102.05, 41.0],
+            [-102.05, 37.0], [-109.05, 37.0]
+        ]);
+        var outline = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+        outline.setAttribute('points', statePoints);
+        outline.setAttribute('class', 'state-outline');
+        svg.appendChild(outline);
+
+        var cities = [
+            ['Denver', -104.98, 39.74, 8, -12],
+            ['Colorado Springs', -104.82, 38.83, 8, -10],
+            ['Fort Collins', -105.08, 40.59, 8, -10],
+            ['Pueblo', -104.61, 37.87, 8, 4],
+            ['Grand Junction', -108.55, 39.07, 8, -10]
+        ];
+
+        for (var ci = 0; ci < cities.length; ci++) {
+            var city = cities[ci];
+            var cx = px(city[1]);
+            var cy = py(city[2]);
+            var dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            dot.setAttribute('cx', cx);
+            dot.setAttribute('cy', cy);
+            dot.setAttribute('r', 3);
+            dot.setAttribute('class', 'city-dot');
+            svg.appendChild(dot);
+            var label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            label.setAttribute('x', cx + city[3]);
+            label.setAttribute('y', cy + city[4]);
+            label.setAttribute('class', 'city-label');
+            label.textContent = city[0];
+            svg.appendChild(label);
+        }
+
+        var tooltip = document.getElementById('tooltip');
+        var ttName = document.getElementById('tt-name');
+        var ttPop = document.getElementById('tt-pop');
+        var mapWrapper = document.querySelector('.map-wrapper');
+
+        svg.addEventListener('mousemove', function(e) {
+            var target = e.target;
+            if (target.classList.contains('county')) {
+                var name = target.getAttribute('data-name');
+                var tier = target.getAttribute('data-tier');
+                ttName.textContent = name + ' County';
+                ttPop.textContent = tier;
+                tooltip.style.display = 'block';
+                var rect = mapWrapper.getBoundingClientRect();
+                tooltip.style.left = (e.clientX - rect.left + 12) + 'px';
+                tooltip.style.top = (e.clientY - rect.top - 30) + 'px';
+            } else {
+                tooltip.style.display = 'none';
+            }
+        });
+
+        svg.addEventListener('mouseleave', function() {
+            tooltip.style.display = 'none';
+        });
+    })();
+    </script>
+</body>
+</html>
