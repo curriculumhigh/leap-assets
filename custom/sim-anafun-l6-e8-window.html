@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Norman window</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 500px; margin: 0 auto; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+        #board, #board * { cursor: default !important; }
+        #board .JXGtext { pointer-events: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+    (function () {
+        // Static diagram: no axes, no grid, no interaction. Built only at nonzero size; rebuilt on resize.
+        var BB = [-2.5, 3.05, 2.5, -0.85];
+        var INK = '#222222', CYAN = '#0EA5E9', MEAS = '#3B82F6';
+        var board = null, lastW = 0, lastH = 0;
+        var el = document.getElementById('board');
+        JXG.Options.elements.highlight = false;
+        JXG.Options.text.highlight = false;
+        JXG.Options.point.showInfobox = false;
+
+        function px(n) { return n / board.unitX; }
+        function py(n) { return n / board.unitY; }
+        function seg(a, b, o) {
+            var at = { strokeColor: INK, strokeWidth: 1.8, fixed: true, highlight: false };
+            for (var k in o) { at[k] = o[k]; }
+            return board.create('segment', [a, b], at);
+        }
+        function dashed(a, b) { return seg(a, b, { strokeColor: CYAN, strokeWidth: 1.2, dash: 2 }); }
+        // Dimension marker: thin measurement line with short perpendicular end ticks (screen px).
+        function dim(a, b) {
+            seg(a, b, { strokeColor: MEAS, strokeWidth: 1.0 });
+            var dx = b[0] - a[0], dy = b[1] - a[1], L = Math.sqrt(dx * dx + dy * dy);
+            var nx = -dy / L, ny = dx / L, t = 5;
+            [a, b].forEach(function (p) {
+                seg([p[0] + px(t) * nx, p[1] + py(t) * ny], [p[0] - px(t) * nx, p[1] - py(t) * ny],
+                    { strokeColor: MEAS, strokeWidth: 1.0 });
+            });
+        }
+        // Plain-text label; ital=true for variable letters. Offset (dx, dy) in screen px.
+        function lab(x, y, s, ital, dx, dy, o) {
+            var st = 'font-family: "Times New Roman", serif;' + (ital ? ' font-style: italic;' : '');
+            var at = { fixed: true, highlight: false, fontSize: 17, color: INK, anchorX: 'middle', anchorY: 'middle',
+                       display: 'html', cssStyle: st, layer: 9 };
+            for (var k in o) { at[k] = o[k]; }
+            return board.create('text', [function () { return x + px(dx || 0); }, function () { return y + py(dy || 0); }, s], at);
+        }
+        function dot(x, y) {
+            return board.create('point', [x, y], { name: '', withLabel: false, size: 3, fillColor: INK, strokeColor: INK,
+                fixed: true, highlight: false, showInfobox: false, layer: 9 });
+        }
+
+        function draw() {
+            // Rectangle 2r x h with a semicircle of radius r on top (drawn with r = 1, h = 1.6).
+            var r = 1, h = 1.6;
+            seg([-r, h], [r, h], { strokeWidth: 1.0, strokeColor: '#555555' });   // diameter (thin)
+            seg([-r, 0], [r, 0]); seg([-r, 0], [-r, h]); seg([r, 0], [r, h]);
+            board.create('curve', [function (t) { return r * Math.cos(t); }, function (t) { return h + r * Math.sin(t); }, 0, Math.PI],
+                { strokeColor: INK, strokeWidth: 1.8, fixed: true, highlight: false });
+            // dashed radius at 45 degrees
+            var a = Math.PI / 4, ex = r * Math.cos(a), ey = h + r * Math.sin(a);
+            dashed([0, h], [ex, ey]);
+            dot(0, h);
+            lab(ex / 2, h + (ey - h) / 2, 'r', true, -9, 10);
+            // h: dimension along the left side
+            dim([-r - 0.28, 0], [-r - 0.28, h]);
+            lab(-r - 0.28, h / 2, 'h', true, -13, 0);
+            // 2r: dimension below the bottom side
+            dim([-r, -0.28], [r, -0.28]);
+            lab(0, -0.28, '2r', true, 0, -14);
+        }
+
+        function build(w, h) {
+            if (board) { JXG.JSXGraph.freeBoard(board); board = null; }
+            board = JXG.JSXGraph.initBoard('board', {
+                boundingbox: BB, keepAspectRatio: true, axis: false, grid: false,
+                showNavigation: false, showCopyright: false, showInfobox: false,
+                pan: { enabled: false }, zoom: { enabled: false, wheel: false }, registerEvents: false
+            });
+            board.suspendUpdate();
+            draw();
+            board.unsuspendUpdate();
+            lastW = w; lastH = h;
+        }
+        function fit() {
+            var w = el.clientWidth, h = el.clientHeight;
+            if (w < 20 || h < 20) { return; }          // hidden / zero-size iframe: wait
+            if (board && w === lastW && h === lastH) { return; }
+            build(w, h);
+        }
+        if (window.ResizeObserver) { new ResizeObserver(fit).observe(el); }
+        window.addEventListener('resize', fit);
+        window.addEventListener('load', fit);
+        fit();
+    })();
+    </script>
+</body>
+</html>

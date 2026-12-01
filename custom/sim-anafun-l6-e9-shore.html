@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beach rescue</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 500px; margin: 0 auto; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+        #board, #board * { cursor: default !important; }
+        #board .JXGtext { pointer-events: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+    (function () {
+        // Static diagram: no axes, no grid, no interaction. Built only at nonzero size; rebuilt on resize.
+        var BB = [-22, 146, 232, -64];
+        var INK = '#222222', CYAN = '#0EA5E9', MEAS = '#3B82F6';
+        var board = null, lastW = 0, lastH = 0;
+        var el = document.getElementById('board');
+        JXG.Options.elements.highlight = false;
+        JXG.Options.text.highlight = false;
+        JXG.Options.point.showInfobox = false;
+
+        function px(n) { return n / board.unitX; }
+        function py(n) { return n / board.unitY; }
+        function seg(a, b, o) {
+            var at = { strokeColor: INK, strokeWidth: 1.8, fixed: true, highlight: false };
+            for (var k in o) { at[k] = o[k]; }
+            return board.create('segment', [a, b], at);
+        }
+        function dashed(a, b) { return seg(a, b, { strokeColor: CYAN, strokeWidth: 1.2, dash: 2 }); }
+        // Dimension marker: thin measurement line with short perpendicular end ticks (screen px).
+        function dim(a, b) {
+            seg(a, b, { strokeColor: MEAS, strokeWidth: 1.0 });
+            var dx = b[0] - a[0], dy = b[1] - a[1], L = Math.sqrt(dx * dx + dy * dy);
+            var nx = -dy / L, ny = dx / L, t = 5;
+            [a, b].forEach(function (p) {
+                seg([p[0] + px(t) * nx, p[1] + py(t) * ny], [p[0] - px(t) * nx, p[1] - py(t) * ny],
+                    { strokeColor: MEAS, strokeWidth: 1.0 });
+            });
+        }
+        // Plain-text label; ital=true for variable letters. Offset (dx, dy) in screen px.
+        function lab(x, y, s, ital, dx, dy, o) {
+            var st = 'font-family: "Times New Roman", serif;' + (ital ? ' font-style: italic;' : '');
+            var at = { fixed: true, highlight: false, fontSize: 17, color: INK, anchorX: 'middle', anchorY: 'middle',
+                       display: 'html', cssStyle: st, layer: 9 };
+            for (var k in o) { at[k] = o[k]; }
+            return board.create('text', [function () { return x + px(dx || 0); }, function () { return y + py(dy || 0); }, s], at);
+        }
+        function dot(x, y) {
+            return board.create('point', [x, y], { name: '', withLabel: false, size: 3, fillColor: INK, strokeColor: INK,
+                fixed: true, highlight: false, showInfobox: false, layer: 9 });
+        }
+
+        function draw() {
+            // Top view. Horizontal: 1 unit = 1 m. Vertical drawn at 2x scale (60 m offshore -> 120 units).
+            var AX = 0, PX = 200, SY = 120, EX = 150;
+            board.create('polygon', [[-40, 0], [260, 0], [260, 200], [-40, 200]], { fillColor: '#DBEAFE', fillOpacity: 0.55,
+                borders: { visible: false }, vertices: { visible: false }, fixed: true, highlight: false, layer: 0 });
+            seg([-40, 0], [260, 0], { strokeColor: '#555555', strokeWidth: 1.5 });   // shoreline
+            lab(30, 112, 'Water', false, 0, 0, { fontSize: 14, color: '#4B5563', cssStyle: 'font-family: -apple-system, sans-serif;' });
+            lab(30, -30, 'Shore', false, 0, 0, { fontSize: 14, color: '#4B5563', cssStyle: 'font-family: -apple-system, sans-serif;' });
+            dashed([PX, 0], [PX, SY]);
+            // path A -> E (along shore) and E -> S
+            seg([AX, 0], [EX, 0], { strokeColor: '#2563EB', strokeWidth: 2.6, lastArrow: { type: 2, size: 5 } });
+            seg([EX, 0], [PX, SY], { strokeColor: '#2563EB', strokeWidth: 2.0, lastArrow: { type: 2, size: 5 } });
+            dot(AX, 0); dot(EX, 0); dot(PX, 0); dot(PX, SY);
+            lab(AX, 0, 'A', true, -4, 14);
+            lab(EX, 0, 'E', true, -12, 13);
+            lab(PX, 0, 'P', true, 12, 12);
+            lab(PX, SY, 'S', true, 13, 4);
+            lab(PX, SY / 2, '60 m', false, 30, 0);
+            // dimensions below the shoreline
+            dim([EX, -16], [PX, -16]);
+            lab((EX + PX) / 2, -16, 'x', true, 0, -12);
+            dim([AX, -44], [PX, -44]);
+            lab((AX + PX) / 2, -44, '200 m', false, 0, -13);
+        }
+
+        function build(w, h) {
+            if (board) { JXG.JSXGraph.freeBoard(board); board = null; }
+            board = JXG.JSXGraph.initBoard('board', {
+                boundingbox: BB, keepAspectRatio: true, axis: false, grid: false,
+                showNavigation: false, showCopyright: false, showInfobox: false,
+                pan: { enabled: false }, zoom: { enabled: false, wheel: false }, registerEvents: false
+            });
+            board.suspendUpdate();
+            draw();
+            board.unsuspendUpdate();
+            lastW = w; lastH = h;
+        }
+        function fit() {
+            var w = el.clientWidth, h = el.clientHeight;
+            if (w < 20 || h < 20) { return; }          // hidden / zero-size iframe: wait
+            if (board && w === lastW && h === lastH) { return; }
+            build(w, h);
+        }
+        if (window.ResizeObserver) { new ResizeObserver(fit).observe(el); }
+        window.addEventListener('resize', fit);
+        window.addEventListener('load', fit);
+        fit();
+    })();
+    </script>
+</body>
+</html>
