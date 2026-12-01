@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Two Cone-Shaped Cups</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 400px; margin: 0 auto; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-3, 19, 25, -3],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            pan: { enabled: false },
+            zoom: { enabled: false },
+            keepAspectRatio: false
+        });
+
+        var HP = { visible: false, fixed: true, name: '', showInfobox: false };
+        var COL_OUTLINE = '#555555';
+        var COL_DIM = '#DC2626';
+        var COL_FILL = '#E8EDF2';
+        var SW_OUTLINE = 2.0;
+        var SW_DIM = 1.0;
+
+        var rimY = 16;
+        var S = 0.9;
+
+        var pCx = 5.5;
+        var pR = 5 * S;
+        var pH = 12 * S;
+        var pApexY = rimY - pH;
+        var pEllRy = 1.0;
+
+        var qCx = 17;
+        var qR = 6 * S;
+        var qH = 8 * S;
+        var qApexY = rimY - qH;
+        var qEllRy = 1.1;
+
+        function drawCup(cx, r, apexY, ellRy) {
+            var glassW = r + 0.6;
+            var glassBottom = apexY - 0.4;
+            var cornerR = 1.5;
+
+            board.create('segment', [[cx - glassW, rimY + 0.2], [cx - glassW, glassBottom + cornerR]], {
+                strokeColor: COL_OUTLINE, strokeWidth: 1.5, fixed: true, highlight: false,
+                strokeOpacity: 0.5
+            });
+            board.create('segment', [[cx + glassW, rimY + 0.2], [cx + glassW, glassBottom + cornerR]], {
+                strokeColor: COL_OUTLINE, strokeWidth: 1.5, fixed: true, highlight: false,
+                strokeOpacity: 0.5
+            });
+            board.create('curve', [
+                function(t) { return cx + glassW * Math.cos(t); },
+                function(t) { return glassBottom + cornerR + (cornerR) * Math.sin(t); },
+                Math.PI, 2 * Math.PI
+            ], {
+                strokeColor: COL_OUTLINE, strokeWidth: 1.5, fixed: true, highlight: false,
+                strokeOpacity: 0.5
+            });
+            board.create('segment', [[cx - glassW, rimY + 0.2], [cx + glassW, rimY + 0.2]], {
+                strokeColor: COL_OUTLINE, strokeWidth: 1.0, fixed: true, highlight: false,
+                strokeOpacity: 0.3
+            });
+
+            var ptL = board.create('point', [cx - r, rimY], HP);
+            var ptR = board.create('point', [cx + r, rimY], HP);
+            var ptA = board.create('point', [cx, apexY], HP);
+            board.create('polygon', [ptL, ptR, ptA], {
+                fillColor: COL_FILL, fillOpacity: 0.6,
+                borders: { visible: false },
+                vertices: { visible: false },
+                fixed: true, highlight: false
+            });
+
+            board.create('segment', [[cx - r, rimY], [cx, apexY]], {
+                strokeColor: COL_OUTLINE, strokeWidth: SW_OUTLINE, fixed: true, highlight: false
+            });
+            board.create('segment', [[cx + r, rimY], [cx, apexY]], {
+                strokeColor: COL_OUTLINE, strokeWidth: SW_OUTLINE, fixed: true, highlight: false
+            });
+
+            board.create('curve', [
+                function(t) { return cx + r * Math.cos(t); },
+                function(t) { return rimY + ellRy * Math.sin(t); },
+                0, Math.PI
+            ], {
+                strokeColor: COL_OUTLINE, strokeWidth: 1.4, dash: 2, fixed: true, highlight: false
+            });
+            board.create('curve', [
+                function(t) { return cx + r * Math.cos(t); },
+                function(t) { return rimY + ellRy * Math.sin(t); },
+                Math.PI, 2 * Math.PI
+            ], {
+                strokeColor: COL_OUTLINE, strokeWidth: SW_OUTLINE, fixed: true, highlight: false
+            });
+        }
+
+        drawCup(pCx, pR, pApexY, pEllRy);
+        drawCup(qCx, qR, qApexY, qEllRy);
+
+        function drawRightAngle(x, y, size, dir) {
+            var dx = (dir === 'tl' || dir === 'bl') ? -size : size;
+            var dy = (dir === 'tl' || dir === 'tr') ? size : -size;
+            board.create('segment', [[x + dx, y], [x + dx, y - dy]], {
+                strokeColor: COL_DIM, strokeWidth: 0.8, fixed: true, highlight: false
+            });
+            board.create('segment', [[x, y - dy], [x + dx, y - dy]], {
+                strokeColor: COL_DIM, strokeWidth: 0.8, fixed: true, highlight: false
+            });
+        }
+
+        // Cup P dimension markers
+        board.create('point', [pCx, rimY], {
+            name: '', size: 2.5, color: '#222222', fixed: true, highlight: false, showInfobox: false
+        });
+        board.create('point', [pCx - pR, rimY], {
+            name: '', size: 2.5, color: '#222222', fixed: true, highlight: false, showInfobox: false
+        });
+
+        board.create('segment', [[pCx - pR, rimY], [pCx, rimY]], {
+            strokeColor: COL_DIM, strokeWidth: SW_DIM, fixed: true, highlight: false
+        });
+
+        board.create('segment', [[pCx, rimY], [pCx, pApexY]], {
+            strokeColor: COL_DIM, strokeWidth: SW_DIM, fixed: true, highlight: false
+        });
+
+        drawRightAngle(pCx, rimY, 0.5, 'tl');
+
+        board.create('text', [pCx - pR / 2, rimY + 1.2, '5\\text{ cm}'], {
+            useKatex: true, fontSize: 12, color: COL_DIM,
+            anchorX: 'middle', anchorY: 'middle',
+            fixed: true, highlight: false
+        });
+
+        // 12 cm label — upper quarter of height line
+        board.create('text', [pCx - 1.6, rimY - pH * 0.25, '12\\text{ cm}'], {
+            useKatex: true, fontSize: 12, color: COL_DIM,
+            anchorX: 'middle', anchorY: 'middle',
+            fixed: true, highlight: false
+        });
+
+        // Height arrow chevrons for Cup P
+        board.create('segment', [[pCx - 0.3, rimY - 0.1], [pCx, rimY]], {
+            strokeColor: COL_DIM, strokeWidth: SW_DIM, fixed: true, highlight: false
+        });
+        board.create('segment', [[pCx + 0.3, rimY - 0.1], [pCx, rimY]], {
+            strokeColor: COL_DIM, strokeWidth: SW_DIM, fixed: true, highlight: false
+        });
+        board.create('segment', [[pCx - 0.3, pApexY + 0.1], [pCx, pApexY]], {
+            strokeColor: COL_DIM, strokeWidth: SW_DIM, fixed: true, highlight: false
+        });
+        board.create('segment', [[pCx + 0.3, pApexY + 0.1], [pCx, pApexY]], {
+            strokeColor: COL_DIM, strokeWidth: SW_DIM, fixed: true, highlight: false
+        });
+
+        // Cup Q dimension markers
+        board.create('point', [qCx, rimY], {
+            name: '', size: 2.5, color: '#222222', fixed: true, highlight: false, showInfobox: false
+        });
+        board.create('point', [qCx + qR, rimY], {
+            name: '', size: 2.5, color: '#222222', fixed: true, highlight: false, showInfobox: false
+        });
+
+        board.create('segment', [[qCx, rimY], [qCx + qR, rimY]], {
+            strokeColor: COL_DIM, strokeWidth: SW_DIM, fixed: true, highlight: false
+        });
+
+        board.create('segment', [[qCx, rimY], [qCx, qApexY]], {
+            strokeColor: COL_DIM, strokeWidth: SW_DIM, fixed: true, highlight: false
+        });
+
+        drawRightAngle(qCx, rimY, 0.5, 'tr');
+
+        board.create('text', [qCx + qR / 2, rimY + 1.2, '6\\text{ cm}'], {
+            useKatex: true, fontSize: 12, color: COL_DIM,
+            anchorX: 'middle', anchorY: 'middle',
+            fixed: true, highlight: false
+        });
+
+        board.create('text', [qCx + 1.6, (rimY + qApexY) / 2, '8\\text{ cm}'], {
+            useKatex: true, fontSize: 12, color: COL_DIM,
+            anchorX: 'middle', anchorY: 'middle',
+            fixed: true, highlight: false
+        });
+
+        // Height arrow chevrons for Cup Q
+        board.create('segment', [[qCx - 0.3, rimY - 0.1], [qCx, rimY]], {
+            strokeColor: COL_DIM, strokeWidth: SW_DIM, fixed: true, highlight: false
+        });
+        board.create('segment', [[qCx + 0.3, rimY - 0.1], [qCx, rimY]], {
+            strokeColor: COL_DIM, strokeWidth: SW_DIM, fixed: true, highlight: false
+        });
+        board.create('segment', [[qCx - 0.3, qApexY + 0.1], [qCx, qApexY]], {
+            strokeColor: COL_DIM, strokeWidth: SW_DIM, fixed: true, highlight: false
+        });
+        board.create('segment', [[qCx + 0.3, qApexY + 0.1], [qCx, qApexY]], {
+            strokeColor: COL_DIM, strokeWidth: SW_DIM, fixed: true, highlight: false
+        });
+
+        // Cup labels
+        board.create('text', [pCx, pApexY - 1.8, '\\textbf{Cup P}'], {
+            useKatex: true, fontSize: 14, color: '#222222',
+            anchorX: 'middle', anchorY: 'middle',
+            fixed: true, highlight: false
+        });
+        board.create('text', [qCx, qApexY - 1.8, '\\textbf{Cup Q}'], {
+            useKatex: true, fontSize: 14, color: '#222222',
+            anchorX: 'middle', anchorY: 'middle',
+            fixed: true, highlight: false
+        });
+
+        // Surface line
+        var surfY = Math.min(pApexY, qApexY) - 3.0;
+        board.create('segment', [[-2.5, surfY], [24, surfY]], {
+            strokeColor: '#CCCCCC', strokeWidth: 1.0, fixed: true, highlight: false,
+            strokeOpacity: 0.6
+        });
+
+    </script>
+</body>
+</html>
