@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cone Diagram — h=7, V=35π</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 300px; margin: 0 auto; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-5.5, 9.5, 6.5, -3.5],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            keepAspectRatio: true,
+            pan: { enabled: false },
+            zoom: { enabled: false }
+        });
+
+        var apexX = 0.5, apexY = 8;
+        var baseY = 1;
+        var centerX = 0.5;
+        var radiusX = 3;
+        var radiusY = 0.8;
+
+        var apex = board.create('point', [apexX, apexY], { visible: false, fixed: true, name: '' });
+        var baseCenter = board.create('point', [centerX, baseY], { visible: false, fixed: true, name: '' });
+        var baseLeft = board.create('point', [centerX - radiusX, baseY], { visible: false, fixed: true, name: '' });
+        var baseRight = board.create('point', [centerX + radiusX, baseY], { visible: false, fixed: true, name: '' });
+
+        board.create('segment', [apex, baseLeft], {
+            strokeColor: '#555555', strokeWidth: 2.0, fixed: true, highlight: false
+        });
+        board.create('segment', [apex, baseRight], {
+            strokeColor: '#555555', strokeWidth: 2.0, fixed: true, highlight: false
+        });
+
+        board.create('curve', [
+            function(t) { return centerX + radiusX * Math.cos(t); },
+            function(t) { return baseY + radiusY * Math.sin(t); },
+            -Math.PI, 0
+        ], {
+            strokeColor: '#555555', strokeWidth: 2.0, fixed: true, highlight: false
+        });
+
+        board.create('curve', [
+            function(t) { return centerX + radiusX * Math.cos(t); },
+            function(t) { return baseY + radiusY * Math.sin(t); },
+            0, Math.PI
+        ], {
+            strokeColor: '#555555', strokeWidth: 1.5, dash: 2, fixed: true, highlight: false
+        });
+
+        board.create('segment', [apex, baseCenter], {
+            strokeColor: '#DC2626', strokeWidth: 1.2, dash: 2, fixed: true, highlight: false
+        });
+
+        board.create('segment', [baseCenter, baseRight], {
+            strokeColor: '#2563EB', strokeWidth: 1.5, fixed: true, highlight: false
+        });
+
+        board.create('point', [centerX, baseY], {
+            name: '', size: 1.5, color: '#222222', fixed: true, highlight: false,
+            showInfobox: false
+        });
+
+        var sqSize = 0.4;
+        board.create('polygon', [
+            [centerX, baseY],
+            [centerX + sqSize, baseY],
+            [centerX + sqSize, baseY + sqSize],
+            [centerX, baseY + sqSize]
+        ], {
+            fillColor: 'none', fillOpacity: 0,
+            borders: { strokeColor: '#222222', strokeWidth: 1.2 },
+            vertices: { visible: false },
+            fixed: true, highlight: false
+        });
+
+        board.create('text', [-0.6, 3.5, '7 \\text{ cm}'], {
+            useKatex: true, fontSize: 14, color: '#DC2626',
+            fixed: true, highlight: false, anchorX: 'middle'
+        });
+
+        board.create('text', [2.0, -0.1, 'r'], {
+            useKatex: true, fontSize: 14, color: '#2563EB',
+            fixed: true, highlight: false, anchorX: 'middle'
+        });
+
+        board.create('text', [0.5, -2.2, 'V = 35\\pi \\text{ cm}^3'], {
+            useKatex: true, fontSize: 14, color: '#222222',
+            fixed: true, highlight: false, anchorX: 'middle'
+        });
+    </script>
+</body>
+</html>
