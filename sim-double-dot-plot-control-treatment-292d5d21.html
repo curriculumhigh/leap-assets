@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Double Dot Plot — Control vs Treatment</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 550px; margin: 0; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-0.55, 10.5, 1.65, -0.5],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            pan: { enabled: false },
+            zoom: { enabled: false }
+        });
+
+        var COL_CONTROL = '#2563EB';
+        var COL_TREATMENT = '#DC2626';
+        var LINE_COLOR = '#444444';
+
+        // ── Layout constants ────────────────────────────────────────────
+        var TOP_LINE_Y = 6.0;
+        var BOT_LINE_Y = 1.2;
+        var DOT_SIZE = 4;
+        var DOT_SPACING = 0.55;
+        var DOT_BASE_OFFSET = 0.45;
+
+        // ── Helper: draw a number line ──────────────────────────────────
+        function drawNumberLine(yPos) {
+            board.create('segment', [[0.3, yPos], [1.5, yPos]], {
+                strokeColor: LINE_COLOR, strokeWidth: 1.5, fixed: true, highlight: false
+            });
+
+            var v = 0.3;
+            while (v <= 1.501) {
+                var tv = Math.round(v * 100) / 100;
+                var rounded = Math.round(tv * 10);
+                var labelThis = ((rounded - 3) % 2 === 0);
+                var tickH = labelThis ? 0.3 : 0.18;
+
+                board.create('segment', [[tv, yPos - tickH], [tv, yPos + tickH]], {
+                    strokeColor: LINE_COLOR, strokeWidth: labelThis ? 1.2 : 0.8,
+                    fixed: true, highlight: false
+                });
+
+                if (labelThis) {
+                    board.create('text', [tv, yPos - 0.7, tv.toFixed(1)], {
+                        fontSize: 11, color: '#333333', anchorX: 'middle', anchorY: 'middle',
+                        fixed: true, highlight: false
+                    });
+                }
+                v += 0.1;
+            }
+        }
+
+        // ── Helper: place dots above a number line ──────────────────────
+        function placeDots(data, lineY, color) {
+            var baseY = lineY + DOT_BASE_OFFSET;
+            var counts = {};
+            for (var i = 0; i < data.length; i++) {
+                var key = data[i].toFixed(2);
+                if (!counts[key]) counts[key] = 0;
+                var x = data[i];
+                var y = baseY + counts[key] * DOT_SPACING;
+                board.create('point', [x, y], {
+                    name: '', size: DOT_SIZE, color: color, fixed: true,
+                    strokeColor: color, fillColor: color,
+                    highlight: false, showInfobox: false
+                });
+                counts[key]++;
+            }
+        }
+
+        // ── Data ────────────────────────────────────────────────────────
+        var controlData = [0.7, 0.8, 0.8, 0.9, 0.9, 1.0, 1.2, 1.3];
+        var treatmentData = [0.4, 0.4, 0.5, 0.6, 0.6, 0.7, 0.8, 1.0];
+
+        // ── Top plot: Control group ─────────────────────────────────────
+        drawNumberLine(TOP_LINE_Y);
+        placeDots(controlData, TOP_LINE_Y, COL_CONTROL);
+
+        board.create('text', [0.25, TOP_LINE_Y + 1.0, 'Control'], {
+            fontSize: 12, color: COL_CONTROL, anchorX: 'right', anchorY: 'middle',
+            fixed: true, highlight: false, cssStyle: 'font-weight:600'
+        });
+        board.create('text', [0.25, TOP_LINE_Y + 0.35, 'group'], {
+            fontSize: 12, color: COL_CONTROL, anchorX: 'right', anchorY: 'middle',
+            fixed: true, highlight: false, cssStyle: 'font-weight:600'
+        });
+
+        // ── Bottom plot: Treatment group ────────────────────────────────
+        drawNumberLine(BOT_LINE_Y);
+        placeDots(treatmentData, BOT_LINE_Y, COL_TREATMENT);
+
+        board.create('text', [0.25, BOT_LINE_Y + 1.0, 'Treatment'], {
+            fontSize: 12, color: COL_TREATMENT, anchorX: 'right', anchorY: 'middle',
+            fixed: true, highlight: false, cssStyle: 'font-weight:600'
+        });
+        board.create('text', [0.25, BOT_LINE_Y + 0.35, 'group'], {
+            fontSize: 12, color: COL_TREATMENT, anchorX: 'right', anchorY: 'middle',
+            fixed: true, highlight: false, cssStyle: 'font-weight:600'
+        });
+
+    </script>
+</body>
+</html>
