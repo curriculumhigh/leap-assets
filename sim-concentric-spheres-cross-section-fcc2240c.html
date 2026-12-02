@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Concentric Spheres Cross-Section</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body {
+            margin: 0; padding: 0; overflow: hidden; height: 100%;
+            background: transparent;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        .container {
+            max-width: 350px; margin: 0 auto; padding: 6px; height: calc(100% - 12px);
+        }
+        .board-wrapper {
+            background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px);
+        }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-5.5, 5.5, 5.5, -6.5],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            keepAspectRatio: true,
+            pan: { enabled: false },
+            zoom: { enabled: false }
+        });
+
+        var Ro = 3.5;
+        var Ri = 2.0;
+
+        // Gas shading (annular region)
+        board.create('circle', [[0, 0], Ro], {
+            strokeWidth: 0,
+            fillColor: '#0EA5E9',
+            fillOpacity: 0.14,
+            fixed: true,
+            highlight: false
+        });
+
+        board.create('circle', [[0, 0], Ri], {
+            strokeWidth: 0,
+            fillColor: '#ffffff',
+            fillOpacity: 1.0,
+            fixed: true,
+            highlight: false
+        });
+
+        // 3D highlight arcs (upper-left specular highlights)
+        board.create('curve', [
+            function(t) { return (Ro - 0.25) * Math.cos(t); },
+            function(t) { return (Ro - 0.25) * Math.sin(t); },
+            115 * Math.PI / 180,
+            155 * Math.PI / 180
+        ], {
+            strokeColor: '#ffffff',
+            strokeWidth: 5,
+            strokeOpacity: 0.85,
+            fixed: true,
+            highlight: false,
+            layer: 6
+        });
+
+        board.create('curve', [
+            function(t) { return (Ri - 0.18) * Math.cos(t); },
+            function(t) { return (Ri - 0.18) * Math.sin(t); },
+            118 * Math.PI / 180,
+            152 * Math.PI / 180
+        ], {
+            strokeColor: '#ffffff',
+            strokeWidth: 3.5,
+            strokeOpacity: 0.8,
+            fixed: true,
+            highlight: false,
+            layer: 6
+        });
+
+        // Sphere outlines
+        board.create('circle', [[0, 0], Ro], {
+            strokeColor: '#555555',
+            strokeWidth: 2.0,
+            fillColor: 'none',
+            fillOpacity: 0,
+            fixed: true,
+            highlight: false
+        });
+
+        board.create('circle', [[0, 0], Ri], {
+            strokeColor: '#555555',
+            strokeWidth: 2.0,
+            fillColor: 'none',
+            fillOpacity: 0,
+            fixed: true,
+            highlight: false
+        });
+
+        // Dashed equator ellipses
+        var outerEqA = Ro;
+        var outerEqB = 0.3 * Ro;
+        board.create('curve', [
+            function(t) { return outerEqA * Math.cos(t); },
+            function(t) { return outerEqB * Math.sin(t); },
+            0, 2 * Math.PI
+        ], {
+            strokeColor: '#888888',
+            strokeWidth: 1.2,
+            dash: 2,
+            fixed: true,
+            highlight: false
+        });
+
+        var innerEqA = Ri;
+        var innerEqB = 0.3 * Ri;
+        board.create('curve', [
+            function(t) { return innerEqA * Math.cos(t); },
+            function(t) { return innerEqB * Math.sin(t); },
+            0, 2 * Math.PI
+        ], {
+            strokeColor: '#888888',
+            strokeWidth: 1.2,
+            dash: 2,
+            fixed: true,
+            highlight: false
+        });
+
+        // "Gas" label
+        board.create('text', [2.2, 2.2, '\\text{Gas}'], {
+            useKatex: true,
+            fontSize: 14,
+            color: '#0EA5E9',
+            cssStyle: 'font-weight:bold',
+            anchorX: 'middle',
+            anchorY: 'middle',
+            fixed: true,
+            highlight: false
+        });
+
+        // Center point
+        board.create('point', [0, 0], {
+            name: '',
+            size: 2.5,
+            color: '#222222',
+            fixed: true,
+            highlight: false,
+            showInfobox: false
+        });
+
+        // Dimension lines
+        var dimTickH = 0.25;
+
+        // Inner dimension line (4 m)
+        var innerDimY = -3.0;
+        board.create('segment', [[-Ri, innerDimY], [Ri, innerDimY]], {
+            strokeColor: '#222222',
+            strokeWidth: 1.2,
+            fixed: true,
+            highlight: false,
+            firstArrow: { type: 2, size: 5 },
+            lastArrow: { type: 2, size: 5 }
+        });
+        board.create('segment', [[-Ri, innerDimY - dimTickH], [-Ri, innerDimY + dimTickH]], {
+            strokeColor: '#222222',
+            strokeWidth: 1.2,
+            fixed: true,
+            highlight: false
+        });
+        board.create('segment', [[Ri, innerDimY - dimTickH], [Ri, innerDimY + dimTickH]], {
+            strokeColor: '#222222',
+            strokeWidth: 1.2,
+            fixed: true,
+            highlight: false
+        });
+        board.create('text', [0, innerDimY - 0.55, '4 \\text{ m}'], {
+            useKatex: true,
+            fontSize: 13,
+            color: '#222222',
+            anchorX: 'middle',
+            anchorY: 'top',
+            fixed: true,
+            highlight: false
+        });
+
+        // Outer dimension line (7 m)
+        var outerDimY = -4.5;
+        board.create('segment', [[-Ro, outerDimY], [Ro, outerDimY]], {
+            strokeColor: '#222222',
+            strokeWidth: 1.2,
+            fixed: true,
+            highlight: false,
+            firstArrow: { type: 2, size: 5 },
+            lastArrow: { type: 2, size: 5 }
+        });
+        board.create('segment', [[-Ro, outerDimY - dimTickH], [-Ro, outerDimY + dimTickH]], {
+            strokeColor: '#222222',
+            strokeWidth: 1.2,
+            fixed: true,
+            highlight: false
+        });
+        board.create('segment', [[Ro, outerDimY - dimTickH], [Ro, outerDimY + dimTickH]], {
+            strokeColor: '#222222',
+            strokeWidth: 1.2,
+            fixed: true,
+            highlight: false
+        });
+        board.create('text', [0, outerDimY - 0.55, '7 \\text{ m}'], {
+            useKatex: true,
+            fontSize: 13,
+            color: '#222222',
+            anchorX: 'middle',
+            anchorY: 'top',
+            fixed: true,
+            highlight: false
+        });
+
+        // Dashed vertical leader lines
+        board.create('segment', [[-Ri, -Ri], [-Ri, innerDimY + dimTickH]], {
+            strokeColor: '#aaaaaa',
+            strokeWidth: 0.8,
+            dash: 3,
+            fixed: true,
+            highlight: false
+        });
+        board.create('segment', [[Ri, -Ri], [Ri, innerDimY + dimTickH]], {
+            strokeColor: '#aaaaaa',
+            strokeWidth: 0.8,
+            dash: 3,
+            fixed: true,
+            highlight: false
+        });
+        board.create('segment', [[-Ro, -Ro], [-Ro, outerDimY + dimTickH]], {
+            strokeColor: '#aaaaaa',
+            strokeWidth: 0.8,
+            dash: 3,
+            fixed: true,
+            highlight: false
+        });
+        board.create('segment', [[Ro, -Ro], [Ro, outerDimY + dimTickH]], {
+            strokeColor: '#aaaaaa',
+            strokeWidth: 0.8,
+            dash: 3,
+            fixed: true,
+            highlight: false
+        });
+
+    </script>
+</body>
+</html>
