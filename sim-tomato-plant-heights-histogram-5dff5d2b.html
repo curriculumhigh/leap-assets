@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tomato Plant Heights Histogram</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 550px; margin: 0 auto; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [38, 40, 132, -8],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            pan: { enabled: false },
+            zoom: { enabled: false },
+            keepAspectRatio: false
+        });
+
+        // ── Data ────────────────────────────────────────────────────────
+        var bins = [
+            { lo: 50, hi: 60, label: '50\u201359', val: 4 },
+            { lo: 60, hi: 70, label: '60\u201369', val: 10 },
+            { lo: 70, hi: 80, label: '70\u201379', val: 22 },
+            { lo: 80, hi: 90, label: '80\u201389', val: 30 },
+            { lo: 90, hi: 100, label: '90\u201399', val: 20 },
+            { lo: 100, hi: 110, label: '100\u2013109', val: 9 },
+            { lo: 110, hi: 120, label: '110\u2013119', val: 5 }
+        ];
+
+        var xMin = 50, xMax = 120;
+        var yMin = 0, yMax = 35;
+
+        // ── Horizontal gridlines ────────────────────────────────────────
+        var i;
+        for (i = 5; i <= yMax; i += 5) {
+            board.create('segment', [[xMin, i], [xMax, i]], {
+                strokeColor: '#D1D5DB', strokeWidth: 0.4, fixed: true, highlight: false
+            });
+        }
+
+        // ── Bars (no gaps — adjacent polygons) ─────────────────────────
+        var BAR_FILL = '#2563EB';
+        var BAR_STROKE = '#1E40AF';
+
+        for (i = 0; i < bins.length; i++) {
+            var b = bins[i];
+            var p1 = board.create('point', [b.lo, 0], { visible: false, name: '' });
+            var p2 = board.create('point', [b.hi, 0], { visible: false, name: '' });
+            var p3 = board.create('point', [b.hi, b.val], { visible: false, name: '' });
+            var p4 = board.create('point', [b.lo, b.val], { visible: false, name: '' });
+
+            board.create('polygon', [p1, p2, p3, p4], {
+                fillColor: BAR_FILL, fillOpacity: 0.75,
+                borders: { strokeColor: BAR_STROKE, strokeWidth: 1.5 },
+                vertices: { visible: false },
+                hasInnerPoints: false, fixed: true, highlight: false
+            });
+        }
+
+        // ── Axes (custom segments, no arrows) ───────────────────────────
+        // X-axis (bottom)
+        board.create('segment', [[xMin, 0], [xMax, 0]], {
+            strokeColor: '#444444', strokeWidth: 1.2, fixed: true, highlight: false
+        });
+        // Y-axis (left)
+        board.create('segment', [[xMin, 0], [xMin, yMax + 1]], {
+            strokeColor: '#444444', strokeWidth: 1.2, fixed: true, highlight: false
+        });
+
+        // ── Y-axis tick marks and labels ────────────────────────────────
+        for (i = 0; i <= yMax; i += 5) {
+            // Tick mark
+            board.create('segment', [[xMin - 1, i], [xMin, i]], {
+                strokeColor: '#444444', strokeWidth: 1.2, fixed: true, highlight: false
+            });
+            // Label
+            board.create('text', [xMin - 2, i, String(i)], {
+                fontSize: 11, color: '#333333', anchorX: 'right', anchorY: 'middle',
+                fixed: true, highlight: false
+            });
+        }
+
+        // ── Bin labels (centered below each bar) ────────────────────────
+        for (i = 0; i < bins.length; i++) {
+            var b = bins[i];
+            var cx = (b.lo + b.hi) / 2;
+            board.create('text', [cx, -1.6, b.label], {
+                fontSize: 11, color: '#333333', anchorX: 'middle', anchorY: 'middle',
+                fixed: true, highlight: false
+            });
+        }
+
+        // ── Axis labels ─────────────────────────────────────────────────
+        // X-axis label
+        board.create('text', [(xMin + xMax) / 2, -4.5, 'Height (cm)'], {
+            fontSize: 13, color: '#222222', anchorX: 'middle', anchorY: 'middle',
+            cssStyle: 'font-style: italic;',
+            fixed: true, highlight: false
+        });
+
+        // Y-axis label (rotated)
+        board.create('text', [41.5, (yMax) / 2, 'Number of Plants'], {
+            fontSize: 13, color: '#222222', anchorX: 'middle', anchorY: 'middle',
+            cssStyle: 'font-style: italic; writing-mode: vertical-rl; transform: rotate(180deg);',
+            fixed: true, highlight: false
+        });
+
+        // ── Title ───────────────────────────────────────────────────────
+        board.create('text', [(xMin + xMax) / 2, 38, 'Tomato Plant Heights'], {
+            fontSize: 16, color: '#222222', anchorX: 'middle', anchorY: 'middle',
+            cssStyle: 'font-weight: bold;',
+            fixed: true, highlight: false
+        });
+    </script>
+</body>
+</html>
