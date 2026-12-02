@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Side-by-Side Histograms — Resampling Distributions</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body {
+            margin: 0; padding: 0; overflow: hidden; height: 100%;
+            background: transparent;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        .container {
+            max-width: 760px; margin: 0; padding: 6px;
+            height: calc(100% - 12px);
+        }
+        .sim-layout {
+            display: flex; gap: 10px; height: 100%;
+        }
+        .panel {
+            flex: 1; background: white; border-radius: 8px;
+            padding: 8px 10px 10px 10px;
+            display: flex; flex-direction: column;
+        }
+        .panel-title {
+            font-size: 15px; font-weight: 700; color: #222;
+            text-align: center; margin-bottom: 0; line-height: 1.3;
+        }
+        .panel-subtitle {
+            font-size: 11px; color: #666; text-align: center;
+            margin-bottom: 4px; line-height: 1.3;
+        }
+        .chart-area {
+            flex: 1; display: flex; flex-direction: row; align-items: stretch;
+        }
+        .y-label {
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+            font-size: 12px; color: #555;
+            display: flex; align-items: center; justify-content: center;
+            padding-right: 2px;
+            white-space: nowrap;
+        }
+        .board-col {
+            flex: 1; display: flex; flex-direction: column;
+        }
+        .board-wrap {
+            flex: 1; position: relative;
+        }
+        .board-wrap > div {
+            width: 100%; height: 100%;
+        }
+        .x-label {
+            font-size: 12px; color: #555; text-align: center;
+            padding-top: 0px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sim-layout">
+            <div class="panel">
+                <div class="panel-title">Histogram A</div>
+                <div class="panel-subtitle">Mean Difference from 150 Resamplings</div>
+                <div class="chart-area">
+                    <div class="y-label">Frequency</div>
+                    <div class="board-col">
+                        <div class="board-wrap"><div id="boardA"></div></div>
+                        <div class="x-label">Mean Difference</div>
+                    </div>
+                </div>
+            </div>
+            <div class="panel">
+                <div class="panel-title">Histogram B</div>
+                <div class="panel-subtitle">Mean Difference from 15 Resamplings</div>
+                <div class="chart-area">
+                    <div class="y-label">Frequency</div>
+                    <div class="board-col">
+                        <div class="board-wrap"><div id="boardB"></div></div>
+                        <div class="x-label">Mean Difference</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ── Seeded PRNG (mulberry32) ──────────────────────────────────── */
+        function mulberry32(a) {
+            return function() {
+                a |= 0; a = a + 0x6D2B79F5 | 0;
+                var t = Math.imul(a ^ a >>> 15, 1 | a);
+                t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+                return ((t ^ t >>> 14) >>> 0) / 4294967296;
+            };
+        }
+        var rng = mulberry32(42);
+
+        function randNormal(mean, sd) {
+            var u1 = rng(), u2 = rng();
+            var z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+            return mean + sd * z;
+        }
+
+        /* ── Generate data ─────────────────────────────────────────────── */
+        function generateData(n) {
+            var data = [];
+            for (var i = 0; i < n; i++) { data.push(randNormal(0, 1.5)); }
+            return data;
+        }
+        var dataA = generateData(150);
+        var dataB = generateData(15);
+
+        /* ── Bin data ──────────────────────────────────────────────────── */
+        var BIN_MIN = -6, BIN_MAX = 6, BIN_WIDTH = 1;
+        var NUM_BINS = (BIN_MAX - BIN_MIN) / BIN_WIDTH;
+
+        function binData(data) {
+            var counts = [];
+            for (var i = 0; i < NUM_BINS; i++) { counts.push(0); }
+            for (var j = 0; j < data.length; j++) {
+                var idx = Math.floor((data[j] - BIN_MIN) / BIN_WIDTH);
+                if (idx < 0) idx = 0;
+                if (idx >= NUM_BINS) idx = NUM_BINS - 1;
+                counts[idx]++;
+            }
+            return counts;
+        }
+
+        var countsA = binData(dataA);
+        var countsB = binData(dataB);
+        var maxA = Math.max.apply(null, countsA);
+        var maxB = Math.max.apply(null, countsB);
+
+        /* ── Draw histogram ────────────────────────────────────────────── */
+        function drawHistogram(boardId, counts, maxCount, n) {
+            var yPad = Math.max(2, Math.ceil(maxCount * 0.18));
+            var yTop = maxCount + yPad;
+            var yBot = -maxCount * 0.28;
+
+            var board = JXG.JSXGraph.initBoard(boardId, {
+                boundingbox: [-7.6, yTop, 7.2, yBot],
+                axis: false,
+                grid: false,
+                showNavigation: false,
+                showCopyright: false,
+                pan: { enabled: false },
+                zoom: { enabled: false }
+            });
+
+            /* ── X-axis line ─────────────────────────────────────────── */
+            board.create('segment', [[-6, 0], [6.2, 0]], {
+                strokeColor: '#444444', strokeWidth: 1.2,
+                fixed: true, highlight: false
+            });
+
+            /* X ticks & labels */
+            var xTicks = [-4, -2, 0, 2, 4];
+            var tickH = maxCount * 0.025;
+            for (var i = 0; i < xTicks.length; i++) {
+                var tx = xTicks[i];
+                board.create('segment', [[tx, -tickH], [tx, tickH]], {
+                    strokeColor: '#444444', strokeWidth: 1, fixed: true, highlight: false
+                });
+                board.create('text', [tx, -maxCount * 0.12, String(tx)], {
+                    fontSize: 12, anchorX: 'middle', anchorY: 'middle',
+                    color: '#333', fixed: true, highlight: false
+                });
+            }
+
+            /* ── Y-axis line ─────────────────────────────────────────── */
+            board.create('segment', [[-6, 0], [-6, maxCount + 0.8]], {
+                strokeColor: '#444444', strokeWidth: 1.2,
+                fixed: true, highlight: false
+            });
+
+            /* Y ticks & labels */
+            var yStep = 1;
+            if (maxCount > 30) yStep = 10;
+            else if (maxCount > 15) yStep = 5;
+            else if (maxCount > 8) yStep = 2;
+
+            for (var y = yStep; y <= maxCount; y += yStep) {
+                board.create('segment', [[-6.2, y], [-5.8, y]], {
+                    strokeColor: '#444444', strokeWidth: 1, fixed: true, highlight: false
+                });
+                board.create('segment', [[-6, y], [6, y]], {
+                    strokeColor: '#E5E7EB', strokeWidth: 0.4, fixed: true, highlight: false
+                });
+                board.create('text', [-6.8, y, String(y)], {
+                    fontSize: 12, anchorX: 'middle', anchorY: 'middle',
+                    color: '#333', fixed: true, highlight: false
+                });
+            }
+
+            /* ── Bars ────────────────────────────────────────────────── */
+            var BAR_FILL = '#2563EB';
+            var BAR_STROKE = '#1E40AF';
+
+            for (var b = 0; b < NUM_BINS; b++) {
+                if (counts[b] === 0) continue;
+                var x0 = BIN_MIN + b * BIN_WIDTH;
+                var x1 = x0 + BIN_WIDTH;
+                var h = counts[b];
+
+                var p1 = board.create('point', [x0, 0], { visible: false, name: '' });
+                var p2 = board.create('point', [x1, 0], { visible: false, name: '' });
+                var p3 = board.create('point', [x1, h], { visible: false, name: '' });
+                var p4 = board.create('point', [x0, h], { visible: false, name: '' });
+
+                board.create('polygon', [p1, p2, p3, p4], {
+                    fillColor: BAR_FILL,
+                    fillOpacity: 0.5,
+                    borders: { strokeColor: BAR_STROKE, strokeWidth: 1.2 },
+                    vertices: { visible: false },
+                    hasInnerPoints: false,
+                    fixed: true,
+                    highlight: false
+                });
+            }
+
+            /* ── Sample size annotation ──────────────────────────────── */
+            board.create('text', [4, maxCount + yPad * 0.4, 'n = ' + n], {
+                fontSize: 13, color: '#888', fixed: true, highlight: false,
+                anchorX: 'middle', anchorY: 'middle',
+                cssStyle: 'font-style: italic;'
+            });
+
+            return board;
+        }
+
+        /* ── Create both histograms ──────────────────────────────────── */
+        drawHistogram('boardA', countsA, maxA, 150);
+        drawHistogram('boardB', countsB, maxB, 15);
+    </script>
+</body>
+</html>
