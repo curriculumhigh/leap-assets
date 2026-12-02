@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Composite Solid — Cube with Hemisphere</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 400px; margin: 0 auto; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-2, 12.5, 12, -1.5],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            keepAspectRatio: true,
+            pan: { enabled: false },
+            zoom: { enabled: false }
+        });
+
+        // ── Oblique projection parameters ───────────────────────────────
+        var S = 5;
+        var ANGLE = 30 * Math.PI / 180;
+        var FORESHORT = 0.5;
+        var DX = S * FORESHORT * Math.cos(ANGLE);
+        var DY = S * FORESHORT * Math.sin(ANGLE);
+
+        // ── Cube vertices ───────────────────────────────────────────────
+        var fBL = [1, 1];
+        var fBR = [1 + S, 1];
+        var fTR = [1 + S, 1 + S];
+        var fTL = [1, 1 + S];
+
+        var bBL = [1 + DX, 1 + DY];
+        var bBR = [1 + S + DX, 1 + DY];
+        var bTR = [1 + S + DX, 1 + S + DY];
+        var bTL = [1 + DX, 1 + S + DY];
+
+        // ── Colors ──────────────────────────────────────────────────────
+        var COL_EDGE = '#555555';
+        var COL_HIDDEN = '#999999';
+        var COL_FILL = '#E5E7EB';
+        var COL_DIM = '#DC2626';
+        var FILL_OP = 0.35;
+
+        // ── Helper: filled polygon ──────────────────────────────────────
+        function filledFace(coords, fillColor, fillOp, edgeColor, edgeWidth, layer) {
+            var pts = [];
+            for (var i = 0; i < coords.length; i++) {
+                pts.push(board.create('point', coords[i], {
+                    visible: false, fixed: true, name: '', showInfobox: false
+                }));
+            }
+            board.create('polygon', pts, {
+                fillColor: fillColor, fillOpacity: fillOp,
+                borders: { strokeColor: edgeColor, strokeWidth: edgeWidth },
+                vertices: { visible: false },
+                hasInnerPoints: false, fixed: true, highlight: false,
+                layer: layer || 3
+            });
+        }
+
+        // ── Helper: edge segment ────────────────────────────────────────
+        function edge(p1, p2, color, width, dash, layer) {
+            board.create('segment', [p1, p2], {
+                strokeColor: color, strokeWidth: width,
+                dash: dash || 0, fixed: true, highlight: false,
+                point1: { visible: false, name: '', showInfobox: false },
+                point2: { visible: false, name: '', showInfobox: false },
+                layer: layer || 5
+            });
+        }
+
+        // ── Hidden edges (dashed, behind) ───────────────────────────────
+        edge(bBL, bBR, COL_HIDDEN, 1.0, 2, 2);
+        edge(bBL, fBL, COL_HIDDEN, 1.0, 2, 2);
+        edge(bBL, bTL, COL_HIDDEN, 1.0, 2, 2);
+
+        // ── Filled faces (back to front) ────────────────────────────────
+        filledFace([fBR, bBR, bTR, fTR], COL_FILL, FILL_OP, COL_EDGE, 1.8, 3);
+        filledFace([fTL, fTR, bTR, bTL], COL_FILL, FILL_OP, COL_EDGE, 1.8, 4);
+        filledFace([fBL, fBR, fTR, fTL], COL_FILL, FILL_OP, COL_EDGE, 1.8, 5);
+
+        // ── Visible back edges ──────────────────────────────────────────
+        edge(bTL, bTR, COL_EDGE, 1.8, 0, 4);
+        edge(bBR, bTR, COL_EDGE, 1.8, 0, 3);
+
+        // ── Hemisphere on top face ──────────────────────────────────────
+        var topCX = (fTL[0] + bTR[0]) / 2;
+        var topCY = (fTL[1] + bTR[1]) / 2;
+        var hemiR = S / 2;
+        var semiA = hemiR;
+        var semiB = hemiR * FORESHORT;
+        var cosA = Math.cos(ANGLE);
+        var sinA = Math.sin(ANGLE);
+
+        // Back half of base ellipse (dashed)
+        board.create('curve', [
+            function(t) { return topCX + semiA * Math.cos(t) + semiB * Math.sin(t) * cosA; },
+            function(t) { return topCY + semiB * Math.sin(t) * sinA; },
+            Math.PI, 2 * Math.PI
+        ], {
+            strokeColor: COL_HIDDEN, strokeWidth: 1.0, dash: 2,
+            fixed: true, highlight: false, layer: 6
+        });
+
+        // Dome fill
+        var fillPtsX = [];
+        var fillPtsY = [];
+        var DOME_N = 60;
+
+        for (var i = 0; i <= DOME_N; i++) {
+            var t = Math.PI - i * Math.PI / DOME_N;
+            fillPtsX.push(topCX + semiA * Math.cos(t) + semiB * Math.sin(t) * cosA);
+            fillPtsY.push(topCY + semiB * Math.sin(t) * sinA);
+        }
+
+        for (var i = 0; i <= DOME_N; i++) {
+            var t = i * Math.PI / DOME_N;
+            fillPtsX.push(topCX + semiA * Math.cos(t));
+            fillPtsY.push(topCY + hemiR * Math.sin(t));
+        }
+
+        board.create('curve', [fillPtsX, fillPtsY], {
+            strokeWidth: 0, fillColor: COL_FILL, fillOpacity: FILL_OP,
+            fixed: true, highlight: false, layer: 7
+        });
+
+        // Dome arch outline
+        board.create('curve', [
+            function(t) { return topCX + semiA * Math.cos(t); },
+            function(t) { return topCY + hemiR * Math.sin(t); },
+            0, Math.PI
+        ], {
+            strokeColor: COL_EDGE, strokeWidth: 1.8,
+            fixed: true, highlight: false, layer: 8
+        });
+
+        // Front half of base ellipse (solid)
+        board.create('curve', [
+            function(t) { return topCX + semiA * Math.cos(t) + semiB * Math.sin(t) * cosA; },
+            function(t) { return topCY + semiB * Math.sin(t) * sinA; },
+            0, Math.PI
+        ], {
+            strokeColor: COL_EDGE, strokeWidth: 1.8,
+            fixed: true, highlight: false, layer: 8
+        });
+
+        // ── Dimension label: "8 cm" on front-left vertical edge ─────────
+        var dimX = fBL[0];
+        var dimYbot = fBL[1];
+        var dimYtop = fTL[1];
+        var dimLineX = dimX - 0.7;
+
+        board.create('segment', [[dimLineX, dimYbot], [dimLineX, dimYtop]], {
+            strokeColor: COL_DIM, strokeWidth: 1.2,
+            fixed: true, highlight: false, layer: 9,
+            firstArrow: false, lastArrow: false
+        });
+
+        board.create('segment', [[dimLineX - 0.25, dimYtop], [dimLineX + 0.25, dimYtop]], {
+            strokeColor: COL_DIM, strokeWidth: 1.5,
+            fixed: true, highlight: false, layer: 9
+        });
+
+        board.create('segment', [[dimLineX - 0.25, dimYbot], [dimLineX + 0.25, dimYbot]], {
+            strokeColor: COL_DIM, strokeWidth: 1.5,
+            fixed: true, highlight: false, layer: 9
+        });
+
+        board.create('text', [dimLineX - 0.3, (dimYbot + dimYtop) / 2, '8 \\text{ cm}'], {
+            useKatex: true, fontSize: 14, color: COL_DIM,
+            anchorX: 'right', anchorY: 'middle',
+            fixed: true, highlight: false, layer: 9
+        });
+
+    </script>
+</body>
+</html>
