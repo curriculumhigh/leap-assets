@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resampling Mean Differences Histogram</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 600px; margin: 0; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        // === Seeded PRNG (mulberry32) ===
+        function mulberry32(a) {
+            return function() {
+                a |= 0; a = a + 0x6D2B79F5 | 0;
+                var t = Math.imul(a ^ a >>> 15, 1 | a);
+                t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+                return ((t ^ t >>> 14) >>> 0) / 4294967296;
+            };
+        }
+
+        // Box-Muller transform for normal distribution
+        function randNormal(rng, mu, sigma) {
+            var u1 = rng();
+            var u2 = rng();
+            var z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+            return mu + sigma * z;
+        }
+
+        // Generate 200 observations from N(0, 1.5), seed 42
+        var rng = mulberry32(42);
+        var data = [];
+        var i;
+        for (i = 0; i < 200; i++) {
+            data.push(randNormal(rng, 0, 1.5));
+        }
+
+        // === Bin the data ===
+        // Bins: edges from -4.5 to 4.5, width 0.5 → 18 bins
+        var binEdges = [];
+        var b;
+        for (b = -4.5; b <= 4.501; b += 0.5) {
+            binEdges.push(Math.round(b * 10) / 10);
+        }
+        var nBins = binEdges.length - 1;
+        var binCounts = [];
+        for (i = 0; i < nBins; i++) { binCounts.push(0); }
+
+        for (i = 0; i < data.length; i++) {
+            var v = data[i];
+            for (b = 0; b < nBins; b++) {
+                if (v >= binEdges[b] && v < binEdges[b + 1]) {
+                    binCounts[b]++;
+                    break;
+                }
+            }
+            // Catch values exactly at the right edge
+            if (v >= binEdges[nBins]) {
+                binCounts[nBins - 1]++;
+            }
+        }
+
+        var maxCount = 0;
+        for (i = 0; i < nBins; i++) {
+            if (binCounts[i] > maxCount) maxCount = binCounts[i];
+        }
+
+        // y-axis top: round up to next multiple of 5
+        var yTop = Math.ceil(maxCount / 5) * 5 + 8; // extra room for annotation
+
+        // === Board ===
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-5.8, yTop, 5.8, -5],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            pan: { enabled: false },
+            zoom: { enabled: false },
+            keepAspectRatio: false
+        });
+
+        // === Draw axes manually for full control ===
+        // x-axis
+        var xAxis = board.create('arrow', [[-5.2, 0], [5.2, 0]], {
+            strokeColor: '#444444', strokeWidth: 1.2, fixed: true, highlight: false,
+            lastArrow: { type: 2, size: 6 }
+        });
+        // y-axis
+        var yAxisTop = yTop - 5;
+        var yAxis = board.create('arrow', [[-4.5, -0.5], [-4.5, yAxisTop]], {
+            strokeColor: '#444444', strokeWidth: 1.2, fixed: true, highlight: false,
+            lastArrow: { type: 2, size: 6 }
+        });
+
+        // x-axis ticks and labels at integers -4 to 4
+        var xt;
+        for (xt = -4; xt <= 4; xt++) {
+            board.create('segment', [[xt, -0.4], [xt, 0.4]], {
+                strokeColor: '#444444', strokeWidth: 1, fixed: true, highlight: false
+            });
+            board.create('text', [xt, -1.4, String(xt)], {
+                anchorX: 'middle', anchorY: 'middle', fontSize: 11,
+                color: '#444444', fixed: true, highlight: false
+            });
+        }
+
+        // y-axis ticks — every 5 up to maxCount rounded
+        var yTickMax = Math.ceil(maxCount / 5) * 5;
+        var yt;
+        for (yt = 5; yt <= yTickMax; yt += 5) {
+            board.create('segment', [[-4.65, yt], [-4.35, yt]], {
+                strokeColor: '#444444', strokeWidth: 1, fixed: true, highlight: false
+            });
+            board.create('text', [-5.0, yt, String(yt)], {
+                anchorX: 'middle', anchorY: 'middle', fontSize: 11,
+                color: '#444444', fixed: true, highlight: false
+            });
+        }
+
+        // Axis labels
+        board.create('text', [0, -3.2, 'Mean Difference'], {
+            anchorX: 'middle', anchorY: 'middle', fontSize: 13,
+            color: '#444444', fixed: true, highlight: false,
+            cssStyle: 'font-weight:600;'
+        });
+        board.create('text', [-5.5, yAxisTop / 2, 'Frequency'], {
+            anchorX: 'middle', anchorY: 'middle', fontSize: 13,
+            color: '#444444', fixed: true, highlight: false,
+            cssStyle: 'font-weight:600;',
+            rotate: 90
+        });
+
+        // === Draw histogram bars ===
+        var COL_BLUE = '#2563EB';
+        var COL_GRAY = '#9CA3AF';
+
+        for (i = 0; i < nBins; i++) {
+            var left = binEdges[i];
+            var right = binEdges[i + 1];
+            var height = binCounts[i];
+            if (height === 0) continue;
+
+            var center = (left + right) / 2;
+            var isMiddle = (center >= -2.5 && center <= 2.5);
+            var fillCol = isMiddle ? COL_BLUE : COL_GRAY;
+            var fillOp = isMiddle ? 0.55 : 0.40;
+
+            // Draw bar as polygon
+            var p1 = board.create('point', [left, 0], { visible: false, name: '' });
+            var p2 = board.create('point', [right, 0], { visible: false, name: '' });
+            var p3 = board.create('point', [right, height], { visible: false, name: '' });
+            var p4 = board.create('point', [left, height], { visible: false, name: '' });
+            board.create('polygon', [p1, p2, p3, p4], {
+                fillColor: fillCol, fillOpacity: fillOp,
+                borders: { strokeColor: '#444444', strokeWidth: 1 },
+                vertices: { visible: false },
+                hasInnerPoints: false, fixed: true, highlight: false
+            });
+        }
+
+        // === Dashed vertical boundary lines at x = -2.5 and x = 2.5 ===
+        var lineTop = yTickMax + 1;
+        board.create('segment', [[-2.5, 0], [-2.5, lineTop]], {
+            strokeColor: '#DC2626', strokeWidth: 1.5, dash: 2,
+            fixed: true, highlight: false
+        });
+        board.create('segment', [[2.5, 0], [2.5, lineTop]], {
+            strokeColor: '#DC2626', strokeWidth: 1.5, dash: 2,
+            fixed: true, highlight: false
+        });
+
+        // Red labels near top of dashed lines
+        board.create('text', [-2.5, lineTop + 1.0, '\\mathbf{-2.5}'], {
+            anchorX: 'middle', anchorY: 'middle', fontSize: 13,
+            color: '#DC2626', fixed: true, highlight: false,
+            useKatex: true
+        });
+        board.create('text', [2.5, lineTop + 1.0, '\\mathbf{2.5}'], {
+            anchorX: 'middle', anchorY: 'middle', fontSize: 13,
+            color: '#DC2626', fixed: true, highlight: false,
+            useKatex: true
+        });
+
+        // === "Middle 90%" annotation ===
+        var annotY = lineTop + 3.5;
+        board.create('text', [0, annotY, '\\textbf{Middle 90\\%}'], {
+            anchorX: 'middle', anchorY: 'middle', fontSize: 14,
+            color: '#222222', fixed: true, highlight: false,
+            useKatex: true
+        });
+
+        // Bracket-style arrows: left arm from text down-left to -2.5 line
+        var armY = annotY - 1.0;
+        // Left arm
+        board.create('arrow', [[-0.4, armY], [-2.5, lineTop + 0.3]], {
+            strokeColor: '#222222', strokeWidth: 1.2, fixed: true, highlight: false,
+            lastArrow: { type: 2, size: 5 }
+        });
+        // Right arm
+        board.create('arrow', [[0.4, armY], [2.5, lineTop + 0.3]], {
+            strokeColor: '#222222', strokeWidth: 1.2, fixed: true, highlight: false,
+            lastArrow: { type: 2, size: 5 }
+        });
+
+        // === Mark x = 0.50 on x-axis (subtle indicator) ===
+        board.create('segment', [[0.5, -0.6], [0.5, -1.8]], {
+            strokeColor: '#2563EB', strokeWidth: 1.5, fixed: true, highlight: false,
+            lastArrow: { type: 2, size: 4 }, firstArrow: false
+        });
+        board.create('text', [0.5, -2.5, '\\color{#2563EB}{0.50}'], {
+            anchorX: 'middle', anchorY: 'middle', fontSize: 12,
+            fixed: true, highlight: false, useKatex: true
+        });
+
+    </script>
+</body>
+</html>
