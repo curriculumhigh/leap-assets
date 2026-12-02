@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Composite Solid — Cylinder with Hemisphere Cavity</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 450px; margin: 0 auto; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-9, 12, 11, -4],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            keepAspectRatio: true,
+            pan: { enabled: false },
+            zoom: { enabled: false }
+        });
+
+        var CX = 0;
+        var TOP_Y = 9;
+        var BOT_Y = 0;
+        var RX = 5;
+        var RY = 1.4;
+        var HEMI_RY = 2.8;
+
+        var COL_OUTLINE = '#555555';
+        var COL_FILL = '#E5E7EB';
+        var COL_DIM = '#222222';
+        var SW_OUTLINE = 2.0;
+        var SW_DASH = 1.5;
+
+        function ellipseX(cx, rx) { return function(t) { return cx + rx * Math.cos(t); }; }
+        function ellipseY(cy, ry) { return function(t) { return cy + ry * Math.sin(t); }; }
+
+        // ── 1. CYLINDER BODY FILL ──────────────────────────────────────
+        var fillPts = [];
+        var STEPS = 60;
+        var i, t;
+
+        for (i = 0; i <= STEPS; i++) {
+            t = Math.PI - i * Math.PI / STEPS;
+            fillPts.push(board.create('point', [CX + RX * Math.cos(t), TOP_Y + RY * Math.sin(t)], { visible: false, fixed: true, name: '' }));
+        }
+        fillPts.push(board.create('point', [CX + RX, BOT_Y], { visible: false, fixed: true, name: '' }));
+        for (i = 0; i <= STEPS; i++) {
+            var tb = -i * Math.PI / STEPS;
+            fillPts.push(board.create('point', [CX + RX * Math.cos(tb), BOT_Y + RY * Math.sin(tb)], { visible: false, fixed: true, name: '' }));
+        }
+        fillPts.push(board.create('point', [CX - RX, TOP_Y], { visible: false, fixed: true, name: '' }));
+
+        board.create('polygon', fillPts, {
+            fillColor: COL_FILL, fillOpacity: 1.0,
+            borders: { visible: false },
+            vertices: { visible: false },
+            hasInnerPoints: false, fixed: true, highlight: false
+        });
+
+        // ── 2. HEMISPHERE CAVITY (white fill) ──────────────────────────
+        var cavityPts = [];
+        for (i = 0; i <= STEPS; i++) {
+            t = Math.PI - i * Math.PI / STEPS;
+            cavityPts.push(board.create('point', [CX + RX * Math.cos(t), TOP_Y + RY * Math.sin(t)], { visible: false, fixed: true, name: '' }));
+        }
+        for (i = 0; i <= STEPS; i++) {
+            t = -i * Math.PI / STEPS;
+            cavityPts.push(board.create('point', [CX + RX * Math.cos(t), TOP_Y + HEMI_RY * Math.sin(t)], { visible: false, fixed: true, name: '' }));
+        }
+
+        board.create('polygon', cavityPts, {
+            fillColor: '#FFFFFF', fillOpacity: 1.0,
+            borders: { visible: false },
+            vertices: { visible: false },
+            hasInnerPoints: false, fixed: true, highlight: false
+        });
+
+        // ── 3. BOTTOM ELLIPSE ──────────────────────────────────────────
+        // Back half (dashed)
+        board.create('curve', [
+            ellipseX(CX, RX), ellipseY(BOT_Y, RY),
+            0, Math.PI
+        ], {
+            strokeColor: COL_OUTLINE, strokeWidth: SW_DASH, dash: 2,
+            fixed: true, highlight: false
+        });
+
+        // Front half (solid)
+        board.create('curve', [
+            ellipseX(CX, RX), ellipseY(BOT_Y, RY),
+            Math.PI, 2 * Math.PI
+        ], {
+            strokeColor: COL_OUTLINE, strokeWidth: SW_OUTLINE,
+            fixed: true, highlight: false
+        });
+
+        // ── 4. VERTICAL SIDES ──────────────────────────────────────────
+        board.create('segment', [[CX - RX, TOP_Y], [CX - RX, BOT_Y]], {
+            strokeColor: COL_OUTLINE, strokeWidth: SW_OUTLINE,
+            fixed: true, highlight: false
+        });
+        board.create('segment', [[CX + RX, TOP_Y], [CX + RX, BOT_Y]], {
+            strokeColor: COL_OUTLINE, strokeWidth: SW_OUTLINE,
+            fixed: true, highlight: false
+        });
+
+        // ── 5. TOP ELLIPSE (RIM) — fully SOLID ────────────────────────
+        board.create('curve', [
+            ellipseX(CX, RX), ellipseY(TOP_Y, RY),
+            0, 2 * Math.PI
+        ], {
+            strokeColor: COL_OUTLINE, strokeWidth: SW_OUTLINE,
+            fixed: true, highlight: false
+        });
+
+        // ── 6. HEMISPHERE BOWL — front half only, DASHED ──────────────
+        board.create('curve', [
+            ellipseX(CX, RX), ellipseY(TOP_Y, HEMI_RY),
+            Math.PI, 2 * Math.PI
+        ], {
+            strokeColor: COL_OUTLINE, strokeWidth: SW_DASH, dash: 2,
+            fixed: true, highlight: false
+        });
+
+        // ── 7. DIMENSION: HEIGHT (right side, 9 in.) ──────────────────
+        var DIM_X = RX + 2.2;
+        var TICK_LEN = 0.4;
+
+        board.create('segment', [[DIM_X, TOP_Y], [DIM_X, BOT_Y]], {
+            strokeColor: COL_DIM, strokeWidth: 1.2,
+            fixed: true, highlight: false
+        });
+
+        board.create('segment', [[DIM_X - TICK_LEN, TOP_Y], [DIM_X + TICK_LEN, TOP_Y]], {
+            strokeColor: COL_DIM, strokeWidth: 1.2,
+            fixed: true, highlight: false
+        });
+
+        board.create('segment', [[DIM_X - TICK_LEN, BOT_Y], [DIM_X + TICK_LEN, BOT_Y]], {
+            strokeColor: COL_DIM, strokeWidth: 1.2,
+            fixed: true, highlight: false
+        });
+
+        board.create('segment', [[CX + RX + 0.3, TOP_Y], [DIM_X - TICK_LEN - 0.1, TOP_Y]], {
+            strokeColor: COL_DIM, strokeWidth: 0.8, dash: 3,
+            fixed: true, highlight: false
+        });
+        board.create('segment', [[CX + RX + 0.3, BOT_Y], [DIM_X - TICK_LEN - 0.1, BOT_Y]], {
+            strokeColor: COL_DIM, strokeWidth: 0.8, dash: 3,
+            fixed: true, highlight: false
+        });
+
+        board.create('text', [DIM_X + 0.6, (TOP_Y + BOT_Y) / 2, '9 \\text{ in.}'], {
+            useKatex: true, fontSize: 14, color: COL_DIM,
+            anchorX: 'left', anchorY: 'middle',
+            fixed: true, highlight: false
+        });
+
+        // ── 8. DIMENSION: RADIUS (top, 5 in.) ─────────────────────────
+        var RAD_Y = TOP_Y + RY + 1.6;
+
+        board.create('segment', [[CX, RAD_Y], [CX + RX, RAD_Y]], {
+            strokeColor: COL_DIM, strokeWidth: 1.2,
+            fixed: true, highlight: false
+        });
+
+        board.create('segment', [[CX, RAD_Y - TICK_LEN], [CX, RAD_Y + TICK_LEN]], {
+            strokeColor: COL_DIM, strokeWidth: 1.2,
+            fixed: true, highlight: false
+        });
+
+        board.create('segment', [[CX + RX, RAD_Y - TICK_LEN], [CX + RX, RAD_Y + TICK_LEN]], {
+            strokeColor: COL_DIM, strokeWidth: 1.2,
+            fixed: true, highlight: false
+        });
+
+        board.create('segment', [[CX, TOP_Y + RY + 0.2], [CX, RAD_Y - TICK_LEN - 0.1]], {
+            strokeColor: COL_DIM, strokeWidth: 0.8, dash: 3,
+            fixed: true, highlight: false
+        });
+        board.create('segment', [[CX + RX, TOP_Y + RY + 0.2], [CX + RX, RAD_Y - TICK_LEN - 0.1]], {
+            strokeColor: COL_DIM, strokeWidth: 0.8, dash: 3,
+            fixed: true, highlight: false
+        });
+
+        board.create('text', [(CX + CX + RX) / 2, RAD_Y + 0.7, '5 \\text{ in.}'], {
+            useKatex: true, fontSize: 14, color: COL_DIM,
+            anchorX: 'middle', anchorY: 'bottom',
+            fixed: true, highlight: false
+        });
+
+        // ── 9. Center dot on top ───────────────────────────────────────
+        board.create('point', [CX, TOP_Y], {
+            name: '', size: 2, color: COL_DIM,
+            fixed: true, highlight: false, showInfobox: false
+        });
+
+    </script>
+</body>
+</html>
