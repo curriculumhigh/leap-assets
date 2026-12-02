@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Normal Bell Curve — μ=50, σ=6</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 550px; margin: 0; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var MU = 50;
+        var SIGMA = 6;
+
+        // Normal PDF
+        function normalPDF(x) {
+            var z = (x - MU) / SIGMA;
+            return (1 / (SIGMA * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * z * z);
+        }
+
+        var peak = normalPDF(MU); // ≈ 0.0665
+
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [24, peak * 1.32, 76, -peak * 0.28],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            pan: { enabled: false },
+            zoom: { enabled: false }
+        });
+
+        // ── X-axis line with arrow ──────────────────────────────────────
+        var xAxisY = 0;
+        board.create('arrow', [[24.5, xAxisY], [75.5, xAxisY]], {
+            strokeColor: '#444444',
+            strokeWidth: 1.2,
+            lastArrow: { type: 2, size: 6 },
+            fixed: true,
+            highlight: false
+        });
+
+        // ── Tick marks and labels at every σ step ───────────────────────
+        var tickValues = [32, 38, 44, 50, 56, 62, 68];
+        var tickHalfHeight = peak * 0.04;
+
+        for (var i = 0; i < tickValues.length; i++) {
+            var tv = tickValues[i];
+            // Tick mark
+            board.create('segment', [[tv, -tickHalfHeight], [tv, tickHalfHeight]], {
+                strokeColor: '#444444',
+                strokeWidth: 1.2,
+                fixed: true,
+                highlight: false
+            });
+            // Tick label
+            board.create('text', [tv, -peak * 0.12, String(tv)], {
+                anchorX: 'middle',
+                anchorY: 'middle',
+                fontSize: 11,
+                color: '#444444',
+                fixed: true,
+                highlight: false
+            });
+        }
+
+        // ── Shaded region from x=50 to x=68 ────────────────────────────
+        var shadePts = [];
+        // Bottom-left corner
+        shadePts.push(board.create('point', [50, 0], { visible: false, name: '' }));
+        // Points along the curve from 50 to 68
+        var nSteps = 80;
+        var dx = (68 - 50) / nSteps;
+        for (var s = 0; s <= nSteps; s++) {
+            var xv = 50 + s * dx;
+            shadePts.push(board.create('point', [xv, normalPDF(xv)], { visible: false, name: '' }));
+        }
+        // Bottom-right corner
+        shadePts.push(board.create('point', [68, 0], { visible: false, name: '' }));
+
+        board.create('polygon', shadePts, {
+            fillColor: '#222222',
+            fillOpacity: 0.12,
+            borders: { visible: false },
+            vertices: { visible: false },
+            hasInnerPoints: false,
+            fixed: true,
+            highlight: false
+        });
+
+        // ── Normal curve ────────────────────────────────────────────────
+        board.create('functiongraph', [
+            function(x) { return normalPDF(x); },
+            25, 75
+        ], {
+            strokeColor: '#222222',
+            strokeWidth: 1.8,
+            fixed: true,
+            highlight: false
+        });
+
+        // ── Dashed vertical boundary lines at x=50 and x=68 ────────────
+        board.create('segment', [[50, 0], [50, normalPDF(50)]], {
+            strokeColor: '#DC2626',
+            strokeWidth: 1.0,
+            dash: 2,
+            fixed: true,
+            highlight: false
+        });
+        board.create('segment', [[68, 0], [68, normalPDF(68)]], {
+            strokeColor: '#DC2626',
+            strokeWidth: 1.0,
+            dash: 2,
+            fixed: true,
+            highlight: false
+        });
+
+        // ── Percentage label centered in the shaded region ──────────────
+        var labelX = (50 + 68) / 2; // 59
+        var labelY = normalPDF(59) * 0.52; // vertically centered-ish in the shaded area
+        board.create('text', [labelX, labelY, '\\mathbf{49.85\\%}'], {
+            anchorX: 'middle',
+            anchorY: 'middle',
+            fontSize: 15,
+            color: '#222222',
+            useKatex: true,
+            fixed: true,
+            highlight: false
+        });
+    </script>
+</body>
+</html>
