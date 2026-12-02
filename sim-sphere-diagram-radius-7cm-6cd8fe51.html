@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sphere Diagram — Radius 7 cm</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 300px; margin: 0 auto; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-5.5, 5.5, 5.5, -5.5],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            keepAspectRatio: true,
+            pan: { enabled: false },
+            zoom: { enabled: false }
+        });
+
+        var R = 3.8;
+        var cx = 0, cy = 0;
+
+        var center = board.create('point', [cx, cy], { visible: false, fixed: true, name: '' });
+        board.create('circle', [center, R], {
+            strokeColor: '#555555', strokeWidth: 2.0,
+            fillColor: 'none', fillOpacity: 0,
+            fixed: true, highlight: false
+        });
+
+        var eMajor = R;
+        var eMinor = R * 0.3;
+        board.create('curve', [
+            function(t) { return cx + eMajor * Math.cos(t); },
+            function(t) { return cy + eMinor * Math.sin(t); },
+            0, 2 * Math.PI
+        ], {
+            strokeColor: '#555555', strokeWidth: 1.2, dash: 2,
+            fixed: true, highlight: false
+        });
+
+        board.create('point', [cx, cy], {
+            name: '', size: 2.5, color: '#222222',
+            fixed: true, highlight: false, showInfobox: false
+        });
+
+        var angle = 40 * Math.PI / 180;
+        var ex = cx + R * Math.cos(angle);
+        var ey = cy + R * Math.sin(angle);
+
+        board.create('segment', [[cx, cy], [ex, ey]], {
+            strokeColor: '#222222', strokeWidth: 1.5,
+            fixed: true, highlight: false
+        });
+
+        board.create('point', [ex, ey], {
+            name: '', size: 2.5, color: '#222222',
+            fixed: true, highlight: false, showInfobox: false
+        });
+
+        var perpX = -Math.sin(angle);
+        var perpY = Math.cos(angle);
+        var tickLen = 0.3;
+
+        board.create('segment', [
+            [cx + tickLen * perpX, cy + tickLen * perpY],
+            [cx - tickLen * perpX, cy - tickLen * perpY]
+        ], {
+            strokeColor: '#222222', strokeWidth: 1.5,
+            fixed: true, highlight: false
+        });
+
+        board.create('segment', [
+            [ex + tickLen * perpX, ey + tickLen * perpY],
+            [ex - tickLen * perpX, ey - tickLen * perpY]
+        ], {
+            strokeColor: '#222222', strokeWidth: 1.5,
+            fixed: true, highlight: false
+        });
+
+        var mx = (cx + ex) / 2;
+        var my = (cy + ey) / 2;
+        var labelOffset = 0.55;
+        var lx = mx + labelOffset * perpX;
+        var ly = my + labelOffset * perpY;
+
+        board.create('text', [lx, ly, '7 \\text{ cm}'], {
+            useKatex: true, fontSize: 14, color: '#222222',
+            anchorX: 'middle', anchorY: 'middle',
+            fixed: true, highlight: false
+        });
+    </script>
+</body>
+</html>
