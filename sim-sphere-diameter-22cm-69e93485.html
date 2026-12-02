@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sphere — Diameter 22 cm</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 300px; margin: 0; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-5.5, 5.8, 5.5, -5.8],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            keepAspectRatio: true,
+            pan: { enabled: false },
+            zoom: { enabled: false }
+        });
+
+        var R = 3.8;
+        var cx = 0, cy = 0.3;
+        var COL_BLUE = '#2563EB';
+
+        // Sphere outline
+        board.create('circle', [[cx, cy], R], {
+            strokeColor: '#555555',
+            strokeWidth: 2.0,
+            fillColor: 'none',
+            fixed: true,
+            highlight: false
+        });
+
+        // Equator ellipse
+        var eA = R;
+        var eB = R * 0.32;
+
+        // Front half (solid)
+        board.create('curve', [
+            function(t) { return cx + eA * Math.cos(t); },
+            function(t) { return cy + eB * Math.sin(t); },
+            Math.PI, 2 * Math.PI
+        ], {
+            strokeColor: '#555555',
+            strokeWidth: 1.5,
+            fixed: true,
+            highlight: false
+        });
+
+        // Back half (dashed)
+        board.create('curve', [
+            function(t) { return cx + eA * Math.cos(t); },
+            function(t) { return cy + eB * Math.sin(t); },
+            0, Math.PI
+        ], {
+            strokeColor: '#555555',
+            strokeWidth: 1.2,
+            dash: 2,
+            fixed: true,
+            highlight: false
+        });
+
+        // Horizontal diameter line (blue)
+        board.create('segment', [[cx - R, cy], [cx + R, cy]], {
+            strokeColor: COL_BLUE,
+            strokeWidth: 1.8,
+            fixed: true,
+            highlight: false
+        });
+
+        // Endpoint dots (blue, small)
+        board.create('point', [cx - R, cy], {
+            name: '', size: 1.5, color: COL_BLUE,
+            fixed: true, highlight: false, showInfobox: false
+        });
+        board.create('point', [cx + R, cy], {
+            name: '', size: 1.5, color: COL_BLUE,
+            fixed: true, highlight: false, showInfobox: false
+        });
+
+        // Center point (small)
+        board.create('point', [cx, cy], {
+            name: '', size: 1.5, color: '#222222',
+            fixed: true, highlight: false, showInfobox: false
+        });
+
+        // Diameter label (blue, just below line)
+        board.create('text', [cx, cy - 0.35, '\\color{#2563EB}{22 \\text{ cm}}'], {
+            useKatex: true,
+            fontSize: 14,
+            anchorX: 'middle',
+            anchorY: 'top',
+            fixed: true,
+            highlight: false
+        });
+    </script>
+</body>
+</html>
