@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resampling Distribution Histogram</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 550px; margin: 0; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-6.2, 35, 6.5, -6],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            pan: { enabled: false },
+            zoom: { enabled: false }
+        });
+
+        // ── Bin data ────────────────────────────────────────────────────
+        var bins = [
+            [-4.5, 1],
+            [-4.0, 1],
+            [-3.5, 2],
+            [-3.0, 4],
+            [-2.5, 7],
+            [-2.0, 12],
+            [-1.5, 18],
+            [-1.0, 26],
+            [-0.5, 28],
+            [ 0.0, 28],
+            [ 0.5, 25],
+            [ 1.0, 18],
+            [ 1.5, 12],
+            [ 2.0,  7],
+            [ 2.5,  3],
+            [ 3.0,  2],
+            [ 3.5,  1],
+            [ 4.0,  1]
+        ];
+        var binWidth = 0.5;
+        var TAIL_THRESHOLD = 3.0;
+
+        var COL_BAR = '#2563EB';
+        var COL_BAR_BORDER = '#1E50C0';
+        var COL_TAIL = '#DC2626';
+        var COL_TAIL_BORDER = '#B91C1C';
+
+        // ── Horizontal grid lines ───────────────────────────────────────
+        var gridYvals = [5, 10, 15, 20, 25, 30];
+        for (var g = 0; g < gridYvals.length; g++) {
+            board.create('segment', [[-5, gridYvals[g]], [5.5, gridYvals[g]]], {
+                strokeColor: '#D1D5DB', strokeWidth: 0.4, fixed: true, highlight: false
+            });
+        }
+
+        // ── Axes ────────────────────────────────────────────────────────
+        board.create('arrow', [[-5.2, 0], [5.8, 0]], {
+            strokeColor: '#444444', strokeWidth: 1.2, fixed: true, highlight: false,
+            lastArrow: { type: 2, size: 6 }
+        });
+        board.create('arrow', [[-4.5, -0.5], [-4.5, 33]], {
+            strokeColor: '#444444', strokeWidth: 1.2, fixed: true, highlight: false,
+            lastArrow: { type: 2, size: 6 }
+        });
+
+        // x-axis ticks and labels
+        var xTicks = [-4, -3, -2, -1, 0, 1, 2, 3, 4];
+        for (var i = 0; i < xTicks.length; i++) {
+            var xv = xTicks[i];
+            board.create('segment', [[xv, -0.4], [xv, 0.4]], {
+                strokeColor: '#444444', strokeWidth: 1.0, fixed: true, highlight: false
+            });
+            board.create('text', [xv, -1.6, String(xv)], {
+                fontSize: 11, anchorX: 'middle', anchorY: 'middle',
+                color: '#333333', fixed: true, highlight: false
+            });
+        }
+
+        // y-axis ticks and labels
+        var yTicks = [0, 5, 10, 15, 20, 25, 30];
+        for (var j = 0; j < yTicks.length; j++) {
+            var yv = yTicks[j];
+            board.create('segment', [[-4.65, yv], [-4.35, yv]], {
+                strokeColor: '#444444', strokeWidth: 1.0, fixed: true, highlight: false
+            });
+            board.create('text', [-5.1, yv, String(yv)], {
+                fontSize: 11, anchorX: 'middle', anchorY: 'middle',
+                color: '#333333', fixed: true, highlight: false
+            });
+        }
+
+        // Axis labels (KaTeX)
+        board.create('text', [0.5, -3.5, '\\text{Mean Difference}'], {
+            fontSize: 14, anchorX: 'middle', useKatex: true,
+            color: '#333333', fixed: true, highlight: false
+        });
+        board.create('text', [-5.8, 16.5, '\\text{Frequency}'], {
+            fontSize: 14, anchorX: 'middle', useKatex: true,
+            color: '#333333', fixed: true, highlight: false,
+            rotate: 90
+        });
+
+        // ── Histogram bars ──────────────────────────────────────────────
+        for (var b = 0; b < bins.length; b++) {
+            var binLeft = bins[b][0];
+            var binRight = binLeft + binWidth;
+            var freq = bins[b][1];
+            var isTail = (binLeft >= TAIL_THRESHOLD);
+            var fillCol = isTail ? COL_TAIL : COL_BAR;
+            var borderCol = isTail ? COL_TAIL_BORDER : COL_BAR_BORDER;
+            var fillOp = isTail ? 0.55 : 0.45;
+
+            if (freq > 0) {
+                var p1 = board.create('point', [binLeft, 0], { visible: false, fixed: true, name: '' });
+                var p2 = board.create('point', [binRight, 0], { visible: false, fixed: true, name: '' });
+                var p3 = board.create('point', [binRight, freq], { visible: false, fixed: true, name: '' });
+                var p4 = board.create('point', [binLeft, freq], { visible: false, fixed: true, name: '' });
+                board.create('polygon', [p1, p2, p3, p4], {
+                    fillColor: fillCol, fillOpacity: fillOp,
+                    borders: { strokeColor: borderCol, strokeWidth: 1.2 },
+                    vertices: { visible: false },
+                    hasInnerPoints: false, fixed: true, highlight: false
+                });
+            }
+        }
+
+        // ── Observed value marker at x = 3.4 ───────────────────────────
+        board.create('segment', [[3.4, -0.3], [3.4, 31]], {
+            strokeColor: COL_TAIL, strokeWidth: 1.2, dash: 2,
+            fixed: true, highlight: false
+        });
+
+        board.create('text', [3.5, 31.5, '\\text{Observed difference} = 3.4'], {
+            fontSize: 12, color: COL_TAIL, useKatex: true,
+            anchorX: 'right', anchorY: 'bottom',
+            fixed: true, highlight: false
+        });
+
+        board.create('arrow', [[3.4, 30.5], [3.4, 28.5]], {
+            strokeColor: COL_TAIL, strokeWidth: 1.0, fixed: true, highlight: false,
+            lastArrow: { type: 2, size: 5 }
+        });
+
+        // ── Tail annotation ─────────────────────────────────────────────
+        board.create('text', [4.6, 5, '\\textbf{4}\\text{ out of 200}'], {
+            fontSize: 11, color: COL_TAIL, useKatex: true,
+            anchorX: 'middle', anchorY: 'middle',
+            fixed: true, highlight: false
+        });
+        board.create('arrow', [[4.1, 4.2], [3.6, 2.5]], {
+            strokeColor: COL_TAIL, strokeWidth: 0.8, fixed: true, highlight: false,
+            lastArrow: { type: 2, size: 4 }
+        });
+    </script>
+</body>
+</html>
