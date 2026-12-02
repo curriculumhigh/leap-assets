@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Tenure Histogram</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 500px; margin: 0 auto; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var binLabels = ['0\u20134', '5\u20139', '10\u201314', '15\u201319', '20\u201324', '25\u201329'];
+        var barHeights = [3, 6, 12, 20, 30, 38];
+        var numBins = binLabels.length;
+
+        var barWidth = 4;
+        var xStart = 2;
+        var xEnd = xStart + numBins * barWidth;
+        var yMax = 44;
+        var yMin = -6;
+        var xMin = -3;
+        var xMax = xEnd + 2;
+
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [xMin, yMax, xMax, yMin],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            pan: { enabled: false },
+            zoom: { enabled: false },
+            keepAspectRatio: false
+        });
+
+        var i, y, x;
+        for (i = 0; i <= 8; i++) {
+            y = i * 5;
+            board.create('segment', [[xStart, y], [xEnd, y]], {
+                strokeColor: '#D1D5DB', strokeWidth: 0.4, fixed: true, highlight: false
+            });
+        }
+
+        board.create('segment', [[xStart, 0], [xStart, 42]], {
+            strokeColor: '#444444', strokeWidth: 1.2, fixed: true, highlight: false,
+            lastArrow: { type: 2, size: 6 }
+        });
+
+        board.create('segment', [[xStart, 0], [xEnd, 0]], {
+            strokeColor: '#444444', strokeWidth: 1.2, fixed: true, highlight: false
+        });
+
+        for (i = 0; i <= 8; i++) {
+            y = i * 5;
+            board.create('segment', [[xStart - 0.3, y], [xStart, y]], {
+                strokeColor: '#444444', strokeWidth: 1.2, fixed: true, highlight: false
+            });
+            board.create('text', [xStart - 0.6, y, String(y)], {
+                fontSize: 11, color: '#333333', anchorX: 'right', anchorY: 'middle',
+                fixed: true, highlight: false
+            });
+        }
+
+        board.create('text', [-1.8, 20, 'Number of Employees'], {
+            fontSize: 13, color: '#333333', anchorX: 'middle', anchorY: 'middle',
+            rotate: 90, fixed: true, highlight: false,
+            cssStyle: 'font-weight: 600;'
+        });
+
+        board.create('text', [(xStart + xEnd) / 2, -4.5, 'Years'], {
+            fontSize: 13, color: '#333333', anchorX: 'middle', anchorY: 'middle',
+            fixed: true, highlight: false,
+            cssStyle: 'font-weight: 600;'
+        });
+
+        board.create('text', [(xStart + xEnd) / 2, 42.5, 'Employee Tenure'], {
+            fontSize: 16, color: '#222222', anchorX: 'middle', anchorY: 'middle',
+            fixed: true, highlight: false,
+            cssStyle: 'font-weight: 700;'
+        });
+
+        var BAR_FILL = '#2563EB';
+        var BAR_STROKE = '#1E40AF';
+
+        for (i = 0; i < numBins; i++) {
+            var x1 = xStart + i * barWidth;
+            var x2 = x1 + barWidth;
+            var h = barHeights[i];
+
+            var p1 = board.create('point', [x1, 0], { visible: false, name: '' });
+            var p2 = board.create('point', [x2, 0], { visible: false, name: '' });
+            var p3 = board.create('point', [x2, h], { visible: false, name: '' });
+            var p4 = board.create('point', [x1, h], { visible: false, name: '' });
+
+            board.create('polygon', [p1, p2, p3, p4], {
+                fillColor: BAR_FILL, fillOpacity: 0.72,
+                borders: { strokeColor: BAR_STROKE, strokeWidth: 1.5 },
+                vertices: { visible: false },
+                hasInnerPoints: false, fixed: true, highlight: false
+            });
+
+            board.create('text', [(x1 + x2) / 2, -1.6, binLabels[i]], {
+                fontSize: 11, color: '#333333', anchorX: 'middle', anchorY: 'middle',
+                fixed: true, highlight: false
+            });
+        }
+
+        for (i = 0; i <= numBins; i++) {
+            x = xStart + i * barWidth;
+            board.create('segment', [[x, 0], [x, -0.4]], {
+                strokeColor: '#444444', strokeWidth: 1.2, fixed: true, highlight: false
+            });
+        }
+    </script>
+</body>
+</html>
