@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Concentric Spheres Cross-Section</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 300px; margin: 0; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); position: relative; }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-4.2, 4.5, 4.2, -5.2],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            keepAspectRatio: true,
+            pan: { enabled: false },
+            zoom: { enabled: false }
+        });
+
+        var R_INNER = 1.5;
+        var R_OUTER = 2.5;
+        var CY = 0.5;
+
+        // Outer sphere
+        board.create('circle', [[0, CY], R_OUTER], {
+            strokeColor: '#555555',
+            strokeWidth: 2.0,
+            fillColor: '#D1D5DB',
+            fillOpacity: 0.22,
+            fixed: true,
+            highlight: false
+        });
+
+        // Outer sphere dashed equator ellipse (3D cue)
+        board.create('curve', [
+            function(t) { return R_OUTER * Math.cos(t); },
+            function(t) { return CY + R_OUTER * 0.3 * Math.sin(t); },
+            0, 2 * Math.PI
+        ], {
+            strokeColor: '#999999',
+            strokeWidth: 1.0,
+            dash: 2,
+            fixed: true,
+            highlight: false
+        });
+
+        // Outer sphere highlight arc (upper-left shine)
+        board.create('curve', [
+            function(t) { return R_OUTER * 0.72 * Math.cos(t) - R_OUTER * 0.22; },
+            function(t) { return CY + R_OUTER * 0.72 * Math.sin(t) + R_OUTER * 0.22; },
+            0.6, 1.9
+        ], {
+            strokeColor: '#ffffff',
+            strokeWidth: 3.5,
+            strokeOpacity: 0.5,
+            fixed: true,
+            highlight: false,
+            layer: 6
+        });
+
+        // Inner sphere — white fill to mask air-gap shading
+        board.create('circle', [[0, CY], R_INNER], {
+            strokeColor: '#555555',
+            strokeWidth: 2.0,
+            fillColor: '#f0f0f0',
+            fillOpacity: 1.0,
+            fixed: true,
+            highlight: false
+        });
+
+        // Inner sphere — subtle shading ring (bottom-right shadow)
+        board.create('curve', [
+            function(t) { return R_INNER * Math.cos(t); },
+            function(t) { return CY + R_INNER * Math.sin(t); },
+            -1.2, 0.2
+        ], {
+            strokeColor: '#bbbbbb',
+            strokeWidth: 4,
+            strokeOpacity: 0.25,
+            fixed: true,
+            highlight: false,
+            layer: 5
+        });
+
+        // Inner sphere highlight arc (upper-left shine)
+        board.create('curve', [
+            function(t) { return R_INNER * 0.65 * Math.cos(t) - R_INNER * 0.2; },
+            function(t) { return CY + R_INNER * 0.65 * Math.sin(t) + R_INNER * 0.2; },
+            0.7, 1.8
+        ], {
+            strokeColor: '#ffffff',
+            strokeWidth: 3,
+            strokeOpacity: 0.7,
+            fixed: true,
+            highlight: false,
+            layer: 7
+        });
+
+        // Inner sphere dashed equator ellipse (3D cue)
+        board.create('curve', [
+            function(t) { return R_INNER * Math.cos(t); },
+            function(t) { return CY + R_INNER * 0.3 * Math.sin(t); },
+            0, 2 * Math.PI
+        ], {
+            strokeColor: '#999999',
+            strokeWidth: 1.0,
+            dash: 2,
+            fixed: true,
+            highlight: false
+        });
+
+        // Center point
+        board.create('point', [0, CY], {
+            name: '', size: 2, color: '#222222',
+            fixed: true, highlight: false, showInfobox: false
+        });
+
+        // "Air" label in the gap region
+        var airR = (R_INNER + R_OUTER) / 2;
+        var airAng = 225 * Math.PI / 180;
+        board.create('text', [
+            airR * Math.cos(airAng),
+            CY + airR * Math.sin(airAng),
+            'Air'
+        ], {
+            fontSize: 11, color: '#555555',
+            anchorX: 'middle', anchorY: 'middle',
+            fixed: true, highlight: false
+        });
+
+        // Dimension lines
+        var DIM_COL = '#D97706';
+        var DIM_WIDTH = 1.5;
+        var TICK_H = 0.3;
+
+        // Inner diameter (3 m)
+        var innerDimY = CY - R_OUTER - 0.9;
+
+        board.create('segment', [[-R_INNER, innerDimY], [R_INNER, innerDimY]], {
+            strokeColor: DIM_COL, strokeWidth: DIM_WIDTH,
+            fixed: true, highlight: false,
+            firstArrow: { type: 2, size: 5 },
+            lastArrow: { type: 2, size: 5 }
+        });
+        board.create('segment', [[-R_INNER, innerDimY - TICK_H], [-R_INNER, innerDimY + TICK_H]], {
+            strokeColor: DIM_COL, strokeWidth: DIM_WIDTH, fixed: true, highlight: false
+        });
+        board.create('segment', [[R_INNER, innerDimY - TICK_H], [R_INNER, innerDimY + TICK_H]], {
+            strokeColor: DIM_COL, strokeWidth: DIM_WIDTH, fixed: true, highlight: false
+        });
+        board.create('segment', [[-R_INNER, CY - R_INNER], [-R_INNER, innerDimY + TICK_H]], {
+            strokeColor: DIM_COL, strokeWidth: 0.7, dash: 2, fixed: true, highlight: false
+        });
+        board.create('segment', [[R_INNER, CY - R_INNER], [R_INNER, innerDimY + TICK_H]], {
+            strokeColor: DIM_COL, strokeWidth: 0.7, dash: 2, fixed: true, highlight: false
+        });
+        board.create('text', [0, innerDimY - 0.4, '3\\text{ m}'], {
+            useKatex: true, fontSize: 12, color: DIM_COL,
+            anchorX: 'middle', anchorY: 'top',
+            fixed: true, highlight: false
+        });
+
+        // Outer diameter (5 m)
+        var outerDimY = innerDimY - 1.4;
+
+        board.create('segment', [[-R_OUTER, outerDimY], [R_OUTER, outerDimY]], {
+            strokeColor: DIM_COL, strokeWidth: DIM_WIDTH,
+            fixed: true, highlight: false,
+            firstArrow: { type: 2, size: 5 },
+            lastArrow: { type: 2, size: 5 }
+        });
+        board.create('segment', [[-R_OUTER, outerDimY - TICK_H], [-R_OUTER, outerDimY + TICK_H]], {
+            strokeColor: DIM_COL, strokeWidth: DIM_WIDTH, fixed: true, highlight: false
+        });
+        board.create('segment', [[R_OUTER, outerDimY - TICK_H], [R_OUTER, outerDimY + TICK_H]], {
+            strokeColor: DIM_COL, strokeWidth: DIM_WIDTH, fixed: true, highlight: false
+        });
+        board.create('segment', [[-R_OUTER, CY - R_OUTER], [-R_OUTER, outerDimY + TICK_H]], {
+            strokeColor: DIM_COL, strokeWidth: 0.7, dash: 2, fixed: true, highlight: false
+        });
+        board.create('segment', [[R_OUTER, CY - R_OUTER], [R_OUTER, outerDimY + TICK_H]], {
+            strokeColor: DIM_COL, strokeWidth: 0.7, dash: 2, fixed: true, highlight: false
+        });
+        board.create('text', [0, outerDimY - 0.4, '5\\text{ m}'], {
+            useKatex: true, fontSize: 12, color: DIM_COL,
+            anchorX: 'middle', anchorY: 'top',
+            fixed: true, highlight: false
+        });
+    </script>
+</body>
+</html>
