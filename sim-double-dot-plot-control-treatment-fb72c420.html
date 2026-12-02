@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Double Dot Plot — Control vs Treatment</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 300px; margin: 0; padding: 4px; height: calc(100% - 8px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 4px; height: calc(100% - 8px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [60.8, 14.5, 79.2, -0.5],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            pan: { enabled: false },
+            zoom: { enabled: false }
+        });
+
+        var XMIN = 62, XMAX = 78;
+        var COL_CTRL = '#059669';
+        var COL_TREAT = '#2563EB';
+
+        var controlData   = [66, 68, 70, 72, 74, 75, 76, 77];
+        var treatmentData  = [63, 64, 65, 66, 67, 68, 69, 70];
+
+        var TITLE_CTRL_Y = 13.2;
+        var DOT_CTRL_Y   = 11.6;
+        var LINE_CTRL_Y  = 10;
+
+        var TITLE_TREAT_Y = 6.2;
+        var DOT_TREAT_Y   = 4.6;
+        var LINE_TREAT_Y  = 3;
+
+        var TICK_HALF  = 0.4;
+        var TICK_MINOR = 0.25;
+        var DOT_SIZE   = 2.8;
+
+        function drawNumberLine(yLine) {
+            board.create('segment', [[XMIN - 0.4, yLine], [XMAX + 0.4, yLine]], {
+                strokeColor: '#444444', strokeWidth: 1.2,
+                lastArrow: { type: 2, size: 4 },
+                firstArrow: { type: 2, size: 4 },
+                fixed: true, highlight: false
+            });
+
+            for (var x = XMIN; x <= XMAX; x++) {
+                var isMajor = (x % 2 === 0);
+                var th = isMajor ? TICK_HALF : TICK_MINOR;
+
+                board.create('segment',
+                    [[x, yLine - th], [x, yLine + th]], {
+                    strokeColor: '#444444',
+                    strokeWidth: isMajor ? 1.0 : 0.7,
+                    fixed: true, highlight: false
+                });
+
+                if (isMajor) {
+                    board.create('text', [x, yLine - TICK_HALF - 0.7, String(x)], {
+                        anchorX: 'middle', anchorY: 'middle',
+                        fontSize: 9, color: '#444444',
+                        fixed: true, highlight: false
+                    });
+                }
+            }
+        }
+
+        function drawDots(data, yDot, color) {
+            for (var i = 0; i < data.length; i++) {
+                board.create('point', [data[i], yDot], {
+                    name: '', size: DOT_SIZE,
+                    fillColor: color, strokeColor: color,
+                    fixed: true, highlight: false,
+                    showInfobox: false
+                });
+            }
+        }
+
+        board.create('text', [XMAX, TITLE_CTRL_Y, 'Control'], {
+            anchorX: 'right', anchorY: 'middle',
+            fontSize: 11, color: COL_CTRL,
+            cssStyle: 'font-weight:700',
+            fixed: true, highlight: false
+        });
+        drawDots(controlData, DOT_CTRL_Y, COL_CTRL);
+        drawNumberLine(LINE_CTRL_Y);
+
+        board.create('text', [XMAX, TITLE_TREAT_Y, 'Treatment'], {
+            anchorX: 'right', anchorY: 'middle',
+            fontSize: 11, color: COL_TREAT,
+            cssStyle: 'font-weight:700',
+            fixed: true, highlight: false
+        });
+        drawDots(treatmentData, DOT_TREAT_Y, COL_TREAT);
+        drawNumberLine(LINE_TREAT_Y);
+    </script>
+</body>
+</html>
