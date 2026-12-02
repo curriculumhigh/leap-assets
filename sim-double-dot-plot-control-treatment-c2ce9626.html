@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Double Dot Plot — Control vs Treatment</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 300px; margin: 0; padding: 4px; height: calc(100% - 8px); }
+        .board-wrapper { background: white; border-radius: 6px; padding: 4px; height: calc(100% - 8px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [60.5, 11.5, 85, -0.8],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            pan: { enabled: false },
+            zoom: { enabled: false }
+        });
+
+        var COL_CONTROL = '#059669';
+        var COL_TREATMENT = '#2563EB';
+
+        var X_MIN = 62;
+        var X_MAX = 78;
+
+        var CTRL_LINE_Y = 7;
+        var CTRL_DOT_BASE = 8.2;
+        var DOT_STACK_GAP = 1.1;
+
+        var TREAT_LINE_Y = 2;
+        var TREAT_DOT_BASE = 3.2;
+
+        var controlData = [63, 64, 65, 66, 67, 68, 69, 70];
+        var treatmentData = [66, 68, 70, 71, 72, 74, 75, 76];
+
+        function drawNumberLine(y) {
+            board.create('segment', [[X_MIN - 0.5, y], [X_MAX + 0.5, y]], {
+                strokeColor: '#444444', strokeWidth: 1.0, fixed: true, highlight: false,
+                firstArrow: { type: 2, size: 4 },
+                lastArrow: { type: 2, size: 4 }
+            });
+
+            for (var x = X_MIN; x <= X_MAX; x++) {
+                board.create('segment', [[x, y - 0.25], [x, y + 0.25]], {
+                    strokeColor: '#444444', strokeWidth: 0.8, fixed: true, highlight: false
+                });
+                if (x % 2 === 0) {
+                    board.create('text', [x, y - 0.9, String(x)], {
+                        fontSize: 9, color: '#444444', anchorX: 'middle', anchorY: 'middle',
+                        fixed: true, highlight: false
+                    });
+                }
+            }
+        }
+
+        function drawDots(data, baseY, color) {
+            var placed = {};
+            for (var i = 0; i < data.length; i++) {
+                var v = data[i];
+                if (!placed[v]) placed[v] = 0;
+                var yPos = baseY + placed[v] * DOT_STACK_GAP;
+                board.create('point', [v, yPos], {
+                    name: '', size: 3.5, color: color, strokeColor: color,
+                    fixed: true, highlight: false, showInfobox: false
+                });
+                placed[v]++;
+            }
+        }
+
+        /* Control (top) */
+        drawNumberLine(CTRL_LINE_Y);
+        drawDots(controlData, CTRL_DOT_BASE, COL_CONTROL);
+        board.create('text', [X_MAX + 1.5, CTRL_LINE_Y + 0.5, 'Control'], {
+            fontSize: 10, color: COL_CONTROL, anchorX: 'left', anchorY: 'middle',
+            fixed: true, highlight: false,
+            cssStyle: 'font-weight: 600;'
+        });
+
+        /* Treatment (bottom) */
+        drawNumberLine(TREAT_LINE_Y);
+        drawDots(treatmentData, TREAT_DOT_BASE, COL_TREATMENT);
+        board.create('text', [X_MAX + 1.5, TREAT_LINE_Y + 0.5, 'Treatment'], {
+            fontSize: 10, color: COL_TREATMENT, anchorX: 'left', anchorY: 'middle',
+            fixed: true, highlight: false,
+            cssStyle: 'font-weight: 600;'
+        });
+    </script>
+</body>
+</html>
