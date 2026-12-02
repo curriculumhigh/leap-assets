@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resampling Histogram</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body {
+            margin: 0; padding: 0; overflow: hidden; height: 100%;
+            background: transparent;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        .container {
+            max-width: 600px; margin: 0; padding: 6px;
+            height: calc(100% - 12px);
+        }
+        .board-wrapper {
+            background: white; border-radius: 8px; padding: 10px;
+            height: calc(100% - 20px);
+        }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-5.8, 35, 6.2, -5.5],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            pan: { enabled: false },
+            zoom: { enabled: false }
+        });
+
+        // ── Colors ──────────────────────────────────────────────────────
+        var COL_BLUE = '#2563EB';
+        var COL_RED = '#DC2626';
+        var COL_AXIS = '#444444';
+        var COL_GRID = '#D1D5DB';
+
+        // ── Data ────────────────────────────────────────────────────────
+        var binStart = -4.5;
+        var binWidth = 0.5;
+        var freqs = [1, 1, 3, 5, 9, 14, 21, 27, 29, 28, 23, 15, 10, 6, 3, 2, 2, 1];
+
+        // ── Horizontal grid lines at y = 5, 10, 15, 20, 25, 30 ─────────
+        var gridYs = [5, 10, 15, 20, 25, 30];
+        for (var g = 0; g < gridYs.length; g++) {
+            board.create('segment', [[-5.5, gridYs[g]], [5.5, gridYs[g]]], {
+                strokeColor: COL_GRID, strokeWidth: 0.4, fixed: true, highlight: false
+            });
+        }
+
+        // ── Axes (manual for full control) ──────────────────────────────
+        // x-axis
+        board.create('arrow', [[-5.3, 0], [5.5, 0]], {
+            strokeColor: COL_AXIS, strokeWidth: 1.2, fixed: true, highlight: false,
+            lastArrow: { type: 2, size: 6 }
+        });
+        // y-axis
+        board.create('arrow', [[-4.5, -0.5], [-4.5, 33.5]], {
+            strokeColor: COL_AXIS, strokeWidth: 1.2, fixed: true, highlight: false,
+            lastArrow: { type: 2, size: 6 }
+        });
+
+        // x-axis ticks and labels at integers −4 to 4
+        for (var xt = -4; xt <= 4; xt++) {
+            board.create('segment', [[xt, -0.5], [xt, 0.5]], {
+                strokeColor: COL_AXIS, strokeWidth: 1.0, fixed: true, highlight: false
+            });
+            board.create('text', [xt, -1.8, String(xt)], {
+                fontSize: 11, color: COL_AXIS, anchorX: 'middle', anchorY: 'middle',
+                fixed: true, highlight: false
+            });
+        }
+
+        // y-axis ticks and labels at 0, 5, 10, …, 30
+        var yTicks = [0, 5, 10, 15, 20, 25, 30];
+        for (var yi = 0; yi < yTicks.length; yi++) {
+            var yv = yTicks[yi];
+            board.create('segment', [[-4.5 - 0.15, yv], [-4.5 + 0.15, yv]], {
+                strokeColor: COL_AXIS, strokeWidth: 1.0, fixed: true, highlight: false
+            });
+            board.create('text', [-5.05, yv, String(yv)], {
+                fontSize: 11, color: COL_AXIS, anchorX: 'middle', anchorY: 'middle',
+                fixed: true, highlight: false
+            });
+        }
+
+        // Axis labels
+        board.create('text', [0.5, -3.8, 'Mean Difference'], {
+            fontSize: 13, color: COL_AXIS, anchorX: 'middle', anchorY: 'middle',
+            fixed: true, highlight: false, cssStyle: 'font-style:italic'
+        });
+        board.create('text', [-5.55, 17, 'Frequency'], {
+            fontSize: 13, color: COL_AXIS, anchorX: 'middle', anchorY: 'middle',
+            fixed: true, highlight: false, cssStyle: 'font-style:italic',
+            rotate: 90
+        });
+
+        // ── Histogram bars ──────────────────────────────────────────────
+        for (var i = 0; i < freqs.length; i++) {
+            var x0 = binStart + i * binWidth;
+            var x1 = x0 + binWidth;
+            var h = freqs[i];
+            var isRedTail = (x0 >= 3.0 - 0.001);
+            var fillCol = isRedTail ? COL_RED : COL_BLUE;
+            var fillOp = isRedTail ? 0.55 : 0.45;
+
+            var p1 = board.create('point', [x0, 0], { visible: false, name: '' });
+            var p2 = board.create('point', [x1, 0], { visible: false, name: '' });
+            var p3 = board.create('point', [x1, h], { visible: false, name: '' });
+            var p4 = board.create('point', [x0, h], { visible: false, name: '' });
+
+            board.create('polygon', [p1, p2, p3, p4], {
+                fillColor: fillCol, fillOpacity: fillOp,
+                borders: { strokeColor: fillCol, strokeWidth: 0.8, strokeOpacity: 0.9 },
+                vertices: { visible: false },
+                hasInnerPoints: false, fixed: true, highlight: false
+            });
+        }
+
+        // ── Vertical dashed line at x = 3.2 ────────────────────────────
+        board.create('segment', [[3.2, 0], [3.2, 31]], {
+            strokeColor: '#222222', strokeWidth: 1.5, dash: 2,
+            fixed: true, highlight: false
+        });
+
+        // Downward arrow at top of dashed line
+        board.create('arrow', [[3.2, 31], [3.2, 29.5]], {
+            strokeColor: '#222222', strokeWidth: 1.5,
+            lastArrow: { type: 2, size: 5 },
+            fixed: true, highlight: false
+        });
+
+        // Label for the dashed line
+        board.create('text', [3.2, 32.5, 'Observed difference = 3.2'], {
+            fontSize: 11, color: '#222222', anchorX: 'middle', anchorY: 'middle',
+            fixed: true, highlight: false, cssStyle: 'font-weight:600'
+        });
+
+        // ── "5 out of 200" annotation ───────────────────────────────────
+        board.create('text', [5.0, 8, '5 out of 200'], {
+            fontSize: 11, color: COL_RED, anchorX: 'middle', anchorY: 'middle',
+            fixed: true, highlight: false, cssStyle: 'font-weight:600'
+        });
+
+        // Arrow from annotation to red bars area
+        board.create('arrow', [[4.6, 7], [3.8, 3.5]], {
+            strokeColor: COL_RED, strokeWidth: 1.2,
+            lastArrow: { type: 2, size: 5 },
+            fixed: true, highlight: false
+        });
+
+    </script>
+</body>
+</html>
