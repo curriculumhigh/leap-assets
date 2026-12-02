@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cylinder with Hemisphere Hollowed Out</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 300px; margin: 0 auto; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-10, 15, 14, -3.5],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            pan: { enabled: false },
+            zoom: { enabled: false },
+            keepAspectRatio: true
+        });
+
+        // ── Layout constants ────────────────────────────────────
+        var CX = -0.5;     // shift cylinder slightly left to make room for label
+        var BOT_Y = 0;     // bottom of cylinder
+        var TOP_Y = 11;    // top of cylinder (height = 11)
+        var R = 6;          // radius
+        var ELL_RY = 1.5;   // ellipse vertical radius (perspective)
+        var HEMI_RY = 3.2;  // hemisphere depth (visual bowl depth)
+
+        var COL_OUTLINE = '#555555';
+        var COL_FILL = '#E5E7EB';
+        var COL_HEMI_INTERIOR = '#F9FAFB';
+        var COL_DIM = '#3B82F6';
+        var SW_OUTLINE = 2.0;
+        var SW_DASH = 1.5;
+        var SW_DIM = 1.0;
+
+        // ── Cylinder body fill (rectangle between the ellipses) ─
+        var bodyPts = [
+            board.create('point', [CX - R, BOT_Y], { visible: false, fixed: true, name: '' }),
+            board.create('point', [CX + R, BOT_Y], { visible: false, fixed: true, name: '' }),
+            board.create('point', [CX + R, TOP_Y], { visible: false, fixed: true, name: '' }),
+            board.create('point', [CX - R, TOP_Y], { visible: false, fixed: true, name: '' })
+        ];
+        board.create('polygon', bodyPts, {
+            fillColor: COL_FILL, fillOpacity: 0.5,
+            borders: { strokeWidth: 0 },
+            vertices: { visible: false },
+            fixed: true, highlight: false, layer: 1
+        });
+
+        // ── Side edges ──────────────────────────────────────────
+        board.create('segment', [[CX - R, BOT_Y], [CX - R, TOP_Y]], {
+            strokeColor: COL_OUTLINE, strokeWidth: SW_OUTLINE, fixed: true, highlight: false, layer: 5
+        });
+        board.create('segment', [[CX + R, BOT_Y], [CX + R, TOP_Y]], {
+            strokeColor: COL_OUTLINE, strokeWidth: SW_OUTLINE, fixed: true, highlight: false, layer: 5
+        });
+
+        // ── Bottom ellipse fill ─────────────────────────────────
+        board.create('curve', [
+            function(t) { return CX + R * Math.cos(t); },
+            function(t) { return BOT_Y + ELL_RY * Math.sin(t); },
+            0, 2 * Math.PI
+        ], {
+            strokeWidth: 0, fillColor: COL_FILL, fillOpacity: 0.5, fixed: true, highlight: false, layer: 0
+        });
+
+        // Bottom ellipse — front half (solid)
+        board.create('curve', [
+            function(t) { return CX + R * Math.cos(t); },
+            function(t) { return BOT_Y + ELL_RY * Math.sin(t); },
+            -Math.PI, 0
+        ], {
+            strokeColor: COL_OUTLINE, strokeWidth: SW_OUTLINE, fixed: true, highlight: false, layer: 5
+        });
+
+        // Bottom ellipse — back half (dashed)
+        board.create('curve', [
+            function(t) { return CX + R * Math.cos(t); },
+            function(t) { return BOT_Y + ELL_RY * Math.sin(t); },
+            0, Math.PI
+        ], {
+            strokeColor: COL_OUTLINE, strokeWidth: SW_DASH, dash: 2, fixed: true, highlight: false, layer: 5
+        });
+
+        // ── Top ellipse fill ────────────────────────────────────
+        board.create('curve', [
+            function(t) { return CX + R * Math.cos(t); },
+            function(t) { return TOP_Y + ELL_RY * Math.sin(t); },
+            0, 2 * Math.PI
+        ], {
+            strokeWidth: 0, fillColor: COL_FILL, fillOpacity: 0.5, fixed: true, highlight: false, layer: 2
+        });
+
+        // Top ellipse — back half (solid)
+        board.create('curve', [
+            function(t) { return CX + R * Math.cos(t); },
+            function(t) { return TOP_Y + ELL_RY * Math.sin(t); },
+            0, Math.PI
+        ], {
+            strokeColor: COL_OUTLINE, strokeWidth: SW_OUTLINE, fixed: true, highlight: false, layer: 5
+        });
+
+        // ── Hemisphere cavity ───────────────────────────────────
+        // Interior fill (white to show hollow)
+        board.create('curve', [
+            function(t) { return CX + R * Math.cos(t); },
+            function(t) { return TOP_Y - HEMI_RY * Math.sin(t); },
+            -Math.PI, 0
+        ], {
+            strokeWidth: 0, fillColor: COL_HEMI_INTERIOR, fillOpacity: 0.95, fixed: true, highlight: false, layer: 6
+        });
+
+        // Front half of hemisphere bowl (solid)
+        board.create('curve', [
+            function(t) { return CX + R * Math.cos(t); },
+            function(t) { return TOP_Y - HEMI_RY * Math.sin(t); },
+            -Math.PI, 0
+        ], {
+            strokeColor: COL_OUTLINE, strokeWidth: SW_OUTLINE, fixed: true, highlight: false, layer: 7
+        });
+
+        // Back half of hemisphere (dashed)
+        board.create('curve', [
+            function(t) { return CX + R * Math.cos(t); },
+            function(t) { return TOP_Y - HEMI_RY * Math.sin(t); },
+            0, Math.PI
+        ], {
+            strokeColor: COL_OUTLINE, strokeWidth: SW_DASH, dash: 2, fixed: true, highlight: false, layer: 7
+        });
+
+        // Top ellipse — front half (solid, on top of hemisphere to show rim)
+        board.create('curve', [
+            function(t) { return CX + R * Math.cos(t); },
+            function(t) { return TOP_Y + ELL_RY * Math.sin(t); },
+            -Math.PI, 0
+        ], {
+            strokeColor: COL_OUTLINE, strokeWidth: SW_OUTLINE, fixed: true, highlight: false, layer: 8
+        });
+
+        // ── Dimension: Height (right side) ──────────────────────
+        var DIM_X = CX + R + 1.8;
+        var TICK = 0.4;
+
+        // Vertical dimension line
+        board.create('segment', [[DIM_X, BOT_Y], [DIM_X, TOP_Y]], {
+            strokeColor: COL_DIM, strokeWidth: SW_DIM, fixed: true, highlight: false, layer: 9
+        });
+        // Top tick
+        board.create('segment', [[DIM_X - TICK, TOP_Y], [DIM_X + TICK, TOP_Y]], {
+            strokeColor: COL_DIM, strokeWidth: SW_DIM, fixed: true, highlight: false, layer: 9
+        });
+        // Bottom tick
+        board.create('segment', [[DIM_X - TICK, BOT_Y], [DIM_X + TICK, BOT_Y]], {
+            strokeColor: COL_DIM, strokeWidth: SW_DIM, fixed: true, highlight: false, layer: 9
+        });
+        // Height label
+        board.create('text', [DIM_X + 0.6, (BOT_Y + TOP_Y) / 2, '11 \\text{ in.}'], {
+            useKatex: true, fontSize: 12, color: COL_DIM, fixed: true, highlight: false,
+            anchorX: 'left', anchorY: 'middle', layer: 9
+        });
+
+        // ── Dimension: Radius (top, from center to right edge) ──
+        var RAD_Y = TOP_Y + ELL_RY + 1.4;
+
+        // Horizontal dimension line
+        board.create('segment', [[CX, RAD_Y], [CX + R, RAD_Y]], {
+            strokeColor: COL_DIM, strokeWidth: SW_DIM, fixed: true, highlight: false, layer: 9
+        });
+        // Left tick
+        board.create('segment', [[CX, RAD_Y - TICK], [CX, RAD_Y + TICK]], {
+            strokeColor: COL_DIM, strokeWidth: SW_DIM, fixed: true, highlight: false, layer: 9
+        });
+        // Right tick
+        board.create('segment', [[CX + R, RAD_Y - TICK], [CX + R, RAD_Y + TICK]], {
+            strokeColor: COL_DIM, strokeWidth: SW_DIM, fixed: true, highlight: false, layer: 9
+        });
+        // Radius label
+        board.create('text', [CX + R / 2, RAD_Y + 0.6, '6 \\text{ in.}'], {
+            useKatex: true, fontSize: 12, color: COL_DIM, fixed: true, highlight: false,
+            anchorX: 'middle', anchorY: 'bottom', layer: 9
+        });
+
+        // Small center dot at top center
+        board.create('point', [CX, TOP_Y], {
+            name: '', size: 1.5, color: COL_DIM, fixed: true, highlight: false,
+            showInfobox: false, layer: 9
+        });
+
+    </script>
+</body>
+</html>
