@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Two Similar Cones</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 450px; margin: 0; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-15, 14, 15, -10],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            keepAspectRatio: true,
+            pan: { enabled: false },
+            zoom: { enabled: false }
+        });
+
+        // ── Colors ──────────────────────────────────────────────────────
+        var COL_EDGE    = '#555555';
+        var COL_DARK    = '#222222';
+        var COL_ORANGE  = '#D97706';
+        var COL_RED     = '#DC2626';
+        var COL_PURPLE  = '#7C3AED';
+        var COL_GREEN   = '#059669';
+        var COL_MAGENTA = '#C026D3';
+        var COL_CYAN    = '#0EA5E9';
+
+        // ── Helper: draw an ellipse arc (parametric) ────────────────────
+        function drawEllipseArc(cx, cy, rx, ry, t0, t1, attrs) {
+            return board.create('curve', [
+                function(t) { return cx + rx * Math.cos(t); },
+                function(t) { return cy + ry * Math.sin(t); },
+                t0, t1
+            ], attrs);
+        }
+
+        // ── Helper: draw a right-angle marker ──────────────────────────
+        function drawRightAngle(cx, cy, size) {
+            var s = size;
+            board.create('segment', [[cx, cy], [cx + s, cy]], {
+                strokeColor: COL_DARK, strokeWidth: 1.2, fixed: true, highlight: false
+            });
+            board.create('segment', [[cx + s, cy], [cx + s, cy + s]], {
+                strokeColor: COL_DARK, strokeWidth: 1.2, fixed: true, highlight: false
+            });
+            board.create('segment', [[cx + s, cy + s], [cx, cy + s]], {
+                strokeColor: COL_DARK, strokeWidth: 1.2, fixed: true, highlight: false
+            });
+        }
+
+        // ── Cone A (left, larger) ───────────────────────────────────────
+        var A_cx = -6;
+        var A_cy = -5;
+        var A_rx = 5;
+        var A_ry = 1.6;
+        var A_h  = 12;
+        var A_apex_x = A_cx;
+        var A_apex_y = A_cy + A_h;
+
+        // Base ellipse — back half (dashed)
+        drawEllipseArc(A_cx, A_cy, A_rx, A_ry, 0, Math.PI, {
+            strokeColor: COL_EDGE, strokeWidth: 1.5, dash: 2, fixed: true, highlight: false
+        });
+        // Base ellipse — front half (solid)
+        drawEllipseArc(A_cx, A_cy, A_rx, A_ry, Math.PI, 2 * Math.PI, {
+            strokeColor: COL_EDGE, strokeWidth: 1.5, fixed: true, highlight: false
+        });
+
+        // Slant edges (solid) — left and right
+        board.create('segment', [[A_apex_x, A_apex_y], [A_cx - A_rx, A_cy]], {
+            strokeColor: COL_EDGE, strokeWidth: 1.5, fixed: true, highlight: false
+        });
+        board.create('segment', [[A_apex_x, A_apex_y], [A_cx + A_rx, A_cy]], {
+            strokeColor: COL_EDGE, strokeWidth: 1.5, fixed: true, highlight: false
+        });
+
+        // Height line (dashed, red)
+        board.create('segment', [[A_apex_x, A_apex_y], [A_cx, A_cy]], {
+            strokeColor: COL_RED, strokeWidth: 1.5, dash: 2, fixed: true, highlight: false
+        });
+
+        // Radius line (orange)
+        board.create('segment', [[A_cx, A_cy], [A_cx + A_rx, A_cy]], {
+            strokeColor: COL_ORANGE, strokeWidth: 1.8, fixed: true, highlight: false
+        });
+
+        // Right-angle marker at base center
+        drawRightAngle(A_cx, A_cy, 0.7);
+
+        // Slant edge purple overlay (right side)
+        board.create('segment', [[A_apex_x, A_apex_y], [A_cx + A_rx, A_cy]], {
+            strokeColor: COL_PURPLE, strokeWidth: 1.8, fixed: true, highlight: false
+        });
+
+        // ── Cone A labels ───────────────────────────────────────────────
+        // Title
+        board.create('text', [A_cx, A_apex_y + 1.5, '\\textbf{Cone A}'], {
+            useKatex: true, fontSize: 14, color: COL_DARK, anchorX: 'middle',
+            fixed: true, highlight: false
+        });
+
+        // Radius label: "10 cm"
+        board.create('text', [A_cx + A_rx / 2, A_cy - 0.6, '10 \\text{ cm}'], {
+            useKatex: true, fontSize: 12, color: COL_ORANGE, anchorX: 'middle',
+            fixed: true, highlight: false
+        });
+
+        // Height label: "24 cm"
+        board.create('text', [A_cx - 0.6, A_cy + A_h / 2 - 2.5, '24 \\text{ cm}'], {
+            useKatex: true, fontSize: 12, color: COL_RED, anchorX: 'right',
+            fixed: true, highlight: false
+        });
+
+        // Slant height label: "26 cm"
+        var A_slant_lx = (A_apex_x + A_cx + A_rx) / 2 + 1.2;
+        var A_slant_ly = (A_apex_y + A_cy) / 2 + 0.3;
+        board.create('text', [A_slant_lx, A_slant_ly, '26 \\text{ cm}'], {
+            useKatex: true, fontSize: 12, color: COL_PURPLE, anchorX: 'left',
+            fixed: true, highlight: false
+        });
+
+        // ── Cone B (right, smaller — 1:2 scale) ────────────────────────
+        var B_cx = 7;
+        var B_cy = -5;
+        var B_rx = 2.5;
+        var B_ry = 0.8;
+        var B_h  = 6;
+        var B_apex_x = B_cx;
+        var B_apex_y = B_cy + B_h;
+
+        // Base ellipse — back half (dashed)
+        drawEllipseArc(B_cx, B_cy, B_rx, B_ry, 0, Math.PI, {
+            strokeColor: COL_EDGE, strokeWidth: 1.5, dash: 2, fixed: true, highlight: false
+        });
+        // Base ellipse — front half (solid)
+        drawEllipseArc(B_cx, B_cy, B_rx, B_ry, Math.PI, 2 * Math.PI, {
+            strokeColor: COL_EDGE, strokeWidth: 1.5, fixed: true, highlight: false
+        });
+
+        // Slant edges (solid)
+        board.create('segment', [[B_apex_x, B_apex_y], [B_cx - B_rx, B_cy]], {
+            strokeColor: COL_EDGE, strokeWidth: 1.5, fixed: true, highlight: false
+        });
+        board.create('segment', [[B_apex_x, B_apex_y], [B_cx + B_rx, B_cy]], {
+            strokeColor: COL_EDGE, strokeWidth: 1.5, fixed: true, highlight: false
+        });
+
+        // Height line (dashed, magenta)
+        board.create('segment', [[B_apex_x, B_apex_y], [B_cx, B_cy]], {
+            strokeColor: COL_MAGENTA, strokeWidth: 1.5, dash: 2, fixed: true, highlight: false
+        });
+
+        // Radius line (green)
+        board.create('segment', [[B_cx, B_cy], [B_cx + B_rx, B_cy]], {
+            strokeColor: COL_GREEN, strokeWidth: 1.8, fixed: true, highlight: false
+        });
+
+        // Right-angle marker at base center
+        drawRightAngle(B_cx, B_cy, 0.5);
+
+        // Slant edge cyan overlay (right side)
+        board.create('segment', [[B_apex_x, B_apex_y], [B_cx + B_rx, B_cy]], {
+            strokeColor: COL_CYAN, strokeWidth: 1.8, fixed: true, highlight: false
+        });
+
+        // ── Cone B labels ───────────────────────────────────────────────
+        // Title
+        board.create('text', [B_cx, B_apex_y + 1.5, '\\textbf{Cone B}'], {
+            useKatex: true, fontSize: 14, color: COL_DARK, anchorX: 'middle',
+            fixed: true, highlight: false
+        });
+
+        // Radius label: "5 cm"
+        board.create('text', [B_cx + B_rx / 2, B_cy - 1.6, '5 \\text{ cm}'], {
+            useKatex: true, fontSize: 12, color: COL_GREEN, anchorX: 'middle',
+            fixed: true, highlight: false
+        });
+
+        // Height label: "h" (magenta)
+        board.create('text', [B_cx - 0.5, B_cy + B_h / 2 - 1.2, 'h'], {
+            useKatex: true, fontSize: 13, color: COL_MAGENTA, anchorX: 'right',
+            fixed: true, highlight: false
+        });
+
+        // Slant height label: "s" (cyan)
+        var B_slant_lx = (B_apex_x + B_cx + B_rx) / 2 + 0.8;
+        var B_slant_ly = (B_apex_y + B_cy) / 2 + 0.3;
+        board.create('text', [B_slant_lx, B_slant_ly, 's'], {
+            useKatex: true, fontSize: 13, color: COL_CYAN, anchorX: 'left',
+            fixed: true, highlight: false
+        });
+
+        // ── Small dots at key structural points ─────────────────────────
+        var structPts = [
+            [A_apex_x, A_apex_y], [A_cx, A_cy],
+            [B_apex_x, B_apex_y], [B_cx, B_cy]
+        ];
+        for (var i = 0; i < structPts.length; i++) {
+            board.create('point', structPts[i], {
+                name: '', size: 1.5, color: COL_DARK, fixed: true,
+                highlight: false, showInfobox: false
+            });
+        }
+
+    </script>
+</body>
+</html>
