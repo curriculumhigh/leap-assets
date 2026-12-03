@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Two Rectangular Prisms — Prism A and Prism B</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 450px; margin: 0 auto; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-1.5, 12, 20.5, -2.5],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            keepAspectRatio: true,
+            pan: { enabled: false },
+            zoom: { enabled: false }
+        });
+
+        // ── Oblique projection helpers ──────────────────────────────
+        var DEPTH_ANGLE = Math.PI / 6;
+        var DEPTH_SCALE = 0.45;
+        var dx = Math.cos(DEPTH_ANGLE) * DEPTH_SCALE;
+        var dy = Math.sin(DEPTH_ANGLE) * DEPTH_SCALE;
+
+        function proj(ox, oy, x3, y3, z3) {
+            return [ox + x3 + z3 * dx, oy + y3 + z3 * dy];
+        }
+
+        // ── Draw a rectangular prism ────────────────────────────────
+        function drawPrism(ox, oy, w, h, d, fillColor, fillOp) {
+            var F0 = proj(ox, oy, 0, 0, 0);
+            var F1 = proj(ox, oy, w, 0, 0);
+            var F2 = proj(ox, oy, w, h, 0);
+            var F3 = proj(ox, oy, 0, h, 0);
+            var B0 = proj(ox, oy, 0, 0, d);
+            var B1 = proj(ox, oy, w, 0, d);
+            var B2 = proj(ox, oy, w, h, d);
+            var B3 = proj(ox, oy, 0, h, d);
+
+            function pt(coords) {
+                return board.create('point', coords, { visible: false, fixed: true, name: '' });
+            }
+
+            function face(corners, fill, opacity) {
+                var pts = corners.map(function(c) { return pt(c); });
+                board.create('polygon', pts, {
+                    fillColor: fill, fillOpacity: opacity,
+                    borders: { strokeColor: '#555555', strokeWidth: 1.8 },
+                    vertices: { visible: false },
+                    hasInnerPoints: false, fixed: true, highlight: false
+                });
+            }
+
+            function dashedEdge(a, b) {
+                board.create('segment', [pt(a), pt(b)], {
+                    strokeColor: '#AAAAAA', strokeWidth: 1.0, dash: 2,
+                    fixed: true, highlight: false
+                });
+            }
+
+            // Hidden edges
+            dashedEdge(F0, B0);
+            dashedEdge(B0, B1);
+            dashedEdge(B0, B3);
+
+            // Visible faces (back-to-front)
+            face([F3, F2, B2, B3], fillColor, fillOp);
+            face([F1, F2, B2, B1], fillColor, fillOp * 0.7);
+            face([F0, F1, F2, F3], fillColor, fillOp * 1.4);
+
+            return { F0: F0, F1: F1, F2: F2, F3: F3, B0: B0, B1: B1, B2: B2, B3: B3 };
+        }
+
+        // ── Dimension label helper ──────────────────────────────────
+        function dimLabel(p1, p2, text, offset, color) {
+            var mx = (p1[0] + p2[0]) / 2 + offset[0];
+            var my = (p1[1] + p2[1]) / 2 + offset[1];
+            board.create('text', [mx, my, text], {
+                useKatex: true, fontSize: 10, color: color || '#222222',
+                anchorX: 'middle', anchorY: 'middle',
+                fixed: true, highlight: false
+            });
+        }
+
+        // ── Scale factors ───────────────────────────────────────────
+        var S = 0.35;
+
+        var aW = 4 * S;
+        var aH = 10 * S;
+        var aD = 6 * S;
+
+        var bW = 10 * S;
+        var bH = 25 * S;
+        var bD = 15 * S;
+
+        var aOx = 1.5;
+        var aOy = 0.5;
+        var bOx = aOx + aW + aD * dx + 3.5;
+        var bOy = 0.5;
+
+        // ── Draw Prism A ────────────────────────────────────────────
+        var colA = '#2563EB';
+        var vA = drawPrism(aOx, aOy, aW, aH, aD, colA, 0.12);
+
+        dimLabel(vA.F0, vA.F1, '4\\text{ in}', [0, -0.55], colA);
+        dimLabel(vA.F0, vA.F3, '10\\text{ in}', [-0.75, 0], colA);
+        dimLabel(vA.F3, vA.B3, '6\\text{ in}', [-0.45, 0.45], colA);
+
+        // Prism A title
+        var aCenterX = (vA.F0[0] + vA.F1[0]) / 2 + (aD * dx) / 2;
+        board.create('text', [aCenterX, aOy - 1.6, '\\textbf{Prism A}'], {
+            useKatex: true, fontSize: 12, color: colA,
+            anchorX: 'middle', anchorY: 'middle',
+            fixed: true, highlight: false
+        });
+
+        // ── Draw Prism B ────────────────────────────────────────────
+        var colB = '#059669';
+        var vB = drawPrism(bOx, bOy, bW, bH, bD, colB, 0.12);
+
+        dimLabel(vB.F0, vB.F1, '10\\text{ in}', [0, -0.55], colB);
+        dimLabel(vB.F0, vB.F3, '25\\text{ in}', [-0.9, 0], colB);
+        dimLabel(vB.F3, vB.B3, '15\\text{ in}', [-0.55, 0.55], colB);
+
+        // Prism B title
+        var bCenterX = (vB.F0[0] + vB.F1[0]) / 2 + (bD * dx) / 2;
+        board.create('text', [bCenterX, bOy - 1.6, '\\textbf{Prism B}'], {
+            useKatex: true, fontSize: 12, color: colB,
+            anchorX: 'middle', anchorY: 'middle',
+            fixed: true, highlight: false
+        });
+    </script>
+</body>
+</html>
