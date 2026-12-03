@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Similar Triangular Prisms</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 500px; margin: 0 auto; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-1, 8.5, 19, -2.5],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            keepAspectRatio: true,
+            pan: { enabled: false },
+            zoom: { enabled: false }
+        });
+
+        var DEPTH_ANGLE = 35 * Math.PI / 180;
+        var DEPTH_FORESHORTEN = 0.45;
+        var dx = Math.cos(DEPTH_ANGLE) * DEPTH_FORESHORTEN;
+        var dy = Math.sin(DEPTH_ANGLE) * DEPTH_FORESHORTEN;
+
+        function drawPrism(frontTri, depth, fillCol, strokeCol, fillOpacity) {
+            var A = frontTri[0];
+            var B = frontTri[1];
+            var C = frontTri[2];
+
+            var offX = depth * dx;
+            var offY = depth * dy;
+            var Ad = [A[0] + offX, A[1] + offY];
+            var Bd = [B[0] + offX, B[1] + offY];
+            var Cd = [C[0] + offX, C[1] + offY];
+
+            board.create('segment', [Ad, Bd], {
+                strokeColor: strokeCol, strokeWidth: 1.2, dash: 4,
+                fixed: true, highlight: false, strokeOpacity: 0.5
+            });
+            board.create('segment', [Ad, Cd], {
+                strokeColor: strokeCol, strokeWidth: 1.2, dash: 4,
+                fixed: true, highlight: false, strokeOpacity: 0.5
+            });
+            board.create('segment', [A, Ad], {
+                strokeColor: strokeCol, strokeWidth: 1.2, dash: 4,
+                fixed: true, highlight: false, strokeOpacity: 0.5
+            });
+
+            var pR1 = board.create('point', B, { visible: false, name: '' });
+            var pR2 = board.create('point', C, { visible: false, name: '' });
+            var pR3 = board.create('point', Cd, { visible: false, name: '' });
+            var pR4 = board.create('point', Bd, { visible: false, name: '' });
+            board.create('polygon', [pR1, pR2, pR3, pR4], {
+                fillColor: fillCol, fillOpacity: fillOpacity * 0.85,
+                borders: { visible: false },
+                vertices: { visible: false },
+                hasInnerPoints: false, fixed: true, highlight: false
+            });
+
+            var pT1 = board.create('point', C, { visible: false, name: '' });
+            var pT2 = board.create('point', Cd, { visible: false, name: '' });
+            var pT3 = board.create('point', Bd, { visible: false, name: '' });
+            var pT4 = board.create('point', B, { visible: false, name: '' });
+            board.create('polygon', [pT1, pT2, pT3, pT4], {
+                fillColor: fillCol, fillOpacity: fillOpacity * 0.7,
+                borders: { visible: false },
+                vertices: { visible: false },
+                hasInnerPoints: false, fixed: true, highlight: false
+            });
+
+            var pF1 = board.create('point', A, { visible: false, name: '' });
+            var pF2 = board.create('point', B, { visible: false, name: '' });
+            var pF3 = board.create('point', C, { visible: false, name: '' });
+            board.create('polygon', [pF1, pF2, pF3], {
+                fillColor: fillCol, fillOpacity: fillOpacity,
+                borders: { visible: false },
+                vertices: { visible: false },
+                hasInnerPoints: false, fixed: true, highlight: false
+            });
+
+            board.create('segment', [A, B], {
+                strokeColor: strokeCol, strokeWidth: 2.0,
+                fixed: true, highlight: false
+            });
+            board.create('segment', [B, C], {
+                strokeColor: strokeCol, strokeWidth: 2.0,
+                fixed: true, highlight: false
+            });
+            board.create('segment', [A, C], {
+                strokeColor: strokeCol, strokeWidth: 2.0,
+                fixed: true, highlight: false
+            });
+
+            board.create('segment', [B, Bd], {
+                strokeColor: strokeCol, strokeWidth: 2.0,
+                fixed: true, highlight: false
+            });
+            board.create('segment', [C, Cd], {
+                strokeColor: strokeCol, strokeWidth: 2.0,
+                fixed: true, highlight: false
+            });
+
+            board.create('segment', [Bd, Cd], {
+                strokeColor: strokeCol, strokeWidth: 2.0,
+                fixed: true, highlight: false
+            });
+
+            return { A: A, B: B, C: C, Ad: Ad, Bd: Bd, Cd: Cd };
+        }
+
+        var sBase = 3.0;
+        var sHeight = sBase * 0.866;
+        var sDepth = 2.8;
+        var sCx = 3.5;
+        var sCy = 2.0;
+
+        var smallFront = [
+            [sCx - sBase / 2, sCy],
+            [sCx + sBase / 2, sCy],
+            [sCx, sCy + sHeight]
+        ];
+
+        var smallP = drawPrism(smallFront, sDepth, '#D1D5DB', '#555555', 0.6);
+
+        var scaleFactor = 1.7;
+        var lBase = sBase * scaleFactor;
+        var lHeight = lBase * 0.866;
+        var lDepth = sDepth * scaleFactor;
+        var lCx = 12.5;
+        var lCy = 2.0;
+
+        var largeFront = [
+            [lCx - lBase / 2, lCy],
+            [lCx + lBase / 2, lCy],
+            [lCx, lCy + lHeight]
+        ];
+
+        var largeP = drawPrism(largeFront, lDepth, '#BBF7D0', '#059669', 0.5);
+
+        var sDimY = sCy - 0.6;
+        board.create('text', [sCx, sDimY, '6 \\text{ in}'], {
+            useKatex: true, fontSize: 13, color: '#555555',
+            anchorX: 'middle', anchorY: 'top',
+            fixed: true, highlight: false
+        });
+
+        board.create('segment', [[sCx - sBase / 2, sDimY + 0.05], [sCx + sBase / 2, sDimY + 0.05]], {
+            strokeColor: '#555555', strokeWidth: 1.0, fixed: true, highlight: false
+        });
+        board.create('segment', [[sCx - sBase / 2, sDimY + 0.25], [sCx - sBase / 2, sDimY - 0.1]], {
+            strokeColor: '#555555', strokeWidth: 1.0, fixed: true, highlight: false
+        });
+        board.create('segment', [[sCx + sBase / 2, sDimY + 0.25], [sCx + sBase / 2, sDimY - 0.1]], {
+            strokeColor: '#555555', strokeWidth: 1.0, fixed: true, highlight: false
+        });
+
+        var lDimY = lCy - 0.6;
+        board.create('text', [lCx, lDimY, '15 \\text{ in}'], {
+            useKatex: true, fontSize: 13, color: '#059669',
+            anchorX: 'middle', anchorY: 'top',
+            fixed: true, highlight: false
+        });
+
+        board.create('segment', [[lCx - lBase / 2, lDimY + 0.05], [lCx + lBase / 2, lDimY + 0.05]], {
+            strokeColor: '#059669', strokeWidth: 1.0, fixed: true, highlight: false
+        });
+        board.create('segment', [[lCx - lBase / 2, lDimY + 0.25], [lCx - lBase / 2, lDimY - 0.1]], {
+            strokeColor: '#059669', strokeWidth: 1.0, fixed: true, highlight: false
+        });
+        board.create('segment', [[lCx + lBase / 2, lDimY + 0.25], [lCx + lBase / 2, lDimY - 0.1]], {
+            strokeColor: '#059669', strokeWidth: 1.0, fixed: true, highlight: false
+        });
+
+        board.create('text', [sCx, sDimY - 1.0, '\\text{Surface Area} = 108 \\text{ in}^2'], {
+            useKatex: true, fontSize: 13, color: '#333333',
+            anchorX: 'middle', anchorY: 'top',
+            fixed: true, highlight: false
+        });
+
+        board.create('text', [lCx, lDimY - 1.0, '\\text{Surface Area} = \\text{ ?}'], {
+            useKatex: true, fontSize: 13, color: '#333333',
+            anchorX: 'middle', anchorY: 'top',
+            fixed: true, highlight: false
+        });
+    </script>
+</body>
+</html>
