@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Similar Rectangular Pyramids</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 450px; margin: 0 auto; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-1.5, 10.5, 19.5, -2.5],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            pan: { enabled: false },
+            zoom: { enabled: false },
+            keepAspectRatio: true
+        });
+
+        var PTS = { visible: false, fixed: true, name: '', showInfobox: false };
+        var EDGE_VISIBLE = { strokeColor: '#555555', strokeWidth: 1.8, fixed: true, highlight: false };
+        var EDGE_HIDDEN = { strokeColor: '#999999', strokeWidth: 1.0, dash: 2, fixed: true, highlight: false };
+        var LABEL_SIZE = 11;
+
+        // ── Oblique projection helper ───────────────────────────────────
+        var DEPTH_ANGLE = 30 * Math.PI / 180;
+        var DEPTH_SCALE = 0.45;
+
+        function proj(ox, oy, localX, localY, localZ) {
+            var sx = ox + localX + localZ * DEPTH_SCALE * Math.cos(DEPTH_ANGLE);
+            var sy = oy + localY + localZ * DEPTH_SCALE * Math.sin(DEPTH_ANGLE);
+            return [sx, sy];
+        }
+
+        // ── Draw a rectangular pyramid ──────────────────────────────────
+        function drawPyramid(ox, oy, L, W, H, dimLabels) {
+            var FL = proj(ox, oy, 0, 0, 0);
+            var FR = proj(ox, oy, L, 0, 0);
+            var BR = proj(ox, oy, L, 0, W);
+            var BL = proj(ox, oy, 0, 0, W);
+            var AP = proj(ox, oy, L / 2, H, W / 2);
+            var BC = proj(ox, oy, L / 2, 0, W / 2);
+
+            var pFL = board.create('point', FL, PTS);
+            var pFR = board.create('point', FR, PTS);
+            var pBR = board.create('point', BR, PTS);
+            var pBL = board.create('point', BL, PTS);
+            var pAP = board.create('point', AP, PTS);
+            var pBC = board.create('point', BC, PTS);
+
+            // Base edges
+            board.create('segment', [pFL, pFR], EDGE_VISIBLE);
+            board.create('segment', [pFR, pBR], EDGE_VISIBLE);
+            board.create('segment', [pBR, pBL], EDGE_VISIBLE);
+            board.create('segment', [pBL, pFL], EDGE_HIDDEN);
+
+            // Lateral edges
+            board.create('segment', [pFL, pAP], EDGE_VISIBLE);
+            board.create('segment', [pFR, pAP], EDGE_VISIBLE);
+            board.create('segment', [pBR, pAP], EDGE_VISIBLE);
+            board.create('segment', [pBL, pAP], EDGE_HIDDEN);
+
+            // Height dashed line
+            var heightStyle = {
+                strokeColor: dimLabels.heightSegColor || '#888888',
+                strokeWidth: dimLabels.heightSegColor ? 1.5 : 1.0,
+                dash: 3, fixed: true, highlight: false
+            };
+            board.create('segment', [pAP, pBC], heightStyle);
+
+            // Right-angle marker
+            var sqSize = 0.35;
+            var sq1 = proj(ox, oy, L / 2, 0, W / 2 - sqSize);
+            var sq2 = proj(ox, oy, L / 2 + sqSize, 0, W / 2 - sqSize);
+            var sq3 = proj(ox, oy, L / 2 + sqSize, 0, W / 2);
+            var pSq1 = board.create('point', sq1, PTS);
+            var pSq2 = board.create('point', sq2, PTS);
+            var pSq3 = board.create('point', sq3, PTS);
+            board.create('segment', [pSq1, pSq2], { strokeColor: '#888888', strokeWidth: 0.8, fixed: true, highlight: false });
+            board.create('segment', [pSq2, pSq3], { strokeColor: '#888888', strokeWidth: 0.8, fixed: true, highlight: false });
+
+            // Width colored overlay segment
+            if (dimLabels.widthSegColor) {
+                board.create('segment', [pFR, pBR], {
+                    strokeColor: dimLabels.widthSegColor,
+                    strokeWidth: 2.2, fixed: true, highlight: false, layer: 7
+                });
+            }
+
+            // ── Dimension labels ────────────────────────────────────────
+            // Length — below front edge
+            var lenMid = [(FL[0] + FR[0]) / 2, (FL[1] + FR[1]) / 2 - 0.9];
+            board.create('text', [lenMid[0], lenMid[1], dimLabels.length], {
+                anchorX: 'middle', anchorY: 'middle',
+                fontSize: LABEL_SIZE, color: dimLabels.lengthColor || '#222222',
+                useKatex: true, fixed: true, highlight: false
+            });
+
+            // Width — along right base edge
+            var widMidX = (FR[0] + BR[0]) / 2;
+            var widMidY = (FR[1] + BR[1]) / 2;
+            board.create('text', [widMidX + dimLabels.widthOffX, widMidY + dimLabels.widthOffY, dimLabels.width], {
+                anchorX: 'left', anchorY: 'middle',
+                fontSize: LABEL_SIZE, color: dimLabels.widthColor || '#222222',
+                useKatex: true, fixed: true, highlight: false
+            });
+
+            // Height — beside dashed line
+            var hMidX = (AP[0] + BC[0]) / 2;
+            var hMidY = (AP[1] + BC[1]) / 2;
+            board.create('text', [hMidX + dimLabels.heightOffX, hMidY, dimLabels.height], {
+                anchorX: dimLabels.heightAnchorX || 'right',
+                anchorY: 'middle',
+                fontSize: LABEL_SIZE, color: dimLabels.heightColor || '#222222',
+                useKatex: true, fixed: true, highlight: false
+            });
+        }
+
+        // ── Visual scale ────────────────────────────────────────────────
+        var sc = 0.85;
+
+        // ── Smaller pyramid (left) ──────────────────────────────────────
+        drawPyramid(0.5, 0.5, 5 * sc, 3 * sc, 4 * sc, {
+            length: '5 \\text{ in.}',
+            width: '3 \\text{ in.}',
+            height: '4 \\text{ in.}',
+            lengthColor: '#222222',
+            widthColor: '#222222',
+            heightColor: '#222222',
+            widthOffX: 0.3,
+            widthOffY: -0.6,
+            heightOffX: -1.1,
+            heightAnchorX: 'right'
+        });
+
+        // ── Larger pyramid (right) ──────────────────────────────────────
+        drawPyramid(8.5, 0.5, 10 * sc, 6 * sc, 8 * sc, {
+            length: '10 \\text{ in.}',
+            width: 'w',
+            height: 'h',
+            lengthColor: '#222222',
+            widthColor: '#059669',
+            heightColor: '#DC2626',
+            widthSegColor: '#059669',
+            heightSegColor: '#DC2626',
+            widthOffX: 0.5,
+            widthOffY: -0.5,
+            heightOffX: -0.4,
+            heightAnchorX: 'right'
+        });
+
+    </script>
+</body>
+</html>
