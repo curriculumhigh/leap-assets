@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Similar Rectangular Prisms</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 550px; margin: 0 auto; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-1.5, 14, 22, -2],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            pan: { enabled: false },
+            zoom: { enabled: false },
+            keepAspectRatio: false
+        });
+
+        var COL_EDGE = '#555555';
+        var COL_DARK = '#222222';
+        var COL_GREEN = '#059669';
+        var COL_RED = '#DC2626';
+
+        var SOLID_W = 2.0;
+        var DASH_W = 1.5;
+        var DASH_STYLE = 3;
+
+        var DEPTH_ANGLE = 35 * Math.PI / 180;
+        var DEPTH_SCALE = 0.45;
+
+        function oblique(ox, oy, x, y, z) {
+            return [
+                ox + x + z * DEPTH_SCALE * Math.cos(DEPTH_ANGLE),
+                oy + y + z * DEPTH_SCALE * Math.sin(DEPTH_ANGLE)
+            ];
+        }
+
+        function drawPrism(ox, oy, dims, overrides) {
+            overrides = overrides || {};
+            var w = dims.w, d = dims.d, h = dims.h;
+
+            var fbl = oblique(ox, oy, 0, 0, 0);
+            var fbr = oblique(ox, oy, w, 0, 0);
+            var ftr = oblique(ox, oy, w, h, 0);
+            var ftl = oblique(ox, oy, 0, h, 0);
+
+            var bbl = oblique(ox, oy, 0, 0, d);
+            var bbr = oblique(ox, oy, w, 0, d);
+            var btr = oblique(ox, oy, w, h, d);
+            var btl = oblique(ox, oy, 0, h, d);
+
+            function pt(coords) {
+                return board.create('point', coords, { visible: false, fixed: true, name: '' });
+            }
+
+            var pFBL = pt(fbl), pFBR = pt(fbr), pFTR = pt(ftr), pFTL = pt(ftl);
+            var pBBL = pt(bbl), pBBR = pt(bbr), pBTR = pt(btr), pBTL = pt(btl);
+
+            function seg(p1, p2, attrs) {
+                return board.create('segment', [p1, p2], JXG.merge({
+                    strokeColor: COL_EDGE, strokeWidth: SOLID_W,
+                    fixed: true, highlight: false
+                }, attrs));
+            }
+
+            var dashAttrs = { strokeColor: COL_EDGE, strokeWidth: DASH_W, dash: DASH_STYLE };
+
+            var eFrontBottom = seg(pFBL, pFBR);
+            seg(pFTL, pFTR);
+            seg(pFBL, pFTL);
+            var eFrontRightVert = seg(pFBR, pFTR);
+
+            var eRightBottom = seg(pFBR, pBBR);
+            seg(pFTR, pBTR);
+            seg(pBBR, pBTR);
+
+            seg(pBTL, pBTR);
+            seg(pFTL, pBTL);
+
+            seg(pBBL, pBTL, dashAttrs);
+            seg(pBBL, pBBR, dashAttrs);
+            seg(pFBL, pBBL, dashAttrs);
+
+            if (overrides.depthEdge) {
+                eRightBottom.setAttribute({
+                    strokeColor: overrides.depthEdge.color,
+                    strokeWidth: overrides.depthEdge.strokeWidth || SOLID_W
+                });
+            }
+            if (overrides.heightEdge) {
+                eFrontRightVert.setAttribute({
+                    strokeColor: overrides.heightEdge.color,
+                    strokeWidth: overrides.heightEdge.strokeWidth || SOLID_W
+                });
+            }
+
+            return {
+                fbl: fbl, fbr: fbr, ftr: ftr, ftl: ftl,
+                bbl: bbl, bbr: bbr, btr: btr, btl: btl
+            };
+        }
+
+        function edgeLabel(c1, c2, text, color, offX, offY, opts) {
+            opts = opts || {};
+            var mx = (c1[0] + c2[0]) / 2 + (offX || 0);
+            var my = (c1[1] + c2[1]) / 2 + (offY || 0);
+            board.create('text', [mx, my, text], {
+                useKatex: true,
+                fontSize: opts.fontSize || 14,
+                color: color,
+                anchorX: opts.anchorX || 'middle',
+                anchorY: opts.anchorY || 'middle',
+                fixed: true,
+                highlight: false
+            });
+        }
+
+        var sW = 2.8;
+        var sD = 2.0;
+        var sH = 5.6;
+
+        var vScale = 1.8;
+        var lW = sW * vScale;
+        var lD = sD * vScale;
+        var lH = sH * vScale;
+
+        var smallOX = 1.5, smallOY = 0.5;
+        var largeOX = 9.5, largeOY = 0.0;
+
+        var sp = drawPrism(smallOX, smallOY, { w: sW, d: sD, h: sH });
+
+        edgeLabel(sp.fbl, sp.fbr, '4 \\text{ in.}', COL_DARK, 0, -0.7);
+        edgeLabel(sp.fbr, sp.bbr, '3 \\text{ in.}', COL_DARK, 0.65, -0.45);
+        edgeLabel(sp.fbr, sp.ftr, '7 \\text{ in.}', COL_DARK, 0.9, 0);
+
+        var lp = drawPrism(largeOX, largeOY, { w: lW, d: lD, h: lH }, {
+            depthEdge: { color: COL_GREEN, strokeWidth: 2.8 },
+            heightEdge: { color: COL_RED, strokeWidth: 2.8 }
+        });
+
+        edgeLabel(lp.fbl, lp.fbr, '12 \\text{ in.}', COL_DARK, 0, -0.7);
+        edgeLabel(lp.fbr, lp.bbr, 'w', COL_GREEN, 0.7, -0.5, { fontSize: 16 });
+        edgeLabel(lp.fbr, lp.ftr, 'h', COL_RED, 0.75, 0, { fontSize: 16 });
+
+    </script>
+</body>
+</html>
