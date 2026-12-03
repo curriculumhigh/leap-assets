@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Two Similar Pyramids</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 450px; margin: 0; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-3, 13, 25, -4],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            showInfobox: false,
+            pan: { enabled: false },
+            zoom: { enabled: false }
+        });
+
+        var COL_A = '#DC2626';
+        var COL_B = '#2563EB';
+        var COL_OUTLINE = '#555555';
+
+        function drawPyramid(cx, cy, bw, bd, h, fillCol) {
+            var fl = [cx - bw, cy];
+            var fr = [cx + bw, cy];
+            var br = [cx + bw + bd, cy + bd * 0.55];
+            var bl = [cx - bw + bd, cy + bd * 0.55];
+            var apex = [cx + bd * 0.5, cy + h];
+
+            var baseCx = cx + bd * 0.25;
+            var baseCy = cy + bd * 0.275;
+
+            var pBL = board.create('point', bl, { visible: false, name: '' });
+            var pBR = board.create('point', br, { visible: false, name: '' });
+            var pApex = board.create('point', apex, { visible: false, name: '' });
+            var pFL = board.create('point', fl, { visible: false, name: '' });
+            var pFR = board.create('point', fr, { visible: false, name: '' });
+
+            board.create('polygon', [pApex, pBL, pBR], {
+                fillColor: fillCol, fillOpacity: 0.04,
+                borders: { strokeColor: COL_OUTLINE, strokeWidth: 1.2, dash: 2 },
+                vertices: { visible: false },
+                hasInnerPoints: false, fixed: true, highlight: false
+            });
+
+            board.create('polygon', [pApex, pFL, pBL], {
+                fillColor: fillCol, fillOpacity: 0.07,
+                borders: { strokeColor: COL_OUTLINE, strokeWidth: 1.5 },
+                vertices: { visible: false },
+                hasInnerPoints: false, fixed: true, highlight: false
+            });
+
+            board.create('polygon', [pApex, pFL, pFR], {
+                fillColor: fillCol, fillOpacity: 0.09,
+                borders: { strokeColor: COL_OUTLINE, strokeWidth: 1.5 },
+                vertices: { visible: false },
+                hasInnerPoints: false, fixed: true, highlight: false
+            });
+
+            board.create('polygon', [pApex, pFR, pBR], {
+                fillColor: fillCol, fillOpacity: 0.06,
+                borders: { strokeColor: COL_OUTLINE, strokeWidth: 1.5 },
+                vertices: { visible: false },
+                hasInnerPoints: false, fixed: true, highlight: false
+            });
+
+            board.create('segment', [pBL, pFL], {
+                strokeColor: COL_OUTLINE, strokeWidth: 1.0, dash: 2, fixed: true, highlight: false
+            });
+            board.create('segment', [pBL, pBR], {
+                strokeColor: COL_OUTLINE, strokeWidth: 1.0, dash: 2, fixed: true, highlight: false
+            });
+
+            board.create('segment', [apex, [baseCx, baseCy]], {
+                strokeColor: fillCol, strokeWidth: 1.2, dash: 3, fixed: true, highlight: false
+            });
+
+            board.create('point', [baseCx, baseCy], {
+                name: '', size: 1.5, color: fillCol, fixed: true, highlight: false,
+                showInfobox: false
+            });
+
+            return {
+                apex: apex,
+                baseCenter: [baseCx, baseCy],
+                heightMidX: (apex[0] + baseCx) / 2,
+                heightMidY: (apex[1] + baseCy) / 2,
+                belowBase: [cx, cy - 1.0]
+            };
+        }
+
+        var hA = 4.5;
+        var bwA = hA * 0.45;
+        var bdA = hA * 0.28;
+        var pyrA = drawPyramid(4.5, 0.5, bwA, bdA, hA, COL_A);
+
+        var hB = hA * (14 / 6);
+        var bwB = hB * 0.45;
+        var bdB = hB * 0.28;
+        var pyrB = drawPyramid(16, 0.5, bwB, bdB, hB, COL_B);
+
+        board.create('text', [pyrA.heightMidX - 1.5, pyrA.heightMidY, '6 \\text{ ft}'], {
+            useKatex: true, fontSize: 12, color: COL_A,
+            anchorX: 'middle', anchorY: 'middle',
+            fixed: true, highlight: false
+        });
+
+        board.create('text', [pyrA.belowBase[0], pyrA.belowBase[1], '\\textbf{Pyramid A}'], {
+            useKatex: true, fontSize: 12, color: COL_A,
+            anchorX: 'middle', anchorY: 'top',
+            fixed: true, highlight: false
+        });
+
+        board.create('text', [pyrB.heightMidX - 1.2, pyrB.heightMidY - 2.0, '14 \\text{ ft}'], {
+            useKatex: true, fontSize: 12, color: COL_B,
+            anchorX: 'middle', anchorY: 'middle',
+            fixed: true, highlight: false
+        });
+
+        board.create('text', [pyrB.belowBase[0], pyrB.belowBase[1], '\\textbf{Pyramid B}'], {
+            useKatex: true, fontSize: 12, color: COL_B,
+            anchorX: 'middle', anchorY: 'top',
+            fixed: true, highlight: false
+        });
+
+        board.create('text', [pyrB.belowBase[0], pyrB.belowBase[1] - 1.2, '\\text{S.A.} = 735 \\text{ ft}^2'], {
+            useKatex: true, fontSize: 11, color: COL_B,
+            anchorX: 'middle', anchorY: 'top',
+            fixed: true, highlight: false
+        });
+
+    </script>
+</body>
+</html>
