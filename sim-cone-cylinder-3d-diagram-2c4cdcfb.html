@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cone and Cylinder Diagram</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 450px; margin: 0 auto; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-4, 22, 32, -4],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            pan: { enabled: false },
+            zoom: { enabled: false }
+        });
+
+        var OUTLINE = '#555555';
+        var CONE_FILL = '#DBEAFE';
+        var CYL_FILL = '#FEF3C7';
+        var DIM_COL = '#DC2626';
+        var ELLIPSE_RATIO = 0.25;
+
+        function drawHalfEllipse(cx, cy, rx, ry, strokeCol, strokeW, dashed, layerN, isFront) {
+            var pts_x = [];
+            var pts_y = [];
+            var startAng = isFront ? 0 : Math.PI;
+            var endAng = isFront ? Math.PI : 2 * Math.PI;
+            var N = 60;
+            for (var i = 0; i <= N; i++) {
+                var t = startAng + (endAng - startAng) * i / N;
+                pts_x.push(cx + rx * Math.cos(t));
+                pts_y.push(cy + ry * Math.sin(t));
+            }
+            return board.create('curve', [pts_x, pts_y], {
+                strokeColor: strokeCol, strokeWidth: strokeW || 1.5,
+                dash: dashed ? 2 : 0,
+                fillColor: 'none', fillOpacity: 0,
+                fixed: true, highlight: false,
+                layer: layerN || 5
+            });
+        }
+
+        function drawFilledEllipse(cx, cy, rx, ry, fill, layerN) {
+            var N = 80;
+            var polyPts = [];
+            for (var j = 0; j <= N; j++) {
+                var t = 2 * Math.PI * j / N;
+                polyPts.push(board.create('point', [cx + rx * Math.cos(t), cy + ry * Math.sin(t)], {
+                    visible: false, fixed: true, name: '', showInfobox: false
+                }));
+            }
+            board.create('polygon', polyPts, {
+                fillColor: fill, fillOpacity: 0.5,
+                borders: { strokeColor: 'none', strokeWidth: 0 },
+                vertices: { visible: false },
+                hasInnerPoints: false, fixed: true, highlight: false,
+                layer: layerN || 4
+            });
+        }
+
+        /* CONE — center of base at (5, 0), radius = 4, height = 9 */
+        var coneX = 5;
+        var coneBaseY = 0;
+        var coneR = 4;
+        var coneH = 9;
+        var coneEry = coneR * ELLIPSE_RATIO;
+        var coneApexY = coneBaseY + coneH;
+
+        drawFilledEllipse(coneX, coneBaseY, coneR, coneEry, CONE_FILL, 4);
+
+        var coneBodyPts = [
+            board.create('point', [coneX, coneApexY], { visible: false, fixed: true, name: '', showInfobox: false }),
+            board.create('point', [coneX - coneR, coneBaseY], { visible: false, fixed: true, name: '', showInfobox: false }),
+            board.create('point', [coneX + coneR, coneBaseY], { visible: false, fixed: true, name: '', showInfobox: false })
+        ];
+        board.create('polygon', coneBodyPts, {
+            fillColor: CONE_FILL, fillOpacity: 0.5,
+            borders: { strokeColor: 'none', strokeWidth: 0 },
+            vertices: { visible: false },
+            hasInnerPoints: false, fixed: true, highlight: false, layer: 5
+        });
+
+        board.create('segment', [[coneX - coneR, coneBaseY], [coneX, coneApexY]], {
+            strokeColor: OUTLINE, strokeWidth: 1.5, fixed: true, highlight: false, layer: 6
+        });
+        board.create('segment', [[coneX + coneR, coneBaseY], [coneX, coneApexY]], {
+            strokeColor: OUTLINE, strokeWidth: 1.5, fixed: true, highlight: false, layer: 6
+        });
+
+        drawHalfEllipse(coneX, coneBaseY, coneR, coneEry, OUTLINE, 1.5, false, 7, true);
+        drawHalfEllipse(coneX, coneBaseY, coneR, coneEry, OUTLINE, 1.2, true, 3, false);
+
+        board.create('segment', [[coneX, coneBaseY], [coneX, coneApexY]], {
+            strokeColor: DIM_COL, strokeWidth: 1.0, dash: 2,
+            fixed: true, highlight: false, layer: 8
+        });
+        board.create('text', [coneX - 1.9, coneBaseY + coneH / 2, '9 \\text{ cm}'], {
+            useKatex: true, fontSize: 13, color: '#222222',
+            anchorX: 'middle', anchorY: 'middle',
+            fixed: true, highlight: false, layer: 9
+        });
+
+        board.create('segment', [[coneX, coneBaseY], [coneX + coneR, coneBaseY]], {
+            strokeColor: DIM_COL, strokeWidth: 1.0, dash: 2,
+            fixed: true, highlight: false, layer: 8
+        });
+        board.create('text', [coneX + coneR / 2, coneBaseY - 1.5, '4 \\text{ cm}'], {
+            useKatex: true, fontSize: 13, color: '#222222',
+            anchorX: 'middle', anchorY: 'middle',
+            fixed: true, highlight: false, layer: 9
+        });
+
+        board.create('point', [coneX, coneBaseY], {
+            name: '', size: 1.5, color: DIM_COL, fixed: true, highlight: false,
+            showInfobox: false, layer: 8
+        });
+
+        /* CYLINDER — center of base at (20, 0), radius = 8, height = 18 */
+        var cylX = 20;
+        var cylBaseY = 0;
+        var cylR = 8;
+        var cylH = 18;
+        var cylEry = cylR * ELLIPSE_RATIO;
+        var cylTopY = cylBaseY + cylH;
+
+        drawFilledEllipse(cylX, cylBaseY, cylR, cylEry, CYL_FILL, 4);
+
+        var cylBodyPts = [
+            board.create('point', [cylX - cylR, cylBaseY], { visible: false, fixed: true, name: '', showInfobox: false }),
+            board.create('point', [cylX + cylR, cylBaseY], { visible: false, fixed: true, name: '', showInfobox: false }),
+            board.create('point', [cylX + cylR, cylTopY], { visible: false, fixed: true, name: '', showInfobox: false }),
+            board.create('point', [cylX - cylR, cylTopY], { visible: false, fixed: true, name: '', showInfobox: false })
+        ];
+        board.create('polygon', cylBodyPts, {
+            fillColor: CYL_FILL, fillOpacity: 0.5,
+            borders: { strokeColor: 'none', strokeWidth: 0 },
+            vertices: { visible: false },
+            hasInnerPoints: false, fixed: true, highlight: false, layer: 5
+        });
+
+        board.create('segment', [[cylX - cylR, cylBaseY], [cylX - cylR, cylTopY]], {
+            strokeColor: OUTLINE, strokeWidth: 1.5, fixed: true, highlight: false, layer: 6
+        });
+        board.create('segment', [[cylX + cylR, cylBaseY], [cylX + cylR, cylTopY]], {
+            strokeColor: OUTLINE, strokeWidth: 1.5, fixed: true, highlight: false, layer: 6
+        });
+
+        drawFilledEllipse(cylX, cylTopY, cylR, cylEry, CYL_FILL, 6);
+        drawHalfEllipse(cylX, cylTopY, cylR, cylEry, OUTLINE, 1.5, false, 7, true);
+        drawHalfEllipse(cylX, cylTopY, cylR, cylEry, OUTLINE, 1.5, false, 7, false);
+
+        drawHalfEllipse(cylX, cylBaseY, cylR, cylEry, OUTLINE, 1.5, false, 7, true);
+        drawHalfEllipse(cylX, cylBaseY, cylR, cylEry, OUTLINE, 1.2, true, 3, false);
+
+        var hLineX = cylX - cylR - 1.5;
+        board.create('segment', [[hLineX, cylBaseY], [hLineX, cylTopY]], {
+            strokeColor: DIM_COL, strokeWidth: 1.0,
+            fixed: true, highlight: false, layer: 8,
+            firstArrow: { type: 2, size: 5 },
+            lastArrow: { type: 2, size: 5 }
+        });
+        board.create('segment', [[hLineX - 0.4, cylBaseY], [hLineX + 0.4, cylBaseY]], {
+            strokeColor: DIM_COL, strokeWidth: 1.0, fixed: true, highlight: false, layer: 8
+        });
+        board.create('segment', [[hLineX - 0.4, cylTopY], [hLineX + 0.4, cylTopY]], {
+            strokeColor: DIM_COL, strokeWidth: 1.0, fixed: true, highlight: false, layer: 8
+        });
+        board.create('text', [hLineX - 2.2, cylBaseY + cylH / 2, '18 \\text{ cm}'], {
+            useKatex: true, fontSize: 13, color: '#222222',
+            anchorX: 'middle', anchorY: 'middle',
+            fixed: true, highlight: false, layer: 9
+        });
+
+        board.create('segment', [[cylX, cylTopY], [cylX + cylR, cylTopY]], {
+            strokeColor: DIM_COL, strokeWidth: 1.0, dash: 2,
+            fixed: true, highlight: false, layer: 8
+        });
+        board.create('text', [cylX + cylR / 2, cylTopY + 2.2, '8 \\text{ cm}'], {
+            useKatex: true, fontSize: 13, color: '#222222',
+            anchorX: 'middle', anchorY: 'middle',
+            fixed: true, highlight: false, layer: 9
+        });
+
+        board.create('point', [cylX, cylTopY], {
+            name: '', size: 1.5, color: DIM_COL, fixed: true, highlight: false,
+            showInfobox: false, layer: 8
+        });
+
+    </script>
+</body>
+</html>
