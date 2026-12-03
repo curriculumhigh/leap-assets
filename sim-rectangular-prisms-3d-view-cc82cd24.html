@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Two Rectangular Prisms — 3D View</title>
+    <style>
+        html, body {
+            margin: 0; padding: 0; overflow: hidden;
+            height: 100%; background: transparent;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        .container {
+            max-width: 500px; margin: 0; padding: 6px;
+            height: calc(100% - 12px);
+        }
+        .board-wrapper {
+            background: white; border-radius: 8px;
+            padding: 10px; height: calc(100% - 20px);
+            position: relative;
+            overflow: hidden;
+        }
+        #scene-container {
+            width: 100%; height: 100%; border-radius: 4px;
+        }
+        #label-overlay {
+            position: absolute; top: 10px; left: 10px;
+            width: calc(100% - 20px); height: calc(100% - 20px);
+            pointer-events: none; overflow: hidden;
+        }
+        .label-3d {
+            position: absolute;
+            font-weight: 700;
+            white-space: nowrap;
+            text-shadow:
+                1px 1px 3px rgba(255,255,255,1),
+                -1px -1px 3px rgba(255,255,255,1),
+                1px -1px 3px rgba(255,255,255,1),
+                -1px 1px 3px rgba(255,255,255,1),
+                0 0 6px rgba(255,255,255,0.8);
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+        }
+        .label-name { font-size: 17px; }
+        .label-dim { font-size: 15px; }
+    </style>
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.158.0/examples/jsm/"
+        }
+    }
+    </script>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="scene-container"></div>
+            <div id="label-overlay"></div>
+        </div>
+    </div>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+        /* ── Colors ──────────────────────────────────────────── */
+        var COL_A = 0x2563EB;
+        var COL_A_HEX = '#2563EB';
+        var COL_B = 0x059669;
+        var COL_B_HEX = '#059669';
+        var COL_EDGE = 0x222222;
+
+        /* ── Scene setup ─────────────────────────────────────── */
+        var container = document.getElementById('scene-container');
+        var overlay = document.getElementById('label-overlay');
+
+        var scene = new THREE.Scene();
+        scene.background = new THREE.Color(0xffffff);
+
+        var camera = new THREE.PerspectiveCamera(
+            36,
+            container.clientWidth / container.clientHeight,
+            0.1, 1000
+        );
+        camera.position.set(22, 16, 26);
+
+        var renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(container.clientWidth, container.clientHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        container.appendChild(renderer.domElement);
+
+        /* ── Orbit controls (rotation only — no zoom, no pan) ── */
+        var controls = new OrbitControls(camera, renderer.domElement);
+        controls.target.set(7.5, 2, 2.5);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.12;
+        controls.enableZoom = false;
+        controls.enablePan = false;
+        controls.minPolarAngle = Math.PI * 0.2;
+        controls.maxPolarAngle = Math.PI * 0.6;
+        controls.update();
+
+        /* ── Lighting ────────────────────────────────────────── */
+        scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+
+        var d1 = new THREE.DirectionalLight(0xffffff, 0.7);
+        d1.position.set(12, 20, 15);
+        scene.add(d1);
+
+        var d2 = new THREE.DirectionalLight(0xffffff, 0.3);
+        d2.position.set(-10, 10, -10);
+        scene.add(d2);
+
+        /* ── Helper: create a prism ────────────────────────── */
+        function createPrism(lx, ly, lz, ox, oz, color) {
+            var geo = new THREE.BoxGeometry(lx, lz, ly);
+            var mat = new THREE.MeshPhongMaterial({
+                color: color,
+                opacity: 0.22,
+                transparent: true,
+                side: THREE.DoubleSide,
+                depthWrite: false
+            });
+            var mesh = new THREE.Mesh(geo, mat);
+            mesh.position.set(ox + lx / 2, lz / 2, oz + ly / 2);
+            scene.add(mesh);
+
+            var edgeGeo = new THREE.EdgesGeometry(geo);
+            var edgeMat = new THREE.LineBasicMaterial({ color: COL_EDGE, linewidth: 2 });
+            var wire = new THREE.LineSegments(edgeGeo, edgeMat);
+            wire.position.copy(mesh.position);
+            scene.add(wire);
+
+            return mesh;
+        }
+
+        /* ── Build prisms ────────────────────────────────────── */
+        createPrism(8, 6, 4, 0, 0, COL_A);
+
+        var gap = 3;
+        var bx = 8 + gap;
+        createPrism(4, 3, 3, bx, 0, COL_B);
+
+        /* ── 3D-projected HTML labels ──────────────────────── */
+        var labels = [];
+
+        function addLabel(wx, wy, wz, text, color, cls) {
+            var el = document.createElement('div');
+            el.className = 'label-3d ' + cls;
+            el.style.color = color;
+            el.textContent = text;
+            overlay.appendChild(el);
+            labels.push({ el: el, pos: new THREE.Vector3(wx, wy, wz) });
+        }
+
+        // ── Prism A dimension labels ──
+        addLabel(4, -0.5, -0.6, '8 cm', COL_A_HEX, 'label-dim');
+        addLabel(8.5, -0.3, 3, '6 cm', COL_A_HEX, 'label-dim');
+        addLabel(-0.5, 2, -0.3, '4 cm', COL_A_HEX, 'label-dim');
+        addLabel(4, 6.2, 3, 'Prism A', COL_A_HEX, 'label-name');
+
+        // ── Prism B dimension labels ──
+        addLabel(bx + 2, -0.5, -0.6, '4 cm', COL_B_HEX, 'label-dim');
+        addLabel(bx + 4.5, -0.3, 1.5, '3 cm', COL_B_HEX, 'label-dim');
+        addLabel(bx - 0.5, 1.5, -0.3, '3 cm', COL_B_HEX, 'label-dim');
+        addLabel(bx + 2, 5.5, 1.5, 'Prism B', COL_B_HEX, 'label-name');
+
+        /* ── Update label screen positions ───────────────────── */
+        function updateLabels() {
+            var w = overlay.clientWidth;
+            var h = overlay.clientHeight;
+            for (var i = 0; i < labels.length; i++) {
+                var lb = labels[i];
+                var p = lb.pos.clone().project(camera);
+                if (p.z > 1) { lb.el.style.display = 'none'; continue; }
+                var sx = (p.x * 0.5 + 0.5) * w;
+                var sy = (-p.y * 0.5 + 0.5) * h;
+                /* Clamp labels so they don't escape the viewport */
+                var margin = 10;
+                if (sx < margin || sx > w - margin || sy < margin || sy > h - margin) {
+                    lb.el.style.display = 'none';
+                    continue;
+                }
+                lb.el.style.left = sx + 'px';
+                lb.el.style.top = sy + 'px';
+                lb.el.style.display = 'block';
+            }
+        }
+
+        /* ── Animation loop ──────────────────────────────────── */
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.update();
+            updateLabels();
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        /* ── Resize ──────────────────────────────────────────── */
+        window.addEventListener('resize', function() {
+            var w = container.clientWidth;
+            var h = container.clientHeight;
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h);
+        });
+    </script>
+</body>
+</html>
