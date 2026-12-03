@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pyramids C and D — Side by Side</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 500px; margin: 0 auto; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-1, 11, 21, -2],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            showInfobox: false,
+            pan: { enabled: false },
+            zoom: { enabled: false }
+        });
+
+        var DEPTH_ANGLE = 30 * Math.PI / 180;
+        var DEPTH_SCALE = 0.5;
+
+        function obliqueX(dx, dy, dz, depth) {
+            return dx + depth * DEPTH_SCALE * Math.cos(DEPTH_ANGLE);
+        }
+        function obliqueY(dx, dy, dz, depth) {
+            return dy + dz + depth * DEPTH_SCALE * Math.sin(DEPTH_ANGLE);
+        }
+
+        function hp(x, y) {
+            return board.create('point', [x, y], {
+                visible: false, fixed: true, name: '',
+                showInfobox: false, withLabel: false
+            });
+        }
+
+        function drawFace(pts, fillColor, fillOpacity, strokeColor, strokeWidth, dash) {
+            var polyPts = [];
+            for (var i = 0; i < pts.length; i++) {
+                polyPts.push(hp(pts[i][0], pts[i][1]));
+            }
+            board.create('polygon', polyPts, {
+                fillColor: fillColor,
+                fillOpacity: fillOpacity,
+                borders: { strokeColor: strokeColor, strokeWidth: strokeWidth, dash: dash || 0 },
+                vertices: { visible: false },
+                hasInnerPoints: false,
+                fixed: true,
+                highlight: false
+            });
+        }
+
+        function drawSeg(p1, p2, color, width, dash) {
+            var a = hp(p1[0], p1[1]);
+            var b = hp(p2[0], p2[1]);
+            board.create('segment', [a, b], {
+                strokeColor: color, strokeWidth: width, dash: dash || 0,
+                fixed: true, highlight: false
+            });
+        }
+
+        function drawPyramid(ox, oy, w, d, h, col, vScale) {
+            var W = w * vScale;
+            var D = d * vScale;
+            var H = h * vScale;
+
+            var fl = [ox, oy];
+            var fr = [ox + W, oy];
+            var br = [obliqueX(ox + W, oy, 0, D), obliqueY(ox, oy, 0, D)];
+            var bl = [obliqueX(ox, oy, 0, D), obliqueY(ox, oy, 0, D)];
+
+            var cx = (fl[0] + br[0]) / 2;
+            var cy = (fl[1] + br[1]) / 2;
+
+            var apex = [cx, cy + H];
+
+            // Hidden back edges — dashed
+            drawSeg(bl, br, col, 1.0, 2);
+            drawSeg(bl, fl, col, 1.0, 2);
+
+            // Base face — very faint
+            drawFace([fl, fr, br, bl], col, 0.03, col, 1.2);
+
+            // Side faces — reduced opacity
+            drawFace([fl, fr, apex], col, 0.06, col, 1.5);
+            drawFace([fr, br, apex], col, 0.04, col, 1.5);
+            drawFace([bl, br, apex], col, 0.02, col, 1.0);
+            drawFace([fl, bl, apex], col, 0.02, col, 1.0);
+
+            // Front base edge (bold)
+            drawSeg(fl, fr, col, 2.0);
+            // Right base edge
+            drawSeg(fr, br, col, 1.5);
+
+            // Visible lateral edges
+            drawSeg(fl, apex, col, 1.5);
+            drawSeg(fr, apex, col, 1.5);
+            drawSeg(br, apex, col, 1.5);
+            // Back-left lateral edge (hidden)
+            drawSeg(bl, apex, col, 1.0, 2);
+
+            // Height line (dashed)
+            drawSeg([cx, cy], apex, '#222222', 1.2, 2);
+            board.create('point', [cx, cy], {
+                name: '', size: 1.5, color: '#222222', fixed: true,
+                showInfobox: false, highlight: false, withLabel: false
+            });
+
+            // Front edge width label
+            var frontMidX = (fl[0] + fr[0]) / 2;
+            var frontMidY = fl[1] - 0.7;
+            board.create('text', [frontMidX, frontMidY, w + '\\text{ ft}'], {
+                useKatex: true, fontSize: 11, color: '#222222',
+                anchorX: 'middle', anchorY: 'top',
+                fixed: true, highlight: false
+            });
+
+            // Side edge depth label
+            var sideMidX = (fr[0] + br[0]) / 2 + 0.5;
+            var sideMidY = (fr[1] + br[1]) / 2;
+            board.create('text', [sideMidX, sideMidY, d + '\\text{ ft}'], {
+                useKatex: true, fontSize: 11, color: '#222222',
+                anchorX: 'left', anchorY: 'middle',
+                fixed: true, highlight: false
+            });
+
+            // Height label
+            var hLabelX = cx - 0.7;
+            var hLabelY = (cy + apex[1]) / 2;
+            board.create('text', [hLabelX, hLabelY, h + '\\text{ ft}'], {
+                useKatex: true, fontSize: 11, color: '#222222',
+                anchorX: 'right', anchorY: 'middle',
+                fixed: true, highlight: false
+            });
+
+            return { titleX: cx, baseY: oy };
+        }
+
+        // Pyramid C (blue, left)
+        var scaleC = 0.55;
+        var pcResult = drawPyramid(1.5, 1.5, 3, 5, 7, '#2563EB', scaleC);
+
+        board.create('text', [pcResult.titleX, pcResult.baseY - 1.5, '\\textbf{Pyramid C}'], {
+            useKatex: true, fontSize: 13, color: '#2563EB',
+            anchorX: 'middle', anchorY: 'top',
+            fixed: true, highlight: false
+        });
+
+        // Pyramid D (green, right)
+        var scaleD = 0.22;
+        var pdResult = drawPyramid(10, 1.5, 12, 20, 28, '#059669', scaleD);
+
+        board.create('text', [pdResult.titleX, pdResult.baseY - 1.5, '\\textbf{Pyramid D}'], {
+            useKatex: true, fontSize: 13, color: '#059669',
+            anchorX: 'middle', anchorY: 'top',
+            fixed: true, highlight: false
+        });
+
+    </script>
+</body>
+</html>
