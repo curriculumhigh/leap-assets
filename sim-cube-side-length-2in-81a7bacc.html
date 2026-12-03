@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cube with Side Length 2 in</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 300px; margin: 0 auto; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var S = 3;
+        var depthAngle = 40 * Math.PI / 180;
+        var depthScale = 0.5;
+        var dLen = S * depthScale;
+        var ddx = dLen * Math.cos(depthAngle);
+        var ddy = dLen * Math.sin(depthAngle);
+
+        var A = [0, 0];
+        var B = [S, 0];
+        var C = [S, S];
+        var D = [0, S];
+
+        var E = [ddx, ddy];
+        var F = [S + ddx, ddy];
+        var G = [S + ddx, S + ddy];
+        var H = [ddx, S + ddy];
+
+        var allX = [A[0], B[0], C[0], D[0], E[0], F[0], G[0], H[0]];
+        var allY = [A[1], B[1], C[1], D[1], E[1], F[1], G[1], H[1]];
+        var minX = Math.min.apply(null, allX);
+        var maxX = Math.max.apply(null, allX);
+        var minY = Math.min.apply(null, allY);
+        var maxY = Math.max.apply(null, allY);
+        var pad = 1.3;
+
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [minX - pad, maxY + pad, maxX + pad, minY - pad],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            keepAspectRatio: true,
+            pan: { enabled: false },
+            zoom: { enabled: false }
+        });
+
+        function pt(c) {
+            return board.create('point', c, { visible: false, fixed: true, name: '' });
+        }
+
+        var pA = pt(A), pB = pt(B), pC = pt(C), pD = pt(D);
+        var pE = pt(E), pF = pt(F), pG = pt(G), pH = pt(H);
+
+        board.create('polygon', [pA, pB, pC, pD], {
+            fillColor: '#eeeeee', fillOpacity: 0.85,
+            borders: { visible: false }, vertices: { visible: false },
+            hasInnerPoints: false, fixed: true, highlight: false
+        });
+
+        board.create('polygon', [pD, pC, pG, pH], {
+            fillColor: '#cccccc', fillOpacity: 0.85,
+            borders: { visible: false }, vertices: { visible: false },
+            hasInnerPoints: false, fixed: true, highlight: false
+        });
+
+        board.create('polygon', [pB, pF, pG, pC], {
+            fillColor: '#aaaaaa', fillOpacity: 0.85,
+            borders: { visible: false }, vertices: { visible: false },
+            hasInnerPoints: false, fixed: true, highlight: false
+        });
+
+        var vis = { strokeColor: '#333333', strokeWidth: 2.2, fixed: true, highlight: false };
+
+        board.create('segment', [pA, pB], vis);
+        board.create('segment', [pB, pC], vis);
+        board.create('segment', [pC, pD], vis);
+        board.create('segment', [pD, pA], vis);
+
+        board.create('segment', [pD, pH], vis);
+        board.create('segment', [pH, pG], vis);
+        board.create('segment', [pG, pC], vis);
+
+        board.create('segment', [pB, pF], vis);
+        board.create('segment', [pF, pG], vis);
+
+        var hid = { strokeColor: '#aaaaaa', strokeWidth: 1.2, dash: 2, fixed: true, highlight: false };
+
+        board.create('segment', [pA, pE], hid);
+        board.create('segment', [pE, pF], hid);
+        board.create('segment', [pE, pH], hid);
+
+        board.create('text', [
+            (A[0] + B[0]) / 2,
+            A[1] - 0.55,
+            '2 \\text{ in}'
+        ], {
+            useKatex: true, fontSize: 14, color: '#222222',
+            anchorX: 'middle', anchorY: 'middle',
+            fixed: true, highlight: false
+        });
+
+        board.create('text', [
+            A[0] - 0.7,
+            (A[1] + D[1]) / 2,
+            '2 \\text{ in}'
+        ], {
+            useKatex: true, fontSize: 14, color: '#222222',
+            anchorX: 'middle', anchorY: 'middle',
+            fixed: true, highlight: false
+        });
+
+        var midDX = (B[0] + F[0]) / 2;
+        var midDY = (B[1] + F[1]) / 2;
+        var perpX = ddy / dLen * 0.55;
+        var perpY = -ddx / dLen * 0.55;
+        board.create('text', [
+            midDX + perpX,
+            midDY + perpY,
+            '2 \\text{ in}'
+        ], {
+            useKatex: true, fontSize: 14, color: '#222222',
+            anchorX: 'middle', anchorY: 'middle',
+            fixed: true, highlight: false
+        });
+    </script>
+</body>
+</html>
