@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Three Labeled Cylinders</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 700px; margin: 0; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var S = 0.24;
+        var ELLIPSE_K = 0.28;
+        var BASE_Y = 2;
+
+        var cyls = [
+            { name: 'A', r: 9,  h: 6,  fill: 'rgba(37,99,235,0.10)',  topFill: 'rgba(37,99,235,0.18)' },
+            { name: 'B', r: 15, h: 8,  fill: 'rgba(5,150,105,0.10)',   topFill: 'rgba(5,150,105,0.18)' },
+            { name: 'C', r: 15, h: 10, fill: 'rgba(217,119,6,0.10)',   topFill: 'rgba(217,119,6,0.18)' }
+        ];
+
+        var GAP = 1.6;
+        var H_LABEL_W = 1.8;
+
+        var cursor = 1.5;
+        for (var i = 0; i < cyls.length; i++) {
+            var c = cyls[i];
+            c.rx = c.r * S;
+            c.vh = c.h * S;
+            c.ry = c.rx * ELLIPSE_K;
+            c.cx = cursor + c.rx;
+            cursor = c.cx + c.rx + H_LABEL_W + GAP;
+        }
+
+        var totalW = cursor + 0.5;
+        var maxTop = BASE_Y + cyls[2].vh + cyls[2].ry + 3;
+
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-0.5, maxTop + 1.0, totalW, -0.5],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            pan: { enabled: false },
+            zoom: { enabled: false },
+            selection: { enabled: false }
+        });
+
+        var OUTLINE = '#555555';
+        var RED = '#DC2626';
+        var BLUE = '#2563EB';
+
+        function drawEllipse(cx, cy, rx, ry, attrs) {
+            return board.create('curve', [
+                function(t) { return cx + rx * Math.cos(t); },
+                function(t) { return cy + ry * Math.sin(t); },
+                0, 2 * Math.PI
+            ], attrs);
+        }
+
+        function drawHalfEllipse(cx, cy, rx, ry, startT, endT, attrs) {
+            return board.create('curve', [
+                function(t) { return cx + rx * Math.cos(t); },
+                function(t) { return cy + ry * Math.sin(t); },
+                startT, endT
+            ], attrs);
+        }
+
+        for (var i = 0; i < cyls.length; i++) {
+            var c = cyls[i];
+            var cx = c.cx;
+            var rx = c.rx;
+            var ry = c.ry;
+            var h  = c.vh;
+            var topY = BASE_Y + h;
+
+            var bodyPts = [];
+            var NPTS = 50;
+            for (var j = 0; j <= NPTS; j++) {
+                var t = Math.PI + j * Math.PI / NPTS;
+                bodyPts.push([cx + rx * Math.cos(t), BASE_Y + ry * Math.sin(t)]);
+            }
+            bodyPts.push([cx + rx, topY]);
+            for (var j = 0; j <= NPTS; j++) {
+                var t = j * Math.PI / NPTS;
+                bodyPts.push([cx + rx * Math.cos(t), topY + ry * Math.sin(t)]);
+            }
+            bodyPts.push([cx - rx, BASE_Y]);
+
+            var polyPts = [];
+            for (var j = 0; j < bodyPts.length; j++) {
+                polyPts.push(board.create('point', bodyPts[j], { visible: false, fixed: true, name: '' }));
+            }
+            board.create('polygon', polyPts, {
+                fillColor: c.fill, fillOpacity: 1,
+                borders: { visible: false },
+                vertices: { visible: false },
+                hasInnerPoints: false, fixed: true, highlight: false
+            });
+
+            var topPts = [];
+            var NTOP = 60;
+            for (var j = 0; j <= NTOP; j++) {
+                var t = j * 2 * Math.PI / NTOP;
+                topPts.push(board.create('point', [cx + rx * Math.cos(t), topY + ry * Math.sin(t)], { visible: false, fixed: true, name: '' }));
+            }
+            board.create('polygon', topPts, {
+                fillColor: c.topFill, fillOpacity: 1,
+                borders: { visible: false },
+                vertices: { visible: false },
+                hasInnerPoints: false, fixed: true, highlight: false
+            });
+
+            board.create('segment', [[cx - rx, BASE_Y], [cx - rx, topY]], {
+                strokeColor: OUTLINE, strokeWidth: 1.8, fixed: true, highlight: false
+            });
+            board.create('segment', [[cx + rx, BASE_Y], [cx + rx, topY]], {
+                strokeColor: OUTLINE, strokeWidth: 1.8, fixed: true, highlight: false
+            });
+
+            drawEllipse(cx, topY, rx, ry, {
+                strokeColor: OUTLINE, strokeWidth: 1.8, fixed: true, highlight: false
+            });
+
+            drawHalfEllipse(cx, BASE_Y, rx, ry, Math.PI, 2 * Math.PI, {
+                strokeColor: OUTLINE, strokeWidth: 1.8, fixed: true, highlight: false
+            });
+            drawHalfEllipse(cx, BASE_Y, rx, ry, 0, Math.PI, {
+                strokeColor: OUTLINE, strokeWidth: 0.8, dash: 2, fixed: true, highlight: false
+            });
+
+            board.create('segment', [[cx, topY], [cx + rx, topY]], {
+                strokeColor: RED, strokeWidth: 1.5, dash: 2, fixed: true, highlight: false
+            });
+            board.create('point', [cx, topY], {
+                name: '', size: 1.5, color: RED, fixed: true, highlight: false, showInfobox: false
+            });
+
+            board.create('text', [cx + rx * 0.5, topY + ry + 0.45, 'r = ' + c.r + '\\text{ m}'], {
+                useKatex: true, fontSize: 12, color: RED,
+                anchorX: 'middle', anchorY: 'bottom',
+                fixed: true, highlight: false
+            });
+
+            var hLineX = cx + rx + 0.6;
+            board.create('segment', [[hLineX, BASE_Y], [hLineX, topY]], {
+                strokeColor: BLUE, strokeWidth: 1.3, fixed: true, highlight: false,
+                firstArrow: { type: 2, size: 4 },
+                lastArrow: { type: 2, size: 4 }
+            });
+            board.create('segment', [[hLineX - 0.2, BASE_Y], [hLineX + 0.2, BASE_Y]], {
+                strokeColor: BLUE, strokeWidth: 1.0, fixed: true, highlight: false
+            });
+            board.create('segment', [[hLineX - 0.2, topY], [hLineX + 0.2, topY]], {
+                strokeColor: BLUE, strokeWidth: 1.0, fixed: true, highlight: false
+            });
+
+            board.create('text', [hLineX + 0.3, BASE_Y + h / 2, 'h = ' + c.h + '\\text{ m}'], {
+                useKatex: true, fontSize: 11, color: BLUE,
+                anchorX: 'left', anchorY: 'middle',
+                fixed: true, highlight: false
+            });
+
+            board.create('text', [cx, topY + ry + 1.5, '\\textbf{Cylinder ' + c.name + '}'], {
+                useKatex: true, fontSize: 14, color: '#222222',
+                anchorX: 'middle', anchorY: 'bottom',
+                fixed: true, highlight: false
+            });
+        }
+    </script>
+</body>
+</html>
