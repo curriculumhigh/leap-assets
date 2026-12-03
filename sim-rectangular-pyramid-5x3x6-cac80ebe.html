@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rectangular Pyramid</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 300px; margin: 0 auto; padding: 4px; height: calc(100% - 8px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 4px; height: calc(100% - 8px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-1.8, 6.8, 7.2, -2.2],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            keepAspectRatio: false,
+            pan: { enabled: false },
+            zoom: { enabled: false }
+        });
+
+        // Oblique projection parameters
+        var baseW = 5;
+        var baseD = 3;
+        var height = 6;
+
+        var obliqueAngle = 35 * Math.PI / 180;
+        var obliqueFactor = 0.5;
+        var dx = obliqueFactor * Math.cos(obliqueAngle);
+        var dy = obliqueFactor * Math.sin(obliqueAngle);
+
+        // Origin of the base front-left corner
+        var ox = 0.2;
+        var oy = -1.2;
+
+        // Base corners (A=front-left, B=front-right, C=back-right, D=back-left)
+        var Ax = ox;
+        var Ay = oy;
+        var Bx = ox + baseW;
+        var By = oy;
+        var Cx = ox + baseW + baseD * dx;
+        var Cy = oy + baseD * dy;
+        var Dx = ox + baseD * dx;
+        var Dy = oy + baseD * dy;
+
+        // Base center
+        var centerX = (Ax + Cx) / 2;
+        var centerY = (Ay + Cy) / 2;
+
+        // Apex directly above base center
+        var apexX = centerX;
+        var apexY = centerY + height * 0.55;
+
+        // Create invisible anchor points
+        var pA = board.create('point', [Ax, Ay], { visible: false, fixed: true, name: '' });
+        var pB = board.create('point', [Bx, By], { visible: false, fixed: true, name: '' });
+        var pC = board.create('point', [Cx, Cy], { visible: false, fixed: true, name: '' });
+        var pD = board.create('point', [Dx, Dy], { visible: false, fixed: true, name: '' });
+        var pApex = board.create('point', [apexX, apexY], { visible: false, fixed: true, name: '' });
+        var pCenter = board.create('point', [centerX, centerY], { visible: false, fixed: true, name: '' });
+
+        // Shaded faces — back faces first, then front
+        // Base
+        board.create('polygon', [pA, pB, pC, pD], {
+            fillColor: '#d1d5db', fillOpacity: 0.18,
+            borders: { visible: false },
+            vertices: { visible: false },
+            hasInnerPoints: false, fixed: true, highlight: false
+        });
+
+        // Back-left face (D-A-Apex)
+        board.create('polygon', [pD, pA, pApex], {
+            fillColor: '#9ca3af', fillOpacity: 0.08,
+            borders: { visible: false },
+            vertices: { visible: false },
+            hasInnerPoints: false, fixed: true, highlight: false
+        });
+
+        // Back face (C-D-Apex)
+        board.create('polygon', [pC, pD, pApex], {
+            fillColor: '#9ca3af', fillOpacity: 0.06,
+            borders: { visible: false },
+            vertices: { visible: false },
+            hasInnerPoints: false, fixed: true, highlight: false
+        });
+
+        // Front face (A-B-Apex)
+        board.create('polygon', [pA, pB, pApex], {
+            fillColor: '#9ca3af', fillOpacity: 0.12,
+            borders: { visible: false },
+            vertices: { visible: false },
+            hasInnerPoints: false, fixed: true, highlight: false
+        });
+
+        // Right face (B-C-Apex)
+        board.create('polygon', [pB, pC, pApex], {
+            fillColor: '#9ca3af', fillOpacity: 0.16,
+            borders: { visible: false },
+            vertices: { visible: false },
+            hasInnerPoints: false, fixed: true, highlight: false
+        });
+
+        // Hidden edges (dashed)
+        board.create('segment', [pA, pD], {
+            strokeColor: '#888888', strokeWidth: 1.0, dash: 2,
+            fixed: true, highlight: false
+        });
+        board.create('segment', [pD, pC], {
+            strokeColor: '#888888', strokeWidth: 1.0, dash: 2,
+            fixed: true, highlight: false
+        });
+        board.create('segment', [pD, pApex], {
+            strokeColor: '#888888', strokeWidth: 1.0, dash: 2,
+            fixed: true, highlight: false
+        });
+
+        // Visible edges (solid)
+        board.create('segment', [pA, pB], {
+            strokeColor: '#555555', strokeWidth: 1.8,
+            fixed: true, highlight: false
+        });
+        board.create('segment', [pB, pC], {
+            strokeColor: '#555555', strokeWidth: 1.8,
+            fixed: true, highlight: false
+        });
+        board.create('segment', [pA, pApex], {
+            strokeColor: '#555555', strokeWidth: 1.8,
+            fixed: true, highlight: false
+        });
+        board.create('segment', [pB, pApex], {
+            strokeColor: '#555555', strokeWidth: 1.8,
+            fixed: true, highlight: false
+        });
+        board.create('segment', [pC, pApex], {
+            strokeColor: '#555555', strokeWidth: 1.8,
+            fixed: true, highlight: false
+        });
+
+        // Height line (dashed, red reference)
+        board.create('segment', [pApex, pCenter], {
+            strokeColor: '#DC2626', strokeWidth: 1.2, dash: 2,
+            fixed: true, highlight: false
+        });
+
+        // Right-angle marker at base center — small L aligned to base plane
+        var sqS = 0.28;
+        board.create('segment', [
+            [centerX, centerY],
+            [centerX + sqS, centerY]
+        ], { strokeColor: '#DC2626', strokeWidth: 1.0, fixed: true, highlight: false });
+        board.create('segment', [
+            [centerX + sqS, centerY],
+            [centerX + sqS, centerY + sqS]
+        ], { strokeColor: '#DC2626', strokeWidth: 1.0, fixed: true, highlight: false });
+
+        // Dimension labels
+        // "5 in." along front base edge (A-B), below
+        board.create('text', [(Ax + Bx) / 2, Ay - 0.55, '5 \\text{ in.}'], {
+            useKatex: true, fontSize: 12, color: '#333333',
+            anchorX: 'middle', anchorY: 'middle',
+            fixed: true, highlight: false
+        });
+
+        // "3 in." along right base edge (B-C), to the right
+        board.create('text', [(Bx + Cx) / 2 + 0.45, (By + Cy) / 2 - 0.35, '3 \\text{ in.}'], {
+            useKatex: true, fontSize: 12, color: '#333333',
+            anchorX: 'left', anchorY: 'middle',
+            fixed: true, highlight: false
+        });
+
+        // "6 in." along the height line — to the left of the dashed line
+        board.create('text', [centerX - 0.3, (centerY + apexY) / 2, '6 \\text{ in.}'], {
+            useKatex: true, fontSize: 12, color: '#DC2626',
+            anchorX: 'right', anchorY: 'middle',
+            fixed: true, highlight: false
+        });
+    </script>
+</body>
+</html>
