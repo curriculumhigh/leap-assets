@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Similar Triangular Prisms</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 450px; margin: 0; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-1.5, 11, 21, -2.5],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            keepAspectRatio: true,
+            pan: { enabled: false },
+            zoom: { enabled: false }
+        });
+
+        // ── Structure colors ────────────────────────────────────────
+        var COL_STRUCT = '#888888';
+        var COL_FRONT  = '#E8EDF2';
+        var COL_TOP    = '#F0F3F7';
+        var COL_SIDE   = '#D9DEE5';
+        var COL_TITLE  = '#222222';
+
+        // ── Prism R dimension colors ────────────────────────────────
+        var R_LEG_V = '#DC2626';   // 9 in.  — red
+        var R_LEG_H = '#D97706';   // 12 in. — orange
+        var R_HYP   = '#222222';   // 15 in. — dark
+        var R_DEPTH = '#7C3AED';   // 18 in. — purple
+
+        // ── Prism S dimension colors ────────────────────────────────
+        var S_LEG_V = '#2563EB';   // a      — blue
+        var S_LEG_H = '#059669';   // 8 in.  — green
+        var S_HYP   = '#0EA5E9';   // b      — cyan
+        var S_DEPTH = '#B45309';   // c      — dark amber
+
+        var EDGE_W = 2.2;
+        var STRUCT_W = 1.6;
+        var DASH_W = 1.4;
+        var RA_SIZE = 0.55;
+
+        // ── Helpers ─────────────────────────────────────────────────
+        function pt(x, y) {
+            return board.create('point', [x, y], { visible: false, fixed: true, name: '' });
+        }
+
+        function colorEdge(p1, p2, col) {
+            return board.create('segment', [p1, p2], {
+                strokeColor: col, strokeWidth: EDGE_W, fixed: true, highlight: false
+            });
+        }
+
+        function structEdge(p1, p2) {
+            return board.create('segment', [p1, p2], {
+                strokeColor: COL_STRUCT, strokeWidth: STRUCT_W, fixed: true, highlight: false
+            });
+        }
+
+        function dashedEdge(p1, p2) {
+            return board.create('segment', [p1, p2], {
+                strokeColor: COL_STRUCT, strokeWidth: DASH_W, dash: 2, fixed: true, highlight: false
+            });
+        }
+
+        function filledFace(pts, fillCol, opacity) {
+            return board.create('polygon', pts, {
+                fillColor: fillCol, fillOpacity: opacity || 0.5,
+                borders: { visible: false },
+                vertices: { visible: false },
+                hasInnerPoints: false, fixed: true, highlight: false
+            });
+        }
+
+        function raMarker(corner, dir1, dir2, sz) {
+            var cx = corner[0], cy = corner[1];
+            var d1x = dir1[0] - cx, d1y = dir1[1] - cy;
+            var d2x = dir2[0] - cx, d2y = dir2[1] - cy;
+            var l1 = Math.sqrt(d1x * d1x + d1y * d1y);
+            var l2 = Math.sqrt(d2x * d2x + d2y * d2y);
+            d1x = d1x / l1 * sz; d1y = d1y / l1 * sz;
+            d2x = d2x / l2 * sz; d2y = d2y / l2 * sz;
+            var pA = pt(cx + d1x, cy + d1y);
+            var pB = pt(cx + d1x + d2x, cy + d1y + d2y);
+            var pC = pt(cx + d2x, cy + d2y);
+            board.create('segment', [pA, pB], { strokeColor: '#555', strokeWidth: 1.2, fixed: true, highlight: false });
+            board.create('segment', [pB, pC], { strokeColor: '#555', strokeWidth: 1.2, fixed: true, highlight: false });
+        }
+
+        function hypNorm(ftl, fbr, fbl) {
+            var mx = (ftl[0] + fbr[0]) / 2, my = (ftl[1] + fbr[1]) / 2;
+            var dx = fbr[0] - ftl[0], dy = fbr[1] - ftl[1];
+            var len = Math.sqrt(dx * dx + dy * dy);
+            var nx = -dy / len, ny = dx / len;
+            var tx = fbl[0] - mx, ty = fbl[1] - my;
+            if (nx * tx + ny * ty > 0) { nx = -nx; ny = -ny; }
+            return { mx: mx, my: my, nx: nx, ny: ny };
+        }
+
+        // ── Oblique projection ──────────────────────────────────────
+        var ANG = 35 * Math.PI / 180;
+        var CA = Math.cos(ANG), SA = Math.sin(ANG);
+        function dOff(depth, sc) { var d = depth * sc; return [d * CA, d * SA]; }
+
+        // ================================================================
+        //  PRISM R
+        // ================================================================
+        var rSc = 0.42, rOx = 0.5, rOy = 0.3;
+        var rLV = 9 * rSc, rLH = 12 * rSc;
+        var rO = dOff(18, rSc);
+
+        var rFbl = [rOx, rOy];
+        var rFbr = [rOx + rLH, rOy];
+        var rFtl = [rOx, rOy + rLV];
+        var rBbl = [rFbl[0] + rO[0], rFbl[1] + rO[1]];
+        var rBbr = [rFbr[0] + rO[0], rFbr[1] + rO[1]];
+        var rBtl = [rFtl[0] + rO[0], rFtl[1] + rO[1]];
+
+        var pRFbl = pt(rFbl[0], rFbl[1]);
+        var pRFbr = pt(rFbr[0], rFbr[1]);
+        var pRFtl = pt(rFtl[0], rFtl[1]);
+        var pRBbl = pt(rBbl[0], rBbl[1]);
+        var pRBbr = pt(rBbr[0], rBbr[1]);
+        var pRBtl = pt(rBtl[0], rBtl[1]);
+
+        filledFace([pRFtl, pRFbr, pRBbr, pRBtl], COL_TOP, 0.35);
+        filledFace([pRFbl, pRFtl, pRBtl, pRBbl], COL_SIDE, 0.3);
+        filledFace([pRFbl, pRFbr, pRFtl], COL_FRONT, 0.5);
+
+        dashedEdge(pRBbl, pRBbr);
+        dashedEdge(pRFbl, pRBbl);
+        dashedEdge(pRBbl, pRBtl);
+
+        colorEdge(pRFbl, pRFtl, R_LEG_V);
+        colorEdge(pRFbl, pRFbr, R_LEG_H);
+        colorEdge(pRFtl, pRFbr, R_HYP);
+        colorEdge(pRFtl, pRBtl, R_DEPTH);
+        colorEdge(pRFbr, pRBbr, R_DEPTH);
+        structEdge(pRBtl, pRBbr);
+
+        raMarker(rFbl, rFbr, rFtl, RA_SIZE);
+
+        // ── Prism R labels ──────────────────────────────────────────
+        board.create('text', [rOx + rLH / 2 + rO[0] * 0.3, rFtl[1] + rO[1] + 1.0, '\\textbf{Prism R}'], {
+            anchorX: 'middle', anchorY: 'middle', fontSize: 14, color: COL_TITLE,
+            useKatex: true, fixed: true, highlight: false
+        });
+        board.create('text', [rFbl[0] - 0.95, (rFbl[1] + rFtl[1]) / 2, '\\color{' + R_LEG_V + '}{9\\text{ in.}}'], {
+            anchorX: 'middle', anchorY: 'middle', fontSize: 12,
+            useKatex: true, fixed: true, highlight: false
+        });
+        board.create('text', [(rFbl[0] + rFbr[0]) / 2, rFbl[1] - 0.65, '\\color{' + R_LEG_H + '}{12\\text{ in.}}'], {
+            anchorX: 'middle', anchorY: 'middle', fontSize: 12,
+            useKatex: true, fixed: true, highlight: false
+        });
+        var rHN = hypNorm(rFtl, rFbr, rFbl);
+        board.create('text', [rHN.mx + rHN.nx * 0.9, rHN.my + rHN.ny * 0.9, '\\color{' + R_HYP + '}{15\\text{ in.}}'], {
+            anchorX: 'middle', anchorY: 'middle', fontSize: 12,
+            useKatex: true, fixed: true, highlight: false
+        });
+        var rDx = (rFtl[0] + rBtl[0]) / 2, rDy = (rFtl[1] + rBtl[1]) / 2;
+        board.create('text', [rDx - 0.65, rDy + 0.6, '\\color{' + R_DEPTH + '}{18\\text{ in.}}'], {
+            anchorX: 'middle', anchorY: 'middle', fontSize: 12,
+            useKatex: true, fixed: true, highlight: false
+        });
+
+        // ================================================================
+        //  PRISM S
+        // ================================================================
+        var sSc = rSc * (2 / 3), sOx = 12.5, sOy = 0.3;
+        var sLV = 9 * sSc, sLH = 12 * sSc;
+        var sO = dOff(18, sSc);
+
+        var sFbl = [sOx, sOy];
+        var sFbr = [sOx + sLH, sOy];
+        var sFtl = [sOx, sOy + sLV];
+        var sBbl = [sFbl[0] + sO[0], sFbl[1] + sO[1]];
+        var sBbr = [sFbr[0] + sO[0], sFbr[1] + sO[1]];
+        var sBtl = [sFtl[0] + sO[0], sFtl[1] + sO[1]];
+
+        var pSFbl = pt(sFbl[0], sFbl[1]);
+        var pSFbr = pt(sFbr[0], sFbr[1]);
+        var pSFtl = pt(sFtl[0], sFtl[1]);
+        var pSBbl = pt(sBbl[0], sBbl[1]);
+        var pSBbr = pt(sBbr[0], sBbr[1]);
+        var pSBtl = pt(sBtl[0], sBtl[1]);
+
+        filledFace([pSFtl, pSFbr, pSBbr, pSBtl], COL_TOP, 0.35);
+        filledFace([pSFbl, pSFtl, pSBtl, pSBbl], COL_SIDE, 0.3);
+        filledFace([pSFbl, pSFbr, pSFtl], COL_FRONT, 0.5);
+
+        dashedEdge(pSBbl, pSBbr);
+        dashedEdge(pSFbl, pSBbl);
+        dashedEdge(pSBbl, pSBtl);
+
+        colorEdge(pSFbl, pSFtl, S_LEG_V);
+        colorEdge(pSFbl, pSFbr, S_LEG_H);
+        colorEdge(pSFtl, pSFbr, S_HYP);
+        colorEdge(pSFtl, pSBtl, S_DEPTH);
+        colorEdge(pSFbr, pSBbr, S_DEPTH);
+        structEdge(pSBtl, pSBbr);
+
+        raMarker(sFbl, sFbr, sFtl, RA_SIZE * 0.85);
+
+        // ── Prism S labels ──────────────────────────────────────────
+        board.create('text', [sOx + sLH / 2 + sO[0] * 0.3, sFtl[1] + sO[1] + 1.0, '\\textbf{Prism S}'], {
+            anchorX: 'middle', anchorY: 'middle', fontSize: 14, color: COL_TITLE,
+            useKatex: true, fixed: true, highlight: false
+        });
+        board.create('text', [sFbl[0] - 0.65, (sFbl[1] + sFtl[1]) / 2, '\\color{' + S_LEG_V + '}{a}'], {
+            anchorX: 'middle', anchorY: 'middle', fontSize: 13,
+            useKatex: true, fixed: true, highlight: false
+        });
+        board.create('text', [(sFbl[0] + sFbr[0]) / 2, sFbl[1] - 0.6, '\\color{' + S_LEG_H + '}{8\\text{ in.}}'], {
+            anchorX: 'middle', anchorY: 'middle', fontSize: 12,
+            useKatex: true, fixed: true, highlight: false
+        });
+        var sHN = hypNorm(sFtl, sFbr, sFbl);
+        board.create('text', [sHN.mx + sHN.nx * 0.7, sHN.my + sHN.ny * 0.7, '\\color{' + S_HYP + '}{b}'], {
+            anchorX: 'middle', anchorY: 'middle', fontSize: 13,
+            useKatex: true, fixed: true, highlight: false
+        });
+        var sDx = (sFtl[0] + sBtl[0]) / 2, sDy = (sFtl[1] + sBtl[1]) / 2;
+        board.create('text', [sDx - 0.5, sDy + 0.55, '\\color{' + S_DEPTH + '}{c}'], {
+            anchorX: 'middle', anchorY: 'middle', fontSize: 13,
+            useKatex: true, fixed: true, highlight: false
+        });
+
+    </script>
+</body>
+</html>
