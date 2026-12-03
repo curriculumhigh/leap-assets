@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Curve f with Tangent Line at x = -1</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 600px; margin: 0; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-5, 4, 5, -4],
+            axis: true,
+            showNavigation: false,
+            showCopyright: false,
+            pan: { enabled: false },
+            zoom: { enabled: false },
+            defaultAxes: {
+                x: {
+                    strokeColor: '#444444', strokeWidth: 1.2,
+                    lastArrow: { type: 2, size: 6 },
+                    ticks: {
+                        strokeColor: '#444444', label: { fontSize: 11 },
+                        minorTicks: 0, ticksDistance: 1
+                    }
+                },
+                y: {
+                    strokeColor: '#444444', strokeWidth: 1.2,
+                    lastArrow: { type: 2, size: 6 },
+                    ticks: {
+                        strokeColor: '#444444', label: { fontSize: 11 },
+                        minorTicks: 0, ticksDistance: 1
+                    }
+                }
+            },
+            grid: { strokeColor: '#D1D5DB', strokeWidth: 0.4 }
+        });
+
+        // Axis labels
+        board.create('text', [4.6, -0.4, '<i>x</i>'], { fontSize: 14, fixed: true, highlight: false });
+        board.create('text', [0.25, 3.6, '<i>y</i>'], { fontSize: 14, fixed: true, highlight: false });
+
+        // ── Math constants ──────────────────────────────────────────────
+        var SQRT3 = Math.sqrt(3);
+        var SLOPE = -SQRT3;          // tangent slope = tan(120°) = -√3
+        var TX = -1;                  // tangent x-coordinate
+        // Curve: f(x) = -(√3/3)x³  →  f'(x) = -√3 x²  →  f'(-1) = -√3  ✓
+        var A = -SQRT3 / 3;
+        var TY = A * TX * TX * TX;    // f(-1) = -(√3/3)(-1)³ = √3/3 ≈ 0.577
+
+        // ── Curve f ─────────────────────────────────────────────────────
+        board.create('functiongraph', [
+            function(x) { return A * x * x * x; }
+        ], {
+            strokeColor: '#222222', strokeWidth: 1.8, fixed: true, highlight: false
+        });
+
+        // Curve label "f" — place along the curve in a clear region
+        board.create('text', [2.6, -2.8, 'f'], {
+            useKatex: true, fontSize: 13, color: '#222222',
+            fixed: true, highlight: false
+        });
+
+        // ── Tangent point ───────────────────────────────────────────────
+        board.create('point', [TX, TY], {
+            name: '', size: 5, color: '#222222', fixed: true,
+            highlight: false, showInfobox: false
+        });
+
+        // ── Tangent line l ──────────────────────────────────────────────
+        var INTERCEPT = TY - SLOPE * TX;
+        board.create('functiongraph', [
+            function(x) { return SLOPE * x + INTERCEPT; }
+        ], {
+            strokeColor: '#0EA5E9', strokeWidth: 1.0, fixed: true, highlight: false
+        });
+
+        // Tangent line label "l"
+        var lLabelX = 1.8;
+        var lLabelY = SLOPE * lLabelX + INTERCEPT;
+        board.create('text', [lLabelX + 0.25, lLabelY + 0.35, 'l'], {
+            useKatex: true, fontSize: 13, color: '#0EA5E9',
+            fixed: true, highlight: false
+        });
+
+        // ── Negative x-axis reference ray (dashed, from tangent point going left) ──
+        board.create('segment', [[TX, TY], [-4.8, TY]], {
+            strokeColor: '#DC2626', strokeWidth: 1.0, dash: 2,
+            fixed: true, highlight: false
+        });
+
+        // ── 60° angle arc ───────────────────────────────────────────────
+        var negXPt = board.create('point', [-4.8, TY], {
+            visible: false, fixed: true, name: ''
+        });
+
+        var tanLeftX = TX - 2;
+        var tanLeftY = TY + SQRT3 * 2;
+        var tanLeftPt = board.create('point', [tanLeftX, tanLeftY], {
+            visible: false, fixed: true, name: ''
+        });
+
+        var vertex = board.create('point', [TX, TY], {
+            visible: false, fixed: true, name: ''
+        });
+
+        board.create('nonReflexAngle', [negXPt, vertex, tanLeftPt], {
+            radius: 0.9,
+            fillColor: '#DC2626', fillOpacity: 0.08,
+            strokeColor: '#DC2626', strokeWidth: 1.0,
+            fixed: true, name: '', withLabel: false
+        });
+
+        // 60° label along the bisector
+        var bisectorAngle = 150 * Math.PI / 180;
+        var labelR = 1.3;
+        var angleLabelX = TX + labelR * Math.cos(bisectorAngle);
+        var angleLabelY = TY + labelR * Math.sin(bisectorAngle);
+        board.create('text', [angleLabelX, angleLabelY, '60^\\circ'], {
+            useKatex: true, fontSize: 12, color: '#DC2626',
+            anchorX: 'middle', anchorY: 'middle',
+            fixed: true, highlight: false
+        });
+    </script>
+</body>
+</html>
