@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Square Pyramid and Rectangular Prism</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 450px; margin: 0; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-3, 17, 23, -3],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            pan: { enabled: false },
+            zoom: { enabled: false },
+            keepAspectRatio: true
+        });
+
+        var DA = 45 * Math.PI / 180;
+        var DF = 0.4;
+
+        function p3(x, y, z, ox, oy) {
+            return [
+                ox + x + z * Math.cos(DA) * DF,
+                oy + y + z * Math.sin(DA) * DF
+            ];
+        }
+
+        function pt(c) {
+            return board.create('point', c, {
+                visible: false, fixed: true, name: '', showInfobox: false
+            });
+        }
+
+        function seg(c1, c2, col, w, dashed, layer) {
+            board.create('segment', [pt(c1), pt(c2)], {
+                strokeColor: col, strokeWidth: w,
+                dash: dashed ? 2 : 0,
+                fixed: true, highlight: false,
+                layer: layer || 5
+            });
+        }
+
+        function face(coords, fill, fOp, bCol, bW, layer) {
+            var vs = [];
+            for (var i = 0; i < coords.length; i++) vs.push(pt(coords[i]));
+            board.create('polygon', vs, {
+                fillColor: fill, fillOpacity: fOp,
+                borders: { strokeColor: bCol, strokeWidth: bW },
+                vertices: { visible: false },
+                hasInnerPoints: false, fixed: true, highlight: false,
+                layer: layer || 6
+            });
+        }
+
+        function label(x, y, text, opts) {
+            board.create('text', [x, y, text], {
+                useKatex: true,
+                fontSize: opts.fs || 11,
+                color: opts.col || '#222222',
+                fixed: true, highlight: false,
+                anchorX: opts.ax || 'middle',
+                anchorY: opts.ay || 'middle'
+            });
+        }
+
+        // ================================================================
+        //  SQUARE PYRAMID — base 5 cm, height 12 cm
+        // ================================================================
+        var pOx = 1.5, pOy = 0;
+        var pE = 5, pH = 12;
+
+        var pFL = p3(0, 0, 0, pOx, pOy);
+        var pFR = p3(pE, 0, 0, pOx, pOy);
+        var pBR = p3(pE, 0, pE, pOx, pOy);
+        var pBL = p3(0, 0, pE, pOx, pOy);
+        var pAp = p3(pE / 2, pH, pE / 2, pOx, pOy);
+        var pCtr = p3(pE / 2, 0, pE / 2, pOx, pOy);
+
+        // Hidden (dashed) edges — back-left corner
+        seg(pFL, pBL, '#AAAAAA', 1.0, true, 3);
+        seg(pBL, pBR, '#AAAAAA', 1.0, true, 3);
+        seg(pBL, pAp, '#AAAAAA', 1.0, true, 3);
+
+        // Dashed height line (interior)
+        seg(pAp, pCtr, '#DC2626', 1.0, true, 4);
+        board.create('point', pCtr, {
+            name: '', size: 1.5, color: '#DC2626', fixed: true,
+            highlight: false, showInfobox: false, layer: 7
+        });
+
+        // Visible filled faces
+        face([pFL, pFR, pAp], '#BFDBFE', 0.30, '#555555', 1.5, 6);
+        face([pFR, pBR, pAp], '#93C5FD', 0.30, '#555555', 1.5, 6);
+
+        // Visible solid edges
+        seg(pFL, pFR, '#555555', 1.5, false, 7);
+        seg(pFR, pBR, '#555555', 1.5, false, 7);
+        seg(pFL, pAp, '#555555', 1.5, false, 7);
+        seg(pFR, pAp, '#555555', 1.5, false, 7);
+        seg(pBR, pAp, '#555555', 1.5, false, 7);
+
+        // Pyramid labels
+        var pFM = [(pFL[0] + pFR[0]) / 2, (pFL[1] + pFR[1]) / 2];
+        label(pFM[0], pFM[1] - 1.2, '5\\text{ cm}', {});
+
+        var pHM = [(pAp[0] + pCtr[0]) / 2, (pAp[1] + pCtr[1]) / 2];
+        label(pHM[0] + 1.2, pHM[1], '12\\text{ cm}', { col: '#DC2626', ax: 'left' });
+
+        // ================================================================
+        //  RECTANGULAR PRISM — base 10x10 cm, height 24 cm
+        //  Scale 0.5
+        // ================================================================
+        var rOx = 11.5, rOy = 0;
+        var rB = 5, rH = 12;
+
+        var rFL_b = p3(0, 0, 0, rOx, rOy);
+        var rFR_b = p3(rB, 0, 0, rOx, rOy);
+        var rBR_b = p3(rB, 0, rB, rOx, rOy);
+        var rBL_b = p3(0, 0, rB, rOx, rOy);
+        var rFL_t = p3(0, rH, 0, rOx, rOy);
+        var rFR_t = p3(rB, rH, 0, rOx, rOy);
+        var rBR_t = p3(rB, rH, rB, rOx, rOy);
+        var rBL_t = p3(0, rH, rB, rOx, rOy);
+
+        // Hidden (dashed) edges — back-left-bottom corner
+        seg(rBL_b, rFL_b, '#AAAAAA', 1.0, true, 3);
+        seg(rBL_b, rBR_b, '#AAAAAA', 1.0, true, 3);
+        seg(rBL_b, rBL_t, '#AAAAAA', 1.0, true, 3);
+
+        // Visible filled faces
+        face([rFL_b, rFR_b, rFR_t, rFL_t], '#FEF3C7', 0.35, '#555555', 1.5, 6);
+        face([rFR_b, rBR_b, rBR_t, rFR_t], '#FDE68A', 0.30, '#555555', 1.5, 6);
+        face([rFL_t, rFR_t, rBR_t, rBL_t], '#FEF9C3', 0.40, '#555555', 1.5, 6);
+
+        // Visible solid edges
+        seg(rFL_b, rFR_b, '#555555', 1.5, false, 7);
+        seg(rFR_b, rBR_b, '#555555', 1.5, false, 7);
+        seg(rFL_b, rFL_t, '#555555', 1.5, false, 7);
+        seg(rFR_b, rFR_t, '#555555', 1.5, false, 7);
+        seg(rBR_b, rBR_t, '#555555', 1.5, false, 7);
+        seg(rFL_t, rFR_t, '#555555', 1.5, false, 7);
+        seg(rFR_t, rBR_t, '#555555', 1.5, false, 7);
+        seg(rFL_t, rBL_t, '#555555', 1.5, false, 7);
+        seg(rBL_t, rBR_t, '#555555', 1.5, false, 7);
+
+        // Prism labels
+        var rFM = [(rFL_b[0] + rFR_b[0]) / 2, (rFL_b[1] + rFR_b[1]) / 2];
+        label(rFM[0], rFM[1] - 1.2, '10\\text{ cm}', {});
+
+        // 24 cm dimension line beside prism
+        var dimLineX = rBR_b[0] + 1.8;
+        seg([dimLineX, rBR_b[1]], [dimLineX, rBR_t[1]], '#AAAAAA', 1.0, true, 7);
+        seg([dimLineX - 0.3, rBR_b[1]], [dimLineX + 0.3, rBR_b[1]], '#AAAAAA', 1.0, false, 7);
+        seg([dimLineX - 0.3, rBR_t[1]], [dimLineX + 0.3, rBR_t[1]], '#AAAAAA', 1.0, false, 7);
+        label(dimLineX + 0.6, (rBR_b[1] + rBR_t[1]) / 2, '24\\text{ cm}', { ax: 'left' });
+
+    </script>
+</body>
+</html>
