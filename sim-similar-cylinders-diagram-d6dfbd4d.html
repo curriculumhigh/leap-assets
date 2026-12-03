@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Similar Cylinders</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 450px; margin: 0; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-2.5, 13, 19.5, -1.5],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            pan: { enabled: false },
+            zoom: { enabled: false },
+            keepAspectRatio: true
+        });
+
+        var OUTLINE = '#555555';
+        var DIM_COL = '#DC2626';
+        var DASH_COL = '#999999';
+        var FILL_TOP = '#e8ecf0';
+        var FILL_BODY = '#f3f5f7';
+
+        function drawEllipse(cx, cy, a, b, portion, attrs) {
+            var t0, t1;
+            if (portion === 'front') { t0 = 0; t1 = Math.PI; }
+            else if (portion === 'back') { t0 = Math.PI; t1 = 2 * Math.PI; }
+            else { t0 = 0; t1 = 2 * Math.PI; }
+            return board.create('curve', [
+                function(t) { return cx + a * Math.cos(t); },
+                function(t) { return cy - b * Math.sin(t); },
+                t0, t1
+            ], attrs);
+        }
+
+        function fillEllipse(cx, cy, a, b, fillColor, fillOpacity) {
+            var pts = [];
+            var N = 60;
+            for (var i = 0; i <= N; i++) {
+                var t = (2 * Math.PI * i) / N;
+                pts.push(board.create('point', [cx + a * Math.cos(t), cy - b * Math.sin(t)], {
+                    visible: false, fixed: true, name: '', showInfobox: false
+                }));
+            }
+            board.create('polygon', pts, {
+                fillColor: fillColor, fillOpacity: fillOpacity,
+                borders: { visible: false },
+                vertices: { visible: false },
+                hasInnerPoints: false, fixed: true, highlight: false
+            });
+        }
+
+        function fillBody(cx, a, yTop, yBot) {
+            var p1 = board.create('point', [cx - a, yTop], { visible: false, fixed: true, name: '', showInfobox: false });
+            var p2 = board.create('point', [cx + a, yTop], { visible: false, fixed: true, name: '', showInfobox: false });
+            var p3 = board.create('point', [cx + a, yBot], { visible: false, fixed: true, name: '', showInfobox: false });
+            var p4 = board.create('point', [cx - a, yBot], { visible: false, fixed: true, name: '', showInfobox: false });
+            board.create('polygon', [p1, p2, p3, p4], {
+                fillColor: FILL_BODY, fillOpacity: 0.5,
+                borders: { visible: false },
+                vertices: { visible: false },
+                hasInnerPoints: false, fixed: true, highlight: false
+            });
+        }
+
+        function drawCylinder(cx, cyBottom, a, h, bE) {
+            var cyTop = cyBottom + h;
+            fillBody(cx, a, cyTop, cyBottom);
+            fillEllipse(cx, cyBottom, a, bE, FILL_BODY, 0.3);
+            fillEllipse(cx, cyTop, a, bE, FILL_TOP, 0.7);
+
+            drawEllipse(cx, cyBottom, a, bE, 'back', {
+                strokeColor: DASH_COL, strokeWidth: 1.5, dash: 2,
+                fixed: true, highlight: false
+            });
+
+            board.create('segment', [[cx - a, cyBottom], [cx - a, cyTop]], {
+                strokeColor: OUTLINE, strokeWidth: 1.8, fixed: true, highlight: false
+            });
+            board.create('segment', [[cx + a, cyBottom], [cx + a, cyTop]], {
+                strokeColor: OUTLINE, strokeWidth: 1.8, fixed: true, highlight: false
+            });
+
+            drawEllipse(cx, cyBottom, a, bE, 'front', {
+                strokeColor: OUTLINE, strokeWidth: 1.8, fixed: true, highlight: false
+            });
+
+            drawEllipse(cx, cyTop, a, bE, 'full', {
+                strokeColor: OUTLINE, strokeWidth: 1.8, fixed: true, highlight: false
+            });
+
+            return { cx: cx, cyBottom: cyBottom, cyTop: cyTop, a: a, bE: bE, h: h };
+        }
+
+        function dimLine(x1, y1, x2, y2) {
+            board.create('segment', [[x1, y1], [x2, y2]], {
+                strokeColor: DIM_COL, strokeWidth: 1.0, fixed: true, highlight: false
+            });
+        }
+
+        function dimTick(x, y, horizontal, len) {
+            var half = len / 2;
+            if (horizontal) {
+                board.create('segment', [[x, y - half], [x, y + half]], {
+                    strokeColor: DIM_COL, strokeWidth: 1.0, fixed: true, highlight: false
+                });
+            } else {
+                board.create('segment', [[x - half, y], [x + half, y]], {
+                    strokeColor: DIM_COL, strokeWidth: 1.0, fixed: true, highlight: false
+                });
+            }
+        }
+
+        // Cylinder A
+        var rA = 2.0;
+        var hA = 5.5;
+        var bA = 0.5;
+        var cxA = 3.5;
+        var cyA_bot = 1.5;
+        var cylA = drawCylinder(cxA, cyA_bot, rA, hA, bA);
+
+        // Cylinder B
+        var rB = 4.1;
+        var hB = 7.5;
+        var bB = 0.85;
+        var cxB = 12.5;
+        var cyB_bot = 1.5;
+        var cylB = drawCylinder(cxB, cyB_bot, rB, hB, bB);
+
+        // Labels: Cylinder A
+        board.create('text', [cxA, cylA.cyTop + bA + 1.4, '\\textbf{Cylinder A}'], {
+            anchorX: 'middle', anchorY: 'middle', fontSize: 15, color: '#222222',
+            useKatex: true, fixed: true, highlight: false
+        });
+
+        dimLine(cxA, cylA.cyTop, cxA + rA, cylA.cyTop);
+        board.create('point', [cxA, cylA.cyTop], {
+            name: '', size: 1.5, color: DIM_COL, fixed: true, highlight: false, showInfobox: false
+        });
+
+        board.create('text', [cxA + rA / 2, cylA.cyTop + 0.75, '3 \\text{ in.}'], {
+            anchorX: 'middle', anchorY: 'middle', fontSize: 14, color: DIM_COL,
+            useKatex: true, fixed: true, highlight: false
+        });
+
+        var hLineXA = cxA - rA - 1.0;
+        dimLine(hLineXA, cyA_bot, hLineXA, cylA.cyTop);
+        dimTick(hLineXA, cyA_bot, false, 0.5);
+        dimTick(hLineXA, cylA.cyTop, false, 0.5);
+        board.create('arrow', [[hLineXA, cyA_bot + 0.05], [hLineXA, cyA_bot]], {
+            strokeColor: DIM_COL, strokeWidth: 1.0, fixed: true, highlight: false,
+            lastArrow: { type: 2, size: 4 }
+        });
+        board.create('arrow', [[hLineXA, cylA.cyTop - 0.05], [hLineXA, cylA.cyTop]], {
+            strokeColor: DIM_COL, strokeWidth: 1.0, fixed: true, highlight: false,
+            lastArrow: { type: 2, size: 4 }
+        });
+
+        board.create('text', [hLineXA - 0.9, (cyA_bot + cylA.cyTop) / 2, '8 \\text{ in.}'], {
+            anchorX: 'middle', anchorY: 'middle', fontSize: 14, color: DIM_COL,
+            useKatex: true, fixed: true, highlight: false
+        });
+
+        // Labels: Cylinder B
+        board.create('text', [cxB, cylB.cyTop + bB + 1.4, '\\textbf{Cylinder B}'], {
+            anchorX: 'middle', anchorY: 'middle', fontSize: 15, color: '#222222',
+            useKatex: true, fixed: true, highlight: false
+        });
+
+        dimLine(cxB, cylB.cyTop, cxB + rB, cylB.cyTop);
+        board.create('point', [cxB, cylB.cyTop], {
+            name: '', size: 1.5, color: DIM_COL, fixed: true, highlight: false, showInfobox: false
+        });
+
+        board.create('text', [cxB + rB / 2, cylB.cyTop + 0.8, '7 \\text{ in.}'], {
+            anchorX: 'middle', anchorY: 'middle', fontSize: 14, color: DIM_COL,
+            useKatex: true, fixed: true, highlight: false
+        });
+
+        var hLineXB = cxB + rB + 1.0;
+        dimLine(hLineXB, cyB_bot, hLineXB, cylB.cyTop);
+        dimTick(hLineXB, cyB_bot, false, 0.5);
+        dimTick(hLineXB, cylB.cyTop, false, 0.5);
+        board.create('arrow', [[hLineXB, cyB_bot + 0.05], [hLineXB, cyB_bot]], {
+            strokeColor: DIM_COL, strokeWidth: 1.0, fixed: true, highlight: false,
+            lastArrow: { type: 2, size: 4 }
+        });
+        board.create('arrow', [[hLineXB, cylB.cyTop - 0.05], [hLineXB, cylB.cyTop]], {
+            strokeColor: DIM_COL, strokeWidth: 1.0, fixed: true, highlight: false,
+            lastArrow: { type: 2, size: 4 }
+        });
+
+        board.create('text', [hLineXB + 1.3, (cyB_bot + cylB.cyTop) / 2, 'h'], {
+            anchorX: 'middle', anchorY: 'middle', fontSize: 18, color: DIM_COL,
+            useKatex: true, fixed: true, highlight: false
+        });
+    </script>
+</body>
+</html>
