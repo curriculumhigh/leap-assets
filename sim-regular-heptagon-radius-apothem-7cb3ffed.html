@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Regular Heptagon — Radius and Apothem</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 300px; margin: 0 auto; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-11.5, 11.5, 11.5, -11.5],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            keepAspectRatio: true,
+            pan: { enabled: false },
+            zoom: { enabled: false }
+        });
+
+        var N = 7;
+        var R = 8;
+        var cx = 0, cy = 0;
+
+        // Compute vertices — start from top (π/2) and go clockwise
+        var verts = [];
+        var vertPts = [];
+        for (var i = 0; i < N; i++) {
+            var angle = Math.PI / 2 + i * 2 * Math.PI / N;
+            var vx = cx + R * Math.cos(angle);
+            var vy = cy + R * Math.sin(angle);
+            verts.push([vx, vy]);
+            vertPts.push(board.create('point', [vx, vy], {
+                name: '', fixed: true, visible: false, showInfobox: false
+            }));
+        }
+
+        // Draw heptagon
+        board.create('polygon', vertPts, {
+            fillColor: 'none', fillOpacity: 0,
+            borders: { strokeColor: '#555555', strokeWidth: 2.0, fixed: true, highlight: false },
+            vertices: { visible: false },
+            hasInnerPoints: false, fixed: true, highlight: false
+        });
+
+        // Center dot — small
+        var center = board.create('point', [cx, cy], {
+            name: '', fixed: true, size: 1.5, color: '#222222',
+            highlight: false, showInfobox: false
+        });
+
+        // --- Radius line: center to top vertex (index 0) ---
+        var radiusIdx = 0;
+
+        board.create('segment', [center, vertPts[radiusIdx]], {
+            strokeColor: '#222222', strokeWidth: 1.5, fixed: true, highlight: false
+        });
+
+        // Radius label "8" — offset perpendicular to the line
+        var rmx = (cx + verts[radiusIdx][0]) / 2;
+        var rmy = (cy + verts[radiusIdx][1]) / 2;
+        var rdx = verts[radiusIdx][0] - cx;
+        var rdy = verts[radiusIdx][1] - cy;
+        var rlen = Math.sqrt(rdx * rdx + rdy * rdy);
+        var rpx = rdy / rlen;
+        var rpy = -rdx / rlen;
+        var rLabelOffset = 0.9;
+
+        board.create('text', [rmx + rpx * rLabelOffset, rmy + rpy * rLabelOffset, '8'], {
+            fontSize: 13, color: '#222222', useKatex: true,
+            anchorX: 'middle', anchorY: 'middle',
+            fixed: true, highlight: false
+        });
+
+        // --- Apothem line: center to midpoint of side between vertex 1 and vertex 2 ---
+        var apothemSideA = 1;
+        var apothemSideB = 2;
+        var midX = (verts[apothemSideA][0] + verts[apothemSideB][0]) / 2;
+        var midY = (verts[apothemSideA][1] + verts[apothemSideB][1]) / 2;
+
+        var apothemEnd = board.create('point', [midX, midY], {
+            name: '', fixed: true, visible: false, showInfobox: false
+        });
+
+        board.create('segment', [center, apothemEnd], {
+            strokeColor: '#222222', strokeWidth: 1.5, dash: 2,
+            fixed: true, highlight: false
+        });
+
+        // Apothem label "7.18" — offset perpendicular to the line
+        var amx = (cx + midX) / 2;
+        var amy = (cy + midY) / 2;
+        var adx = midX - cx;
+        var ady = midY - cy;
+        var alen = Math.sqrt(adx * adx + ady * ady);
+        var apx = -ady / alen;
+        var apy = adx / alen;
+        var aLabelOffset = 1.2;
+
+        board.create('text', [amx + apx * aLabelOffset, amy + apy * aLabelOffset, '7.18'], {
+            fontSize: 13, color: '#222222', useKatex: true,
+            anchorX: 'middle', anchorY: 'middle',
+            fixed: true, highlight: false
+        });
+
+        // --- Right angle marker where apothem meets the side ---
+        var sdx = verts[apothemSideB][0] - verts[apothemSideA][0];
+        var sdy = verts[apothemSideB][1] - verts[apothemSideA][1];
+        var slen = Math.sqrt(sdx * sdx + sdy * sdy);
+        var sux = sdx / slen;
+        var suy = sdy / slen;
+        var iux = (cx - midX) / alen;
+        var iuy = (cy - midY) / alen;
+
+        var sq = 0.55;
+        var sqP1 = [midX + sux * sq, midY + suy * sq];
+        var sqP2 = [midX + sux * sq + iux * sq, midY + suy * sq + iuy * sq];
+        var sqP3 = [midX + iux * sq, midY + iuy * sq];
+
+        board.create('polygon', [
+            board.create('point', [midX, midY], { visible: false, fixed: true, name: '' }),
+            board.create('point', sqP1, { visible: false, fixed: true, name: '' }),
+            board.create('point', sqP2, { visible: false, fixed: true, name: '' }),
+            board.create('point', sqP3, { visible: false, fixed: true, name: '' })
+        ], {
+            fillColor: 'none', fillOpacity: 0,
+            borders: { strokeColor: '#DC2626', strokeWidth: 1.5, fixed: true, highlight: false },
+            vertices: { visible: false },
+            hasInnerPoints: false, fixed: true, highlight: false
+        });
+    </script>
+</body>
+</html>
