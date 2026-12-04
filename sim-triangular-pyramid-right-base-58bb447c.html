@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Triangular Pyramid — Right-Triangle Base</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 300px; margin: 0 auto; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-3, 11, 11, -2.5],
+            axis: false,
+            grid: false,
+            keepAspectRatio: true,
+            showNavigation: false,
+            showCopyright: false,
+            pan: { enabled: false },
+            zoom: { enabled: false }
+        });
+
+        var ptHidden = { visible: false, fixed: true, name: '', showInfobox: false };
+
+        var Ax = 2, Ay = 1;
+        var Bx = Ax + 8, By = Ay;
+        var foreshorten = 0.55;
+        var angle = 35 * Math.PI / 180;
+        var Cx = Ax + 5 * foreshorten * Math.cos(Math.PI - angle);
+        var Cy = Ay + 5 * foreshorten * Math.sin(Math.PI - angle);
+        var heightScale = 0.95;
+        var Dx = Ax, Dy = Ay + 9 * heightScale;
+
+        var A = board.create('point', [Ax, Ay], ptHidden);
+        var B = board.create('point', [Bx, By], ptHidden);
+        var C = board.create('point', [Cx, Cy], ptHidden);
+        var D = board.create('point', [Dx, Dy], ptHidden);
+
+        var edgeColor = '#555555';
+        var dashStyle = 3;
+
+        board.create('segment', [A, B], {
+            strokeColor: edgeColor, strokeWidth: 2, fixed: true, highlight: false
+        });
+        board.create('segment', [A, C], {
+            strokeColor: edgeColor, strokeWidth: 2, fixed: true, highlight: false
+        });
+        board.create('segment', [B, C], {
+            strokeColor: edgeColor, strokeWidth: 1.5, dash: dashStyle, fixed: true, highlight: false
+        });
+        board.create('segment', [D, B], {
+            strokeColor: edgeColor, strokeWidth: 2, fixed: true, highlight: false
+        });
+        board.create('segment', [D, C], {
+            strokeColor: edgeColor, strokeWidth: 2, fixed: true, highlight: false
+        });
+        board.create('segment', [D, A], {
+            strokeColor: edgeColor, strokeWidth: 1.5, fixed: true, highlight: false
+        });
+
+        board.create('point', [Ax, Ay], {
+            name: '', fixed: true, size: 1.5, color: edgeColor,
+            highlight: false, showInfobox: false
+        });
+
+        var raSize = 0.55;
+        var abLen = Math.sqrt((Bx - Ax) * (Bx - Ax) + (By - Ay) * (By - Ay));
+        var abUx = (Bx - Ax) / abLen, abUy = (By - Ay) / abLen;
+        var acLen = Math.sqrt((Cx - Ax) * (Cx - Ax) + (Cy - Ay) * (Cy - Ay));
+        var acUx = (Cx - Ax) / acLen, acUy = (Cy - Ay) / acLen;
+
+        var ra1 = board.create('point', [Ax + raSize * abUx, Ay + raSize * abUy], ptHidden);
+        var ra2 = board.create('point', [Ax + raSize * abUx + raSize * acUx, Ay + raSize * abUy + raSize * acUy], ptHidden);
+        var ra3 = board.create('point', [Ax + raSize * acUx, Ay + raSize * acUy], ptHidden);
+
+        board.create('segment', [ra1, ra2], {
+            strokeColor: '#DC2626', strokeWidth: 1.5, fixed: true, highlight: false
+        });
+        board.create('segment', [ra2, ra3], {
+            strokeColor: '#DC2626', strokeWidth: 1.5, fixed: true, highlight: false
+        });
+
+        board.create('text', [(Ax + Bx) / 2, Ay - 1.0, '8\\text{ ft}'], {
+            useKatex: true, fontSize: 13, color: '#222222',
+            anchorX: 'middle', anchorY: 'middle',
+            fixed: true, highlight: false
+        });
+
+        var acMidX = (Ax + Cx) / 2;
+        var acMidY = (Ay + Cy) / 2;
+        var normX = -acUy, normY = acUx;
+        board.create('text', [acMidX + normX * 0.75, acMidY + normY * 0.75, '5\\text{ ft}'], {
+            useKatex: true, fontSize: 13, color: '#222222',
+            anchorX: 'middle', anchorY: 'middle',
+            fixed: true, highlight: false
+        });
+
+        var hMidX = (Ax + Dx) / 2;
+        var hMidY = (Ay + Dy) / 2;
+        board.create('text', [hMidX + 1.1, hMidY, '9\\text{ ft}'], {
+            useKatex: true, fontSize: 13, color: '#222222',
+            anchorX: 'middle', anchorY: 'middle',
+            fixed: true, highlight: false
+        });
+
+    </script>
+</body>
+</html>
