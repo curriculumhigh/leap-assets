@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kite Diagram</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 300px; margin: 0 auto; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-10, 14, 10, -14],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            keepAspectRatio: true,
+            pan: { enabled: false },
+            zoom: { enabled: false }
+        });
+
+        // Kite vertices (invisible points)
+        var T = board.create('point', [0, 3], { name: '', fixed: true, visible: false });
+        var B = board.create('point', [0, -9], { name: '', fixed: true, visible: false });
+        var L = board.create('point', [-7, 0], { name: '', fixed: true, visible: false });
+        var R = board.create('point', [7, 0], { name: '', fixed: true, visible: false });
+        var O = board.create('point', [0, 0], { name: '', fixed: true, visible: false });
+
+        // Kite polygon — no fill
+        board.create('polygon', [T, R, B, L], {
+            fillColor: 'none', fillOpacity: 0,
+            borders: { strokeColor: '#555555', strokeWidth: 2.0 },
+            vertices: { visible: false },
+            hasInnerPoints: false, fixed: true, highlight: false
+        });
+
+        // Diagonals — dashed
+        board.create('segment', [T, B], {
+            strokeColor: '#888888', strokeWidth: 1.0, dash: 2, fixed: true, highlight: false
+        });
+        board.create('segment', [L, R], {
+            strokeColor: '#888888', strokeWidth: 1.0, dash: 2, fixed: true, highlight: false
+        });
+
+        // Right angle marker at O (small square)
+        var raSize = 0.9;
+        board.create('polygon', [
+            [raSize, 0], [raSize, raSize], [0, raSize], [0, 0]
+        ], {
+            fillColor: 'none', fillOpacity: 0,
+            borders: { strokeColor: '#DC2626', strokeWidth: 1.5 },
+            vertices: { visible: false },
+            hasInnerPoints: false, fixed: true, highlight: false
+        });
+
+        // Segment labels — black
+        var LCOL = '#222222';
+
+        // "3" — upper vertical segment (T to O), shifted left
+        board.create('text', [0.5, 1.5, '3'], {
+            fontSize: 14, color: LCOL, fixed: true, highlight: false, useKatex: true
+        });
+
+        // "9" — lower vertical segment (O to B), shifted left
+        board.create('text', [0.5, -4.5, '9'], {
+            fontSize: 14, color: LCOL, fixed: true, highlight: false, useKatex: true
+        });
+
+        // "7" — left horizontal segment (L to O), moved up
+        board.create('text', [-3.5, -0.6, '7'], {
+            fontSize: 14, color: LCOL, fixed: true, highlight: false, anchorX: 'middle', useKatex: true
+        });
+
+        // "7" — right horizontal segment (O to R), moved up
+        board.create('text', [3.5, -0.6, '7'], {
+            fontSize: 14, color: LCOL, fixed: true, highlight: false, anchorX: 'middle', useKatex: true
+        });
+
+        // Congruence tick marks — red (#DC2626)
+        var TCOL = '#DC2626';
+
+        function drawTicks(p1x, p1y, p2x, p2y, count) {
+            var mx = (p1x + p2x) / 2;
+            var my = (p1y + p2y) / 2;
+            var dx = p2x - p1x;
+            var dy = p2y - p1y;
+            var len = Math.sqrt(dx * dx + dy * dy);
+            var px = -dy / len;
+            var py = dx / len;
+            var ax = dx / len;
+            var ay = dy / len;
+            var tickHalf = 0.6;
+            var spacing = 0.5;
+
+            for (var i = 0; i < count; i++) {
+                var offset = (i - (count - 1) / 2) * spacing;
+                var cx = mx + offset * ax;
+                var cy = my + offset * ay;
+                board.create('segment', [
+                    [cx - tickHalf * px, cy - tickHalf * py],
+                    [cx + tickHalf * px, cy + tickHalf * py]
+                ], {
+                    strokeColor: TCOL, strokeWidth: 1.8, fixed: true, highlight: false
+                });
+            }
+        }
+
+        // Single ticks on upper sides (T–L and T–R)
+        drawTicks(0, 3, -7, 0, 1);
+        drawTicks(0, 3, 7, 0, 1);
+
+        // Double ticks on lower sides (B–L and B–R)
+        drawTicks(0, -9, -7, 0, 2);
+        drawTicks(0, -9, 7, 0, 2);
+
+    </script>
+</body>
+</html>
