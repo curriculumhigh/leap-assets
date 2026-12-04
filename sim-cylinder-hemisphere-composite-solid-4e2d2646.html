@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cylinder with Hemisphere</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 300px; margin: 0 auto; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-4, 6.5, 4, -5.5],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            keepAspectRatio: true,
+            pan: { enabled: false },
+            zoom: { enabled: false }
+        });
+
+        var R = 2.4;
+        var H = 4.0;
+        var ELL = 0.45;
+        var CX = 0;
+        var BOT_Y = -3.2;
+        var TOP_Y = BOT_Y + H;
+
+        var OUTLINE = '#555555';
+        var OUTLINE_W = 1.5;
+        var DASH_W = 1.2;
+        var HEMI_FILL = '#2563EB';
+
+        function ellipseArc(cx, cy, rx, ry, t0, t1, attrs) {
+            return board.create('curve', [
+                function(t) { return cx + rx * Math.cos(t); },
+                function(t) { return cy + ry * Math.sin(t); },
+                t0, t1
+            ], attrs);
+        }
+
+        ellipseArc(CX, BOT_Y, R, ELL, Math.PI, 2 * Math.PI, {
+            strokeColor: OUTLINE, strokeWidth: OUTLINE_W, fixed: true, highlight: false
+        });
+        ellipseArc(CX, BOT_Y, R, ELL, 0, Math.PI, {
+            strokeColor: OUTLINE, strokeWidth: DASH_W, dash: 2, fixed: true, highlight: false
+        });
+
+        board.create('segment', [[CX - R, BOT_Y], [CX - R, TOP_Y]], {
+            strokeColor: OUTLINE, strokeWidth: OUTLINE_W, fixed: true, highlight: false
+        });
+        board.create('segment', [[CX + R, BOT_Y], [CX + R, TOP_Y]], {
+            strokeColor: OUTLINE, strokeWidth: OUTLINE_W, fixed: true, highlight: false
+        });
+
+        board.create('polygon', [
+            [CX - R, BOT_Y], [CX + R, BOT_Y], [CX + R, TOP_Y], [CX - R, TOP_Y]
+        ], {
+            fillColor: '#888888', fillOpacity: 0.06,
+            borders: { visible: false },
+            vertices: { visible: false },
+            fixed: true, highlight: false
+        });
+
+        ellipseArc(CX, TOP_Y, R, ELL, Math.PI, 2 * Math.PI, {
+            strokeColor: OUTLINE, strokeWidth: OUTLINE_W, fixed: true, highlight: false
+        });
+        ellipseArc(CX, TOP_Y, R, ELL, 0, Math.PI, {
+            strokeColor: OUTLINE, strokeWidth: DASH_W, dash: 2, fixed: true, highlight: false
+        });
+
+        board.create('curve', [
+            function(t) { return CX + R * Math.cos(t); },
+            function(t) { return TOP_Y + R * Math.sin(t); },
+            0, Math.PI
+        ], {
+            strokeColor: HEMI_FILL, strokeWidth: OUTLINE_W + 0.3, fixed: true, highlight: false
+        });
+
+        var hemiFillPts = [];
+        var STEPS = 60;
+        var i;
+        for (i = 0; i <= STEPS; i++) {
+            var t = Math.PI - (i / STEPS) * Math.PI;
+            hemiFillPts.push([CX + R * Math.cos(t), TOP_Y + R * Math.sin(t)]);
+        }
+        for (i = 0; i <= STEPS; i++) {
+            var t2 = -Math.PI * (i / STEPS);
+            hemiFillPts.push([CX + R * Math.cos(t2), TOP_Y + ELL * Math.sin(t2)]);
+        }
+
+        board.create('polygon', hemiFillPts, {
+            fillColor: HEMI_FILL, fillOpacity: 0.10,
+            borders: { visible: false },
+            vertices: { visible: false },
+            fixed: true, highlight: false,
+            layer: 5
+        });
+
+    </script>
+</body>
+</html>
