@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inscribed Regular Hexagon</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 300px; margin: 0; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 6px; height: calc(100% - 12px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-13.5, 13.5, 13.5, -13.5],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            keepAspectRatio: true,
+            pan: { enabled: false },
+            zoom: { enabled: false }
+        });
+
+        var R = 9;
+        var CX = 0, CY = 0;
+
+        var angles = [];
+        var verts = [];
+        for (var i = 0; i < 6; i++) {
+            var a = (90 - 60 * i) * Math.PI / 180;
+            angles.push(a);
+            verts.push([CX + R * Math.cos(a), CY + R * Math.sin(a)]);
+        }
+
+        var M = board.create('point', [CX, CY], {
+            name: '', fixed: true, size: 2.5, color: '#222222', highlight: false,
+            showInfobox: false
+        });
+
+        var circle = board.create('circle', [M, R], {
+            strokeColor: '#555555', strokeWidth: 1.8, fixed: true, highlight: false,
+            fillColor: 'none'
+        });
+
+        var pts = [];
+        for (var i = 0; i < 6; i++) {
+            pts.push(board.create('point', verts[i], {
+                name: '', fixed: true, size: 1.5, color: '#222222',
+                highlight: false, showInfobox: false
+            }));
+        }
+
+        for (var i = 0; i < 6; i++) {
+            var j = (i + 1) % 6;
+            board.create('segment', [pts[i], pts[j]], {
+                strokeColor: '#555555', strokeWidth: 1.3, fixed: true, highlight: false
+            });
+        }
+
+        var A = pts[2];
+        var B = pts[3];
+
+        board.create('polygon', [M, A, B], {
+            fillColor: '#2563EB', fillOpacity: 0.10,
+            borders: { visible: false },
+            vertices: { visible: false },
+            fixed: true, highlight: false
+        });
+
+        board.create('segment', [M, A], {
+            strokeColor: '#2563EB', strokeWidth: 1.5, fixed: true, highlight: false
+        });
+        board.create('segment', [M, B], {
+            strokeColor: '#2563EB', strokeWidth: 1.5, fixed: true, highlight: false
+        });
+        board.create('segment', [A, B], {
+            strokeColor: '#2563EB', strokeWidth: 1.5, fixed: true, highlight: false
+        });
+
+        var midAB = board.create('midpoint', [A, B], {
+            name: '', visible: false, fixed: true
+        });
+
+        board.create('segment', [M, midAB], {
+            strokeColor: '#2563EB', strokeWidth: 1.2, dash: 2, fixed: true, highlight: false
+        });
+
+        var midX = (verts[2][0] + verts[3][0]) / 2;
+        var midY = (verts[2][1] + verts[3][1]) / 2;
+
+        var abDx = verts[3][0] - verts[2][0];
+        var abDy = verts[3][1] - verts[2][1];
+        var abLen = Math.sqrt(abDx * abDx + abDy * abDy);
+        var abUx = abDx / abLen;
+        var abUy = abDy / abLen;
+
+        var apDx = CX - midX;
+        var apDy = CY - midY;
+        var apLen = Math.sqrt(apDx * apDx + apDy * apDy);
+        var apUx = apDx / apLen;
+        var apUy = apDy / apLen;
+
+        var rSize = 0.8;
+        var rp1 = [midX + rSize * abUx, midY + rSize * abUy];
+        var rp2 = [midX + rSize * abUx + rSize * apUx, midY + rSize * abUy + rSize * apUy];
+        var rp3 = [midX + rSize * apUx, midY + rSize * apUy];
+
+        board.create('polygon', [
+            board.create('point', [midX, midY], { visible: false, fixed: true, name: '' }),
+            board.create('point', rp1, { visible: false, fixed: true, name: '' }),
+            board.create('point', rp2, { visible: false, fixed: true, name: '' }),
+            board.create('point', rp3, { visible: false, fixed: true, name: '' })
+        ], {
+            fillColor: 'none', fillOpacity: 0,
+            borders: { strokeColor: '#222222', strokeWidth: 0.8 },
+            vertices: { visible: false },
+            fixed: true, highlight: false
+        });
+
+        // Label: M
+        board.create('text', [-1.2, 1.2, 'M'], {
+            fontSize: 11, color: '#222222', fixed: true, highlight: false,
+            useKatex: true
+        });
+
+        // Label: 9 (radius, along M to A)
+        var maMidX = verts[2][0] / 2;
+        var maMidY = verts[2][1] / 2;
+        board.create('text', [maMidX + 1.0, maMidY + 0.8, '9'], {
+            fontSize: 11, color: '#222222', fixed: true, highlight: false,
+            useKatex: true, anchorX: 'middle', anchorY: 'middle'
+        });
+
+        // Label: a (apothem)
+        var apMidX = midX / 2;
+        var apMidY = midY / 2;
+        board.create('text', [apMidX - 0.3, apMidY - 1.2, 'a'], {
+            fontSize: 11, color: '#2563EB', fixed: true, highlight: false,
+            useKatex: true, anchorX: 'middle', anchorY: 'middle'
+        });
+
+        // Angle arc: 60 degrees
+        board.create('nonReflexAngle', [B, M, A], {
+            radius: 2.0,
+            fillColor: '#DC2626', fillOpacity: 0.08,
+            strokeColor: '#DC2626', strokeWidth: 1.0,
+            fixed: true, name: '', withLabel: false,
+            highlight: false
+        });
+
+        // Angle label: 60 degrees — plain text with Unicode degree symbol
+        var angA = Math.atan2(verts[2][1] - CY, verts[2][0] - CX);
+        var angB = Math.atan2(verts[3][1] - CY, verts[3][0] - CX);
+        var bisMid = (angA + angB) / 2;
+        if (angA - angB > Math.PI) bisMid += Math.PI;
+        if (angB - angA > Math.PI) bisMid += Math.PI;
+        var labelR = 2.9;
+        board.create('text', [
+            CX + labelR * Math.cos(bisMid),
+            CY + labelR * Math.sin(bisMid),
+            '60\u00B0'
+        ], {
+            fontSize: 10, color: '#DC2626', fixed: true, highlight: false,
+            anchorX: 'middle', anchorY: 'middle'
+        });
+
+        board.update();
+    </script>
+</body>
+</html>
