@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Composite Solid — Prism + Pyramid</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 350px; margin: 0 auto; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-4.5, 12.5, 16, -3.5],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            keepAspectRatio: false,
+            pan: { enabled: false },
+            zoom: { enabled: false }
+        });
+
+        var scaleL = 0.7;
+        var depthFactor = 0.4;
+        var depthAngle = 35 * Math.PI / 180;
+
+        var W = 16;
+        var Dep = 8;
+        var Hp = 7;
+        var Hpyr = 6.5;
+
+        var sw = W * scaleL;
+        var sd = Dep * depthFactor * scaleL;
+        var sh = Hp * scaleL;
+        var spyr = Hpyr * scaleL;
+
+        var ddx = sd * Math.cos(depthAngle);
+        var ddy = sd * Math.sin(depthAngle);
+
+        var ox = 0.5, oy = 0;
+
+        var A = [ox, oy];
+        var B = [ox + sw, oy];
+        var C = [ox + sw + ddx, oy + ddy];
+        var D_ = [ox + ddx, oy + ddy];
+
+        var E = [ox, oy + sh];
+        var F = [ox + sw, oy + sh];
+        var G = [ox + sw + ddx, oy + sh + ddy];
+        var H = [ox + ddx, oy + sh + ddy];
+
+        var cx = (E[0] + G[0]) / 2;
+        var cy = (E[1] + G[1]) / 2;
+        var apex = [cx, cy + spyr];
+
+        function seg(p1, p2, opts) {
+            return board.create('segment', [p1, p2], JXG.merge({
+                strokeColor: '#555555', strokeWidth: 1.8,
+                fixed: true, highlight: false,
+                point1: { visible: false, name: '', showInfobox: false },
+                point2: { visible: false, name: '', showInfobox: false }
+            }, opts || {}));
+        }
+
+        function dashedSeg(p1, p2, opts) {
+            return seg(p1, p2, JXG.merge({
+                strokeWidth: 1.0, dash: 2
+            }, opts || {}));
+        }
+
+        function shade(pts, fill, opacity) {
+            var verts = [];
+            for (var i = 0; i < pts.length; i++) {
+                verts.push(board.create('point', pts[i], { visible: false, fixed: true, name: '', showInfobox: false }));
+            }
+            board.create('polygon', verts, {
+                fillColor: fill, fillOpacity: opacity || 0.12,
+                borders: { visible: false },
+                vertices: { visible: false },
+                hasInnerPoints: false, fixed: true, highlight: false
+            });
+        }
+
+        shade([B, C, G, F], '#9CA3AF', 0.18);
+        shade([A, B, F, E], '#D1D5DB', 0.10);
+        shade([E, F, G, H], '#93C5FD', 0.10);
+        shade([F, G, apex], '#9CA3AF', 0.14);
+        shade([E, F, apex], '#D1D5DB', 0.08);
+        shade([E, H, apex], '#B0BEC5', 0.06);
+
+        dashedSeg(A, D_);
+        dashedSeg(D_, C);
+        dashedSeg(D_, H);
+        dashedSeg(H, apex);
+        dashedSeg(G, apex);
+
+        seg(A, B);
+        seg(B, C);
+        seg(A, E);
+        seg(B, F);
+        seg(C, G);
+        seg(E, F);
+        seg(F, G);
+        seg(G, H);
+        seg(H, E);
+        seg(E, apex);
+        seg(F, apex);
+
+        var topCenter = [cx, cy];
+        dashedSeg(topCenter, apex, { strokeColor: '#555555', strokeWidth: 1.2 });
+        board.create('point', topCenter, {
+            name: '', size: 1.5, color: '#555555', fixed: true,
+            highlight: false, showInfobox: false
+        });
+
+        var raSize = 0.35;
+        seg([cx + raSize, cy], [cx + raSize, cy + raSize], { strokeColor: '#555555', strokeWidth: 0.8 });
+        seg([cx + raSize, cy + raSize], [cx, cy + raSize], { strokeColor: '#555555', strokeWidth: 0.8 });
+
+        var dimColor = '#3B82F6';
+        var dimFontSize = 13;
+
+        var dimYoff = -1.2;
+        seg([ox, oy + dimYoff], [ox + sw, oy + dimYoff], {
+            strokeColor: dimColor, strokeWidth: 1.0,
+            firstArrow: { type: 2, size: 4 },
+            lastArrow: { type: 2, size: 4 }
+        });
+        seg([ox, oy - 0.6], [ox, oy - 1.8], { strokeColor: dimColor, strokeWidth: 0.8 });
+        seg([ox + sw, oy - 0.6], [ox + sw, oy - 1.8], { strokeColor: dimColor, strokeWidth: 0.8 });
+        board.create('text', [ox + sw / 2, dimYoff - 0.6, '16 \\text{ m}'], {
+            anchorX: 'middle', anchorY: 'middle',
+            fontSize: dimFontSize, color: dimColor,
+            useKatex: true, fixed: true, highlight: false
+        });
+
+        var midDepthX = (B[0] + C[0]) / 2;
+        var midDepthY = (B[1] + C[1]) / 2;
+        board.create('text', [midDepthX + 1.2, midDepthY - 0.1, '8 \\text{ m}'], {
+            anchorX: 'middle', anchorY: 'middle',
+            fontSize: dimFontSize, color: dimColor,
+            useKatex: true, fixed: true, highlight: false
+        });
+
+        var hDimX = ox - 1.4;
+        seg([hDimX, oy], [hDimX, oy + sh], {
+            strokeColor: dimColor, strokeWidth: 1.0,
+            firstArrow: { type: 2, size: 4 },
+            lastArrow: { type: 2, size: 4 }
+        });
+        seg([hDimX - 0.4, oy], [ox - 0.5, oy], { strokeColor: dimColor, strokeWidth: 0.8 });
+        seg([hDimX - 0.4, oy + sh], [ox - 0.5, oy + sh], { strokeColor: dimColor, strokeWidth: 0.8 });
+        board.create('text', [hDimX - 1.0, oy + sh / 2, '7 \\text{ m}'], {
+            anchorX: 'middle', anchorY: 'middle',
+            fontSize: dimFontSize, color: dimColor,
+            useKatex: true, fixed: true, highlight: false
+        });
+
+        var pyrMidY = cy + spyr * 0.4;
+        board.create('text', [cx - 1.6, pyrMidY, '6.5 \\text{ m}'], {
+            anchorX: 'middle', anchorY: 'middle',
+            fontSize: dimFontSize, color: dimColor,
+            useKatex: true, fixed: true, highlight: false
+        });
+
+    </script>
+</body>
+</html>
