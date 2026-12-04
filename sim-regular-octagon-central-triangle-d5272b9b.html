@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Regular Octagon — Central Triangle</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 300px; margin: 0 auto; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-16.5, 16.5, 16.5, -16.5],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            keepAspectRatio: true,
+            pan: { enabled: false },
+            zoom: { enabled: false }
+        });
+
+        var N = 8;
+        var S = 10;
+        var centralAngle = 2 * Math.PI / N;
+        var R = S / (2 * Math.sin(Math.PI / N));
+        var startAngle = -Math.PI / 2 - Math.PI / N;
+
+        var vertPts = [];
+        for (var i = 0; i < N; i++) {
+            var ang = startAngle + i * centralAngle;
+            var x = R * Math.cos(ang);
+            var y = R * Math.sin(ang);
+            vertPts.push(board.create('point', [x, y], {
+                name: '', size: 1, color: '#222222', fixed: true,
+                highlight: false, withLabel: false
+            }));
+        }
+
+        var O = board.create('point', [0, 0], {
+            name: 'O', size: 1, color: '#222222', fixed: true, highlight: false,
+            label: { fontSize: 13, color: '#222222', offset: [6, 6], useKatex: true }
+        });
+
+        for (var i = 0; i < N; i++) {
+            var next = (i + 1) % N;
+            board.create('segment', [vertPts[i], vertPts[next]], {
+                strokeColor: '#555555', strokeWidth: 2.0, fixed: true, highlight: false
+            });
+        }
+
+        var A = vertPts[0];
+        var B = vertPts[1];
+
+        board.create('polygon', [O, A, B], {
+            fillColor: '#2563EB', fillOpacity: 0.06,
+            borders: { visible: false },
+            vertices: { visible: false },
+            fixed: true, highlight: false, hasInnerPoints: false
+        });
+
+        board.create('segment', [O, A], {
+            strokeColor: '#2563EB', strokeWidth: 2.0, fixed: true, highlight: false
+        });
+        board.create('segment', [O, B], {
+            strokeColor: '#2563EB', strokeWidth: 2.0, fixed: true, highlight: false
+        });
+        board.create('segment', [A, B], {
+            strokeColor: '#2563EB', strokeWidth: 2.0, fixed: true, highlight: false
+        });
+
+        board.create('text', [A.X() + 1.0, A.Y() - 1.2, 'A'], {
+            fontSize: 13, color: '#222222', fixed: true, highlight: false,
+            anchorX: 'middle', anchorY: 'middle', useKatex: true
+        });
+        board.create('text', [B.X() - 1.0, B.Y() - 1.2, 'B'], {
+            fontSize: 13, color: '#222222', fixed: true, highlight: false,
+            anchorX: 'middle', anchorY: 'middle', useKatex: true
+        });
+
+        var Px = (A.X() + B.X()) / 2;
+        var Py = (A.Y() + B.Y()) / 2;
+        var P = board.create('point', [Px, Py], {
+            name: '', size: 1, color: '#222222', fixed: true, highlight: false, withLabel: false
+        });
+
+        board.create('segment', [O, P], {
+            strokeColor: '#2563EB', strokeWidth: 1.5, dash: 2, fixed: true, highlight: false
+        });
+
+        var rSize = 0.8;
+        var rp1 = board.create('point', [Px + rSize, Py], { visible: false, fixed: true, name: '' });
+        var rp2 = board.create('point', [Px + rSize, Py + rSize], { visible: false, fixed: true, name: '' });
+        var rp3 = board.create('point', [Px, Py + rSize], { visible: false, fixed: true, name: '' });
+        board.create('segment', [rp1, rp2], { strokeColor: '#DC2626', strokeWidth: 1.2, fixed: true, highlight: false });
+        board.create('segment', [rp2, rp3], { strokeColor: '#DC2626', strokeWidth: 1.2, fixed: true, highlight: false });
+
+        board.create('text', [Px + 1.2, Py - 1.2, 'C'], {
+            fontSize: 13, color: '#222222', fixed: true, highlight: false,
+            anchorX: 'middle', anchorY: 'middle', useKatex: true
+        });
+
+        board.create('nonReflexAngle', [A, O, B], {
+            radius: 2.2,
+            fillColor: '#DC2626', fillOpacity: 0.08,
+            strokeColor: '#DC2626', strokeWidth: 1.5,
+            fixed: true, name: '', withLabel: false
+        });
+
+        var angA = Math.atan2(A.Y() - O.Y(), A.X() - O.X());
+        var angB = Math.atan2(B.Y() - O.Y(), B.X() - O.X());
+        var bisAngle = (angA + angB) / 2;
+        var labelR = 3.3;
+        board.create('text', [
+            labelR * Math.cos(bisAngle),
+            labelR * Math.sin(bisAngle),
+            '45^\\circ'
+        ], {
+            fontSize: 12, color: '#DC2626', fixed: true, highlight: false,
+            anchorX: 'middle', anchorY: 'middle', useKatex: true
+        });
+
+        var midOA_x = (O.X() + A.X()) / 2;
+        var midOA_y = (O.Y() + A.Y()) / 2;
+        var oaDx = A.X() - O.X();
+        var oaDy = A.Y() - O.Y();
+        var oaLen = Math.sqrt(oaDx * oaDx + oaDy * oaDy);
+        var perpX = -oaDy / oaLen;
+        var perpY = oaDx / oaLen;
+        var triCx = (O.X() + A.X() + B.X()) / 3;
+        var triCy = (O.Y() + A.Y() + B.Y()) / 3;
+        var testX = midOA_x + perpX;
+        var testY = midOA_y + perpY;
+        var dTest = Math.sqrt((testX - triCx) * (testX - triCx) + (testY - triCy) * (testY - triCy));
+        var dOrig = Math.sqrt((midOA_x - triCx) * (midOA_x - triCx) + (midOA_y - triCy) * (midOA_y - triCy));
+        if (dTest < dOrig) { perpX = -perpX; perpY = -perpY; }
+
+        board.create('text', [
+            midOA_x + perpX * 1.4,
+            midOA_y + perpY * 1.4,
+            'R'
+        ], {
+            fontSize: 13, color: '#2563EB', fixed: true, highlight: false,
+            anchorX: 'middle', anchorY: 'middle', useKatex: true,
+            cssStyle: 'font-weight:bold'
+        });
+
+        board.create('text', [
+            (A.X() + B.X()) / 2,
+            (A.Y() + B.Y()) / 2 - 3.0,
+            's = 10'
+        ], {
+            fontSize: 12, color: '#2563EB', fixed: true, highlight: false,
+            anchorX: 'middle', anchorY: 'middle', useKatex: true,
+            cssStyle: 'font-weight:bold'
+        });
+    </script>
+</body>
+</html>
