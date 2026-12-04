@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rectangular Prism with Pyramid Hollowed Out</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 300px; margin: 0 auto; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-4, 12.5, 12, -3.5],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            pan: { enabled: false },
+            zoom: { enabled: false },
+            keepAspectRatio: false
+        });
+
+        // ── Oblique projection helpers ──────────────────────────────
+        var SCALE_L = 0.7;
+        var SCALE_W = 0.38;
+        var SCALE_H = 0.78;
+
+        var ox = 1.0, oy = 0.5;
+
+        var dAngle = 35 * Math.PI / 180;
+        var dx = Math.cos(dAngle);
+        var dy = Math.sin(dAngle);
+
+        function proj(l, w, h) {
+            return [
+                ox + l * SCALE_L + w * SCALE_W * dx,
+                oy + h * SCALE_H + w * SCALE_W * dy
+            ];
+        }
+
+        // ── Prism vertices ──────────────────────────────────────────
+        var A = proj(0, 0, 0);
+        var B = proj(10, 0, 0);
+        var C = proj(10, 8, 0);
+        var D = proj(0, 8, 0);
+        var E = proj(0, 0, 9);
+        var F = proj(10, 0, 9);
+        var G = proj(10, 8, 9);
+        var H = proj(0, 8, 9);
+
+        var apex = proj(5, 4, 9);
+
+        // ── Drawing helpers ─────────────────────────────────────────
+        var COL_PRISM = '#555555';
+        var COL_PYRAMID = '#2563EB';
+        var COL_HIDDEN = '#AAAAAA';
+        var COL_PYR_HIDDEN = '#93B5F5';
+
+        function drawEdge(p1, p2, color, width, dash) {
+            board.create('segment', [p1, p2], {
+                strokeColor: color,
+                strokeWidth: width || 2,
+                dash: dash || 0,
+                fixed: true,
+                highlight: false,
+                point1: { visible: false },
+                point2: { visible: false }
+            });
+        }
+
+        // ── Draw hidden edges first (behind) ────────────────────────
+        drawEdge(A, D, COL_HIDDEN, 1.2, 2);
+        drawEdge(D, C, COL_HIDDEN, 1.2, 2);
+        drawEdge(D, H, COL_HIDDEN, 1.2, 2);
+
+        // Pyramid hidden edges (light blue, dashed)
+        drawEdge(apex, A, COL_PYR_HIDDEN, 1.2, 2);
+        drawEdge(apex, D, COL_PYR_HIDDEN, 1.2, 2);
+
+        // ── Shaded pyramid faces (subtle fill) ──────────────────────
+        var pA = board.create('point', A, { visible: false, name: '' });
+        var pB = board.create('point', B, { visible: false, name: '' });
+        var pC = board.create('point', C, { visible: false, name: '' });
+        var pD = board.create('point', D, { visible: false, name: '' });
+        var pE = board.create('point', E, { visible: false, name: '' });
+        var pF = board.create('point', F, { visible: false, name: '' });
+        var pG = board.create('point', G, { visible: false, name: '' });
+        var pH = board.create('point', H, { visible: false, name: '' });
+        var pApex = board.create('point', apex, { visible: false, name: '' });
+
+        board.create('polygon', [pApex, pA, pB], {
+            fillColor: COL_PYRAMID, fillOpacity: 0.06,
+            borders: { visible: false },
+            vertices: { visible: false },
+            fixed: true, highlight: false, hasInnerPoints: false
+        });
+        board.create('polygon', [pApex, pB, pC], {
+            fillColor: COL_PYRAMID, fillOpacity: 0.06,
+            borders: { visible: false },
+            vertices: { visible: false },
+            fixed: true, highlight: false, hasInnerPoints: false
+        });
+
+        // ── Draw visible prism edges ────────────────────────────────
+        drawEdge(A, B, COL_PRISM, 2);
+        drawEdge(B, C, COL_PRISM, 2);
+        drawEdge(A, E, COL_PRISM, 2);
+        drawEdge(B, F, COL_PRISM, 2);
+        drawEdge(C, G, COL_PRISM, 2);
+        drawEdge(E, F, COL_PRISM, 2);
+        drawEdge(F, G, COL_PRISM, 2);
+        drawEdge(E, H, COL_PRISM, 2);
+        drawEdge(H, G, COL_PRISM, 2);
+
+        // ── Draw visible pyramid edges (all dashed) ─────────────────
+        drawEdge(apex, A, COL_PYRAMID, 1.8, 2);
+        drawEdge(apex, B, COL_PYRAMID, 1.8, 2);
+        drawEdge(apex, C, COL_PYRAMID, 1.8, 2);
+
+        // ── Pyramid height dashed line (center base to apex) ────────
+        var baseCenter = proj(5, 4, 0);
+        drawEdge(baseCenter, apex, '#DC2626', 1.2, 2);
+        board.create('point', baseCenter, {
+            name: '', size: 1.5, color: '#DC2626', fixed: true, highlight: false
+        });
+
+        // ── Dimension labels ────────────────────────────────────────
+
+        // 1) Length: 10 ft along front bottom edge A-B
+        var midAB = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2];
+        board.create('text', [midAB[0], midAB[1] - 0.9, '10 \\text{ ft}'], {
+            useKatex: true, fontSize: 12, color: '#222222',
+            anchorX: 'middle', anchorY: 'middle',
+            fixed: true, highlight: false
+        });
+
+        // 2) Width: 8 ft along right bottom edge B-C
+        var midBC = [(B[0] + C[0]) / 2, (B[1] + C[1]) / 2];
+        board.create('text', [midBC[0] + 0.7, midBC[1] - 0.6, '8 \\text{ ft}'], {
+            useKatex: true, fontSize: 12, color: '#222222',
+            anchorX: 'middle', anchorY: 'middle',
+            fixed: true, highlight: false
+        });
+
+        // 3) Height: 9 ft along left vertical edge A-E
+        var midAE = [(A[0] + E[0]) / 2, (A[1] + E[1]) / 2];
+        board.create('text', [midAE[0] - 1.1, midAE[1], '9 \\text{ ft}'], {
+            useKatex: true, fontSize: 12, color: '#222222',
+            anchorX: 'middle', anchorY: 'middle',
+            fixed: true, highlight: false
+        });
+
+        // 4) Pyramid height: 9 ft along dashed center line
+        var midPyrH = [(baseCenter[0] + apex[0]) / 2, (baseCenter[1] + apex[1]) / 2];
+        board.create('text', [midPyrH[0] + 1.0, midPyrH[1] + 0.2, '9 \\text{ ft}'], {
+            useKatex: true, fontSize: 11, color: '#DC2626',
+            anchorX: 'middle', anchorY: 'middle',
+            fixed: true, highlight: false
+        });
+
+        // ── Small dimension tick marks on height ────────────────────
+        var tickLen = 0.3;
+        drawEdge([A[0] - 0.6 - tickLen, A[1]], [A[0] - 0.6 + tickLen, A[1]], '#222222', 1.2);
+        drawEdge([E[0] - 0.6 - tickLen, E[1]], [E[0] - 0.6 + tickLen, E[1]], '#222222', 1.2);
+        drawEdge([A[0] - 0.6, A[1] + 0.3], [E[0] - 0.6, E[1] - 0.3], '#888888', 0.8);
+
+    </script>
+</body>
+</html>
