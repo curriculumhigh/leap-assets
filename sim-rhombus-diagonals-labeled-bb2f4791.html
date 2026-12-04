@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rhombus with Diagonals</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 300px; margin: 0; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-10, 13, 10, -11.5],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            keepAspectRatio: true,
+            pan: { enabled: false },
+            zoom: { enabled: false }
+        });
+
+        var halfH = 6;
+        var halfV = 8;
+
+        // Vertices — all invisible
+        var A = board.create('point', [0, halfV], { visible: false, fixed: true, name: '' });
+        var B = board.create('point', [halfH, 0], { visible: false, fixed: true, name: '' });
+        var C = board.create('point', [0, -halfV], { visible: false, fixed: true, name: '' });
+        var D = board.create('point', [-halfH, 0], { visible: false, fixed: true, name: '' });
+
+        // Rhombus edges — no fill
+        board.create('polygon', [A, B, C, D], {
+            fillColor: 'none', fillOpacity: 0,
+            borders: { strokeColor: '#555555', strokeWidth: 2.0, fixed: true, highlight: false },
+            vertices: { visible: false },
+            hasInnerPoints: false, fixed: true, highlight: false
+        });
+
+        // Diagonals (dashed)
+        board.create('segment', [A, C], {
+            strokeColor: '#555555', strokeWidth: 1.5, dash: 2, fixed: true, highlight: false
+        });
+        board.create('segment', [B, D], {
+            strokeColor: '#555555', strokeWidth: 1.5, dash: 2, fixed: true, highlight: false
+        });
+
+        // Right-angle marker at center
+        var sqSize = 0.9;
+        var sq1 = board.create('point', [sqSize, 0], { visible: false, fixed: true, name: '' });
+        var sq2 = board.create('point', [sqSize, sqSize], { visible: false, fixed: true, name: '' });
+        var sq3 = board.create('point', [0, sqSize], { visible: false, fixed: true, name: '' });
+
+        board.create('segment', [sq1, sq2], {
+            strokeColor: '#DC2626', strokeWidth: 1.5, fixed: true, highlight: false
+        });
+        board.create('segment', [sq2, sq3], {
+            strokeColor: '#DC2626', strokeWidth: 1.5, fixed: true, highlight: false
+        });
+
+        // Dimension line for "12" — horizontal, above the rhombus
+        var dimY = halfV + 2.0;
+
+        // Vertical leader lines from D and B up to the dimension line
+        board.create('segment', [[-halfH, 0], [-halfH, dimY]], {
+            strokeColor: '#222222', strokeWidth: 1.0, dash: 3, fixed: true, highlight: false
+        });
+        board.create('segment', [[halfH, 0], [halfH, dimY]], {
+            strokeColor: '#222222', strokeWidth: 1.0, dash: 3, fixed: true, highlight: false
+        });
+
+        // Horizontal dimension line with arrows at both ends
+        board.create('arrow', [[-halfH, dimY], [-0.8, dimY]], {
+            strokeColor: '#222222', strokeWidth: 1.2, fixed: true, highlight: false,
+            lastArrow: { type: 2, size: 5 }, firstArrow: { type: 2, size: 5 }
+        });
+        board.create('arrow', [[0.8, dimY], [halfH, dimY]], {
+            strokeColor: '#222222', strokeWidth: 1.2, fixed: true, highlight: false,
+            lastArrow: { type: 2, size: 5 }, firstArrow: { type: 2, size: 5 }
+        });
+
+        // "12" label centered on the dimension line
+        board.create('text', [0, dimY, '12'], {
+            useKatex: true, fontSize: 14, color: '#222222',
+            anchorX: 'middle', anchorY: 'middle',
+            fixed: true, highlight: false
+        });
+
+        // Label "10" on the upper-right side
+        board.create('text', [4.2, 4.8, '10'], {
+            useKatex: true, fontSize: 14, color: '#222222',
+            anchorX: 'middle', anchorY: 'middle',
+            fixed: true, highlight: false
+        });
+    </script>
+</body>
+</html>
