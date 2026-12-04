@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Piecewise Graph — Differentiability Features</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 600px; margin: 0; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-7.8, 6.2, 7.8, -2],
+            axis: false,
+            showNavigation: false,
+            showCopyright: false,
+            pan: { enabled: false },
+            zoom: { enabled: false },
+            grid: {
+                strokeColor: '#D1D5DB',
+                strokeWidth: 0.4
+            }
+        });
+
+        // ── Manual axes with guaranteed integer ticks ────────────────────
+
+        var xAxis = board.create('axis', [[0, 0], [1, 0]], {
+            strokeColor: '#444444',
+            strokeWidth: 1.2,
+            lastArrow: { type: 2, size: 6 },
+            highlight: false,
+            ticks: {
+                strokeColor: '#444444',
+                ticksDistance: 1,
+                minorTicks: 0,
+                majorHeight: 8,
+                drawZero: false,
+                label: {
+                    fontSize: 12,
+                    offset: [0, -14],
+                    anchorX: 'middle',
+                    anchorY: 'top'
+                },
+                drawLabels: true,
+                insertTicks: false
+            }
+        });
+
+        var yAxis = board.create('axis', [[0, 0], [0, 1]], {
+            strokeColor: '#444444',
+            strokeWidth: 1.2,
+            lastArrow: { type: 2, size: 6 },
+            highlight: false,
+            ticks: {
+                strokeColor: '#444444',
+                ticksDistance: 1,
+                minorTicks: 0,
+                majorHeight: 8,
+                drawZero: false,
+                label: {
+                    fontSize: 12,
+                    offset: [-14, 0],
+                    anchorX: 'right',
+                    anchorY: 'middle'
+                },
+                drawLabels: true,
+                insertTicks: false
+            }
+        });
+
+        // Grid
+        board.create('grid', [], {
+            strokeColor: '#D1D5DB',
+            strokeWidth: 0.4
+        });
+
+        // Axis labels
+        board.create('text', [7.3, -0.4, '<i>x</i>'], { fontSize: 14, fixed: true, highlight: false });
+        board.create('text', [0.3, 5.8, '<i>y</i>'], { fontSize: 14, fixed: true, highlight: false });
+
+        // ── Helper: cube root that handles negatives ────────────────────
+        var cbrt = function(x) {
+            return x >= 0 ? Math.pow(x, 1/3) : -Math.pow(-x, 1/3);
+        };
+
+        // ── Piece 1: [-6, -3] — smooth curve from (-6, 1) rising to corner at (-3, 3)
+        board.create('functiongraph', [
+            function(x) {
+                return (2 / Math.sqrt(3)) * Math.sqrt(x + 6) + 1;
+            }, -6, -3
+        ], { strokeColor: '#222222', strokeWidth: 1.8, fixed: true, highlight: false });
+
+        // ── Piece 2: [-3, 0] — from corner (-3, 3) descending to cusp at (0, 1)
+        board.create('functiongraph', [
+            function(x) {
+                return (2 / Math.sqrt(3)) * Math.sqrt(Math.max(-x, 0)) + 1;
+            }, -3, 0
+        ], { strokeColor: '#222222', strokeWidth: 1.8, fixed: true, highlight: false });
+
+        // ── Piece 3a: [0, 2] — from cusp (0, 1) to vertical tangent (2, 3)
+        var A3 = Math.pow(2, 2/3) - 0.5;
+        var B3 = -0.5;
+        var C3 = 1 + 0.5 * Math.pow(2, 1/3);
+
+        board.create('functiongraph', [
+            function(x) {
+                return A3 * cbrt(x) + B3 * cbrt(2 - x) + C3;
+            }, 0, 2
+        ], { strokeColor: '#222222', strokeWidth: 1.8, fixed: true, highlight: false });
+
+        // ── Piece 3b: [2, 4] — from vertical tangent (2, 3) to open circle (4, 4)
+        board.create('functiongraph', [
+            function(x) {
+                return 3 + cbrt((x - 2) / 2);
+            }, 2, 4
+        ], { strokeColor: '#222222', strokeWidth: 1.8, fixed: true, highlight: false });
+
+        // ── Piece 4: [4, 6] — from filled dot (4, 1) smoothly to (6, 2)
+        board.create('functiongraph', [
+            function(x) {
+                return 1 + Math.sqrt(Math.max(x - 4, 0)) / Math.sqrt(2);
+            }, 4, 6
+        ], { strokeColor: '#222222', strokeWidth: 1.8, fixed: true, highlight: false });
+
+        // ── Key points ──────────────────────────────────────────────────
+
+        // Corner at (-3, 3) — filled
+        board.create('point', [-3, 3], {
+            name: '', size: 4, fillColor: '#222222', strokeColor: '#222222',
+            fixed: true, highlight: false, showInfobox: false
+        });
+
+        // Cusp at (0, 1) — filled
+        board.create('point', [0, 1], {
+            name: '', size: 4, fillColor: '#222222', strokeColor: '#222222',
+            fixed: true, highlight: false, showInfobox: false
+        });
+
+        // Vertical tangent at (2, 3) — filled
+        board.create('point', [2, 3], {
+            name: '', size: 4, fillColor: '#222222', strokeColor: '#222222',
+            fixed: true, highlight: false, showInfobox: false
+        });
+
+        // Open circle at (4, 4)
+        board.create('point', [4, 4], {
+            name: '', size: 5, fillColor: '#ffffff', strokeColor: '#222222', strokeWidth: 1.5,
+            fixed: true, highlight: false, showInfobox: false
+        });
+
+        // Filled dot at (4, 1)
+        board.create('point', [4, 1], {
+            name: '', size: 4, fillColor: '#222222', strokeColor: '#222222',
+            fixed: true, highlight: false, showInfobox: false
+        });
+
+        // ── Function label ──────────────────────────────────────────────
+        board.create('text', [-5.8, 4.4, 'f(x)'], {
+            useKatex: true, fontSize: 13, color: '#222222',
+            fixed: true, highlight: false
+        });
+
+    </script>
+</body>
+</html>
