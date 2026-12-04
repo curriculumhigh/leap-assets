@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pentagonal Prism Cross Section</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 300px; margin: 0 auto; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-5, 6, 5, -6],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            keepAspectRatio: true,
+            pan: { enabled: false },
+            zoom: { enabled: false }
+        });
+
+        var cosA = Math.cos(0.52);
+        var sinA = Math.sin(0.52);
+        var cosE = Math.cos(0.42);
+        var sinE = Math.sin(0.42);
+
+        function proj(x3, y3, z3) {
+            var rx = x3 * cosA + z3 * sinA;
+            var rz = -x3 * sinA + z3 * cosA;
+            return [rx, y3 * cosE + rz * sinE];
+        }
+
+        var R_PENT = 2.2;
+        var PRISM_H = 5.5;
+        var SLICE_FRAC = 0.38;
+        var PENT_ROT = -Math.PI / 2 + Math.PI / 5;
+        var COL_SLICE = '#0EA5E9';
+
+        function pentagonAt3D(h) {
+            var pts3d = [];
+            for (var i = 0; i < 5; i++) {
+                var angle = PENT_ROT + i * 2 * Math.PI / 5;
+                pts3d.push([R_PENT * Math.cos(angle), h, R_PENT * Math.sin(angle)]);
+            }
+            return pts3d;
+        }
+
+        var bot3D = pentagonAt3D(0);
+        var top3D = pentagonAt3D(PRISM_H);
+        var slice3D = pentagonAt3D(PRISM_H * SLICE_FRAC);
+
+        var botPts = bot3D.map(function(p) { return proj(p[0], p[1], p[2]); });
+        var topPts = top3D.map(function(p) { return proj(p[0], p[1], p[2]); });
+        var slicePts = slice3D.map(function(p) { return proj(p[0], p[1], p[2]); });
+
+        function faceNormalZ(i) {
+            var i2 = (i + 1) % 5;
+            var midX = (bot3D[i][0] + bot3D[i2][0]) / 2;
+            var midZ = (bot3D[i][2] + bot3D[i2][2]) / 2;
+            return -midX * sinA + midZ * cosA;
+        }
+
+        function isBackVertex(i) {
+            var prev = (i + 4) % 5;
+            return faceNormalZ(prev) > 0.1 && faceNormalZ(i) > 0.1;
+        }
+
+        function isBackFace(i) {
+            return faceNormalZ(i) > 0.1;
+        }
+
+        function makeJSXPoints(pts2d) {
+            return pts2d.map(function(p) {
+                return board.create('point', p, { visible: false, fixed: true, name: '' });
+            });
+        }
+
+        var botJSX = makeJSXPoints(botPts);
+        var topJSX = makeJSXPoints(topPts);
+        var sliceJSX = makeJSXPoints(slicePts);
+
+        for (var i = 0; i < 5; i++) {
+            var i2 = (i + 1) % 5;
+            if (isBackFace(i)) {
+                var fb1 = board.create('point', botPts[i], { visible: false, fixed: true, name: '' });
+                var fb2 = board.create('point', botPts[i2], { visible: false, fixed: true, name: '' });
+                var ft1 = board.create('point', topPts[i], { visible: false, fixed: true, name: '' });
+                var ft2 = board.create('point', topPts[i2], { visible: false, fixed: true, name: '' });
+                board.create('polygon', [fb1, fb2, ft2, ft1], {
+                    fillColor: '#e0e0e0', fillOpacity: 0.15,
+                    borders: { strokeColor: '#999999', strokeWidth: 0.8, dash: 2 },
+                    vertices: { visible: false },
+                    hasInnerPoints: false, fixed: true, highlight: false, layer: 1
+                });
+            }
+        }
+
+        for (var i = 0; i < 5; i++) {
+            var i2 = (i + 1) % 5;
+            if (!isBackFace(i)) {
+                var nz = faceNormalZ(i);
+                var shade = Math.max(0, -nz);
+                var fillOp = 0.04 + shade * 0.08;
+                var ff1 = board.create('point', botPts[i], { visible: false, fixed: true, name: '' });
+                var ff2 = board.create('point', botPts[i2], { visible: false, fixed: true, name: '' });
+                var fft1 = board.create('point', topPts[i], { visible: false, fixed: true, name: '' });
+                var fft2 = board.create('point', topPts[i2], { visible: false, fixed: true, name: '' });
+                board.create('polygon', [ff1, ff2, fft2, fft1], {
+                    fillColor: '#b0b8c8', fillOpacity: fillOp,
+                    borders: { strokeColor: '#555555', strokeWidth: 1.5 },
+                    vertices: { visible: false },
+                    hasInnerPoints: false, fixed: true, highlight: false, layer: 4
+                });
+            }
+        }
+
+        for (var i = 0; i < 5; i++) {
+            var back = isBackVertex(i);
+            board.create('segment', [botJSX[i], topJSX[i]], {
+                strokeColor: back ? '#999999' : '#555555',
+                strokeWidth: back ? 0.8 : 1.5,
+                dash: back ? 2 : 0,
+                fixed: true, highlight: false, layer: back ? 1 : 5
+            });
+        }
+
+        for (var i = 0; i < 5; i++) {
+            var i2 = (i + 1) % 5;
+            var back = isBackFace(i);
+            board.create('segment', [botJSX[i], botJSX[i2]], {
+                strokeColor: back ? '#999999' : '#555555',
+                strokeWidth: back ? 0.8 : 1.5,
+                dash: back ? 2 : 0,
+                fixed: true, highlight: false, layer: back ? 1 : 5
+            });
+        }
+
+        board.create('polygon', topJSX, {
+            fillColor: '#d0d4dc', fillOpacity: 0.12,
+            borders: { strokeColor: '#555555', strokeWidth: 1.5 },
+            vertices: { visible: false },
+            hasInnerPoints: false, fixed: true, highlight: false, layer: 7
+        });
+
+        var planeExt = 1.6;
+        var sliceY3D = PRISM_H * SLICE_FRAC;
+        var planeCorners3D = [
+            [-R_PENT - planeExt, sliceY3D, -R_PENT - planeExt],
+            [R_PENT + planeExt, sliceY3D, -R_PENT - planeExt],
+            [R_PENT + planeExt, sliceY3D, R_PENT + planeExt],
+            [-R_PENT - planeExt, sliceY3D, R_PENT + planeExt]
+        ];
+        var planePts2D = planeCorners3D.map(function(p) { return proj(p[0], p[1], p[2]); });
+        var planeJSX = makeJSXPoints(planePts2D);
+
+        board.create('polygon', planeJSX, {
+            fillColor: COL_SLICE, fillOpacity: 0.10,
+            borders: { strokeColor: COL_SLICE, strokeWidth: 0.8, dash: 3 },
+            vertices: { visible: false },
+            hasInnerPoints: false, fixed: true, highlight: false, layer: 6
+        });
+
+        board.create('polygon', sliceJSX, {
+            fillColor: COL_SLICE, fillOpacity: 0.22,
+            borders: { strokeColor: COL_SLICE, strokeWidth: 1.5 },
+            vertices: { visible: false },
+            hasInnerPoints: false, fixed: true, highlight: false, layer: 8
+        });
+    </script>
+</body>
+</html>
