@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Regular Pentagon with Apothem</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 300px; margin: 0 auto; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-5.5, 5.8, 5.5, -5.8],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            keepAspectRatio: true,
+            pan: { enabled: false },
+            zoom: { enabled: false }
+        });
+
+        var R = 4;
+        var N = 5;
+        var startAngle = -Math.PI / 2 - Math.PI / N;
+
+        var vertices = [];
+        var vertexPts = [];
+        for (var i = 0; i < N; i++) {
+            var angle = startAngle + (2 * Math.PI * i) / N;
+            var vx = R * Math.cos(angle);
+            var vy = R * Math.sin(angle);
+            vertices.push([vx, vy]);
+            vertexPts.push(board.create('point', [vx, vy], {
+                name: '', visible: false, fixed: true, showInfobox: false
+            }));
+        }
+
+        board.create('polygon', vertexPts, {
+            fillColor: 'none', fillOpacity: 0,
+            borders: { strokeColor: '#555555', strokeWidth: 2 },
+            vertices: { visible: false },
+            hasInnerPoints: false, fixed: true, highlight: false
+        });
+
+        var center = board.create('point', [0, 0], {
+            name: '', size: 2, color: '#222222', fixed: true,
+            highlight: false, showInfobox: false
+        });
+
+        var footX = (vertices[0][0] + vertices[1][0]) / 2;
+        var footY = (vertices[0][1] + vertices[1][1]) / 2;
+
+        var foot = board.create('point', [footX, footY], {
+            name: '', visible: false, fixed: true, showInfobox: false
+        });
+
+        board.create('segment', [center, foot], {
+            strokeColor: '#555555', strokeWidth: 1.5, fixed: true, highlight: false
+        });
+
+        var dx = vertices[1][0] - vertices[0][0];
+        var dy = vertices[1][1] - vertices[0][1];
+        var sideLen = Math.sqrt(dx * dx + dy * dy);
+        var ux = dx / sideLen;
+        var uy = dy / sideLen;
+
+        var ax = 0 - footX;
+        var ay = 0 - footY;
+        var apLen = Math.sqrt(ax * ax + ay * ay);
+        var uax = ax / apLen;
+        var uay = ay / apLen;
+
+        var sq = 0.35;
+        var raP1 = [footX + sq * ux, footY + sq * uy];
+        var raP2 = [footX + sq * ux + sq * uax, footY + sq * uy + sq * uay];
+        var raP3 = [footX + sq * uax, footY + sq * uay];
+
+        var raCorner1 = board.create('point', raP1, { visible: false, fixed: true, name: '' });
+        var raCorner2 = board.create('point', raP2, { visible: false, fixed: true, name: '' });
+        var raCorner3 = board.create('point', raP3, { visible: false, fixed: true, name: '' });
+        var raFoot = board.create('point', [footX, footY], { visible: false, fixed: true, name: '' });
+
+        board.create('polygon', [raFoot, raCorner1, raCorner2, raCorner3], {
+            fillColor: 'none', fillOpacity: 0,
+            borders: { strokeColor: '#555555', strokeWidth: 1.2 },
+            vertices: { visible: false },
+            hasInnerPoints: false, fixed: true, highlight: false
+        });
+
+        board.create('text', [footX, footY - 0.7, '9'], {
+            fontSize: 14, color: '#3B82F6', anchorX: 'middle', anchorY: 'top',
+            fixed: true, highlight: false, useKatex: true
+        });
+
+        var apMidX = footX / 2;
+        var apMidY = footY / 2;
+        var offsetDist = 0.6;
+        var labelX = apMidX + offsetDist * uay;
+        var labelY = apMidY - offsetDist * uax;
+        board.create('text', [labelX, labelY, '6.19'], {
+            fontSize: 14, color: '#3B82F6', anchorX: 'middle', anchorY: 'middle',
+            fixed: true, highlight: false, useKatex: true
+        });
+    </script>
+</body>
+</html>
