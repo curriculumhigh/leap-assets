@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Graph of f(x) — Piecewise</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 600px; margin: 0; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-4.5, 6.5, 8.5, -1.5],
+            axis: true,
+            showNavigation: false,
+            showCopyright: false,
+            pan: { enabled: false },
+            zoom: { enabled: false },
+            defaultAxes: {
+                x: {
+                    strokeColor: '#444444', strokeWidth: 1.2,
+                    lastArrow: { type: 2, size: 6 },
+                    ticks: {
+                        strokeColor: '#444444',
+                        label: { fontSize: 11 },
+                        minorTicks: 0,
+                        ticksDistance: 1
+                    }
+                },
+                y: {
+                    strokeColor: '#444444', strokeWidth: 1.2,
+                    lastArrow: { type: 2, size: 6 },
+                    ticks: {
+                        strokeColor: '#444444',
+                        label: { fontSize: 11 },
+                        minorTicks: 0,
+                        ticksDistance: 1
+                    }
+                }
+            },
+            grid: {
+                strokeColor: '#D1D5DB',
+                strokeWidth: 0.4
+            }
+        });
+
+        // Axis labels
+        board.create('text', [8.1, -0.4, 'x'], { fontSize: 14, fixed: true, highlight: false, useKatex: true });
+        board.create('text', [0.25, 6.1, 'y'], { fontSize: 14, fixed: true, highlight: false, useKatex: true });
+
+        // --- Piece 1: Line segment from (-3, 0) to (0, 3) ---
+        // Slope = (3-0)/(0-(-3)) = 1, so y = x + 3
+        board.create('functiongraph', [
+            function(x) { return x + 3; },
+            -3, 0
+        ], { strokeColor: '#222222', strokeWidth: 1.8, fixed: true, highlight: false });
+
+        // --- Piece 2: Downward parabolic arc from (0, 3) to (4, 3) with vertex (2, 5) ---
+        // Vertex form: y = a(x - 2)^2 + 5
+        // At x = 0: 3 = a(0-2)^2 + 5 → 3 = 4a + 5 → a = -1/2
+        // y = -0.5(x - 2)^2 + 5
+        board.create('functiongraph', [
+            function(x) { return -0.5 * (x - 2) * (x - 2) + 5; },
+            0, 4
+        ], { strokeColor: '#222222', strokeWidth: 1.8, fixed: true, highlight: false });
+
+        // --- Piece 3: Line segment from (4, 3) to (7, 0) ---
+        // Slope = (0-3)/(7-4) = -1, so y = -1(x - 4) + 3 = -x + 7
+        board.create('functiongraph', [
+            function(x) { return -x + 7; },
+            4, 7
+        ], { strokeColor: '#222222', strokeWidth: 1.8, fixed: true, highlight: false });
+
+        // --- Key points ---
+        var keyPts = [[-3, 0], [0, 3], [2, 5], [4, 3], [7, 0]];
+        for (var i = 0; i < keyPts.length; i++) {
+            board.create('point', keyPts[i], {
+                name: '', size: 4, color: '#222222', fixed: true,
+                highlight: false, showInfobox: false
+            });
+        }
+
+        // --- Function label: f(x), name only ---
+        board.create('text', [2.6, 5.6, 'f(x)'], {
+            fontSize: 13, color: '#222222', useKatex: true, fixed: true, highlight: false
+        });
+    </script>
+</body>
+</html>
