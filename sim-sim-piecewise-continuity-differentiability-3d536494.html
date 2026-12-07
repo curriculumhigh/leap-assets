@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Piecewise Function — Continuity and Differentiability</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 600px; margin: 0; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-7.8, 7.5, 7.8, -2.5],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            pan: { enabled: false },
+            zoom: { enabled: false }
+        });
+
+        // ── Major grid lines (every integer) ────────────────────────────
+        var GRID_COL = '#D1D5DB';
+        var GRID_SW = 0.4;
+        var i;
+
+        // Vertical grid lines
+        for (i = -7; i <= 7; i++) {
+            board.create('segment', [[i, -2.5], [i, 7.5]], {
+                strokeColor: GRID_COL, strokeWidth: GRID_SW,
+                fixed: true, highlight: false, dash: 0
+            });
+        }
+        // Horizontal grid lines
+        for (i = -2; i <= 7; i++) {
+            board.create('segment', [[-7.8, i], [7.8, i]], {
+                strokeColor: GRID_COL, strokeWidth: GRID_SW,
+                fixed: true, highlight: false, dash: 0
+            });
+        }
+
+        // ── Manual axes (drawn on top of grid) ──────────────────────────
+        board.create('arrow', [[-7.5, 0], [7.5, 0]], {
+            strokeColor: '#444444', strokeWidth: 1.2,
+            lastArrow: { type: 2, size: 6 },
+            fixed: true, highlight: false, layer: 5
+        });
+        board.create('arrow', [[0, -2.2], [0, 7.2]], {
+            strokeColor: '#444444', strokeWidth: 1.2,
+            lastArrow: { type: 2, size: 6 },
+            fixed: true, highlight: false, layer: 5
+        });
+
+        // ── Manual tick marks and labels on x-axis ──────────────────────
+        var tickLen = 0.15;
+        for (i = -7; i <= 7; i++) {
+            board.create('segment', [[i, -tickLen], [i, tickLen]], {
+                strokeColor: '#444444', strokeWidth: 1, fixed: true, highlight: false, layer: 5
+            });
+            if (i !== 0) {
+                board.create('text', [i, -0.55, String(i)], {
+                    anchorX: 'middle', anchorY: 'middle',
+                    fontSize: 11, color: '#444444',
+                    fixed: true, highlight: false
+                });
+            }
+        }
+
+        // ── Manual tick marks and labels on y-axis ──────────────────────
+        for (i = -2; i <= 7; i++) {
+            board.create('segment', [[-tickLen, i], [tickLen, i]], {
+                strokeColor: '#444444', strokeWidth: 1, fixed: true, highlight: false, layer: 5
+            });
+            if (i !== 0) {
+                board.create('text', [-0.45, i, String(i)], {
+                    anchorX: 'middle', anchorY: 'middle',
+                    fontSize: 11, color: '#444444',
+                    fixed: true, highlight: false
+                });
+            }
+        }
+
+        // Origin label
+        board.create('text', [-0.4, -0.45, '0'], {
+            anchorX: 'middle', anchorY: 'middle',
+            fontSize: 11, color: '#444444',
+            fixed: true, highlight: false
+        });
+
+        // Axis name labels
+        board.create('text', [7.3, -0.45, 'x'], { useKatex: true, fontSize: 14, fixed: true, highlight: false });
+        board.create('text', [0.3, 7.0, 'y'], { useKatex: true, fontSize: 14, fixed: true, highlight: false });
+
+        // ── Curve constants ─────────────────────────────────────────────
+        var COL = '#222222';
+        var SW = 1.8;
+
+        // ── Piece 1: x in (-6, -3] — smooth rise to (-3, 4) ────────────
+        board.create('functiongraph', [
+            function(x) { return (-5 / 18) * (x + 3) * (x + 3) + 4; },
+            -6, -3
+        ], { strokeColor: COL, strokeWidth: SW, fixed: true, highlight: false });
+
+        // ── Piece 2: x in (-3, -1) — descent to cusp at (-1, 1) ────────
+        board.create('functiongraph', [
+            function(x) {
+                var t = (x + 1) / (-2);
+                return 1 + 3 * Math.pow(Math.abs(t), 2 / 3);
+            },
+            -3, -1
+        ], { strokeColor: COL, strokeWidth: SW, fixed: true, highlight: false });
+
+        // ── Piece 3: x in [-1, 1) — rise from (-1, 1) toward (1, 3) ────
+        board.create('functiongraph', [
+            function(x) { return 0.5 * (x + 1) * (x + 1) + 1; },
+            -1, 1
+        ], { strokeColor: COL, strokeWidth: SW, fixed: true, highlight: false });
+
+        // ── Piece 4a: x in [1, 3] — linear rise to corner at (3, 4) ────
+        board.create('functiongraph', [
+            function(x) { return 1.5 * (x - 1) + 1; },
+            1, 3
+        ], { strokeColor: COL, strokeWidth: SW, fixed: true, highlight: false });
+
+        // ── Piece 4b: x in (3, 5) — smooth descent toward (5, 2) ───────
+        board.create('functiongraph', [
+            function(x) { return -0.5 * (x - 3) * (x - 3) + 4; },
+            3, 5
+        ], { strokeColor: COL, strokeWidth: SW, fixed: true, highlight: false });
+
+        // ── Piece 5: x in [5, 6) — from (5, 3) descending gently ───────
+        board.create('functiongraph', [
+            function(x) { return 3 - 0.5 * (x - 5); },
+            5, 6
+        ], { strokeColor: COL, strokeWidth: SW, fixed: true, highlight: false });
+
+        // ── Key points ──────────────────────────────────────────────────
+
+        board.create('point', [-3, 4], {
+            name: '', size: 5, color: COL, fixed: true, highlight: false, showInfobox: false
+        });
+
+        board.create('point', [-1, 1], {
+            name: '', size: 5, color: COL, fixed: true, highlight: false, showInfobox: false
+        });
+
+        board.create('point', [1, 3], {
+            name: '', size: 5, fixed: true, highlight: false, showInfobox: false,
+            fillColor: '#ffffff', strokeColor: COL, strokeWidth: 1.5
+        });
+
+        board.create('point', [1, 1], {
+            name: '', size: 5, color: COL, fixed: true, highlight: false, showInfobox: false
+        });
+
+        board.create('point', [3, 4], {
+            name: '', size: 5, color: COL, fixed: true, highlight: false, showInfobox: false
+        });
+
+        board.create('point', [5, 2], {
+            name: '', size: 5, fixed: true, highlight: false, showInfobox: false,
+            fillColor: '#ffffff', strokeColor: COL, strokeWidth: 1.5
+        });
+
+        board.create('point', [5, 3], {
+            name: '', size: 5, color: COL, fixed: true, highlight: false, showInfobox: false
+        });
+
+        // ── Function label ──────────────────────────────────────────────
+        board.create('text', [-5.8, 5.8, 'f(x)'], {
+            useKatex: true, fontSize: 13, color: COL,
+            fixed: true, highlight: false
+        });
+
+    </script>
+</body>
+</html>
