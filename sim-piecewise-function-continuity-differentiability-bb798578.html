@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Piecewise Function Graph</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 600px; margin: 0; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-7.2, 5.8, 7.2, -2.2],
+            keepAspectRatio: true,
+            axis: true,
+            showNavigation: false,
+            showCopyright: false,
+            pan: { enabled: false },
+            zoom: { enabled: false },
+            defaultAxes: {
+                x: {
+                    strokeColor: '#444444', strokeWidth: 1.2,
+                    lastArrow: { type: 2, size: 6 },
+                    ticks: {
+                        strokeColor: '#444444',
+                        label: { fontSize: 12 },
+                        minorTicks: 0,
+                        ticksDistance: 1,
+                        insertTicks: false,
+                        includeBoundaryTicks: false
+                    }
+                },
+                y: {
+                    strokeColor: '#444444', strokeWidth: 1.2,
+                    lastArrow: { type: 2, size: 6 },
+                    ticks: {
+                        strokeColor: '#444444',
+                        label: { fontSize: 12 },
+                        minorTicks: 0,
+                        ticksDistance: 1,
+                        insertTicks: false,
+                        includeBoundaryTicks: false
+                    }
+                }
+            },
+            grid: {
+                strokeColor: '#D1D5DB',
+                strokeWidth: 0.4
+            }
+        });
+
+        // Axis labels near arrow tips
+        board.create('text', [6.8, -0.4, 'x'], {
+            fontSize: 14, fixed: true, highlight: false, useKatex: true
+        });
+        board.create('text', [0.3, 5.4, 'y'], {
+            fontSize: 14, fixed: true, highlight: false, useKatex: true
+        });
+
+        // Piece 1: smooth concave-up descent from (-6, 3) to (-3, 1)
+        // f(x) = (2/9)(x+3)^2 + 1
+        board.create('functiongraph', [
+            function(x) { return (2 / 9) * Math.pow(x + 3, 2) + 1; },
+            -6, -3
+        ], { strokeColor: '#222222', strokeWidth: 1.8, fixed: true, highlight: false });
+
+        // Piece 2a: linear rise from (-3, 3) to (-1, 4)
+        // f(x) = 0.5x + 4.5
+        board.create('functiongraph', [
+            function(x) { return 0.5 * x + 4.5; },
+            -3, -1
+        ], { strokeColor: '#222222', strokeWidth: 1.8, fixed: true, highlight: false });
+
+        // Piece 2b: smooth quadratic descent from (-1, 4) to (2, 2)
+        // f(x) = -(2/9)(x+1)^2 + 4
+        board.create('functiongraph', [
+            function(x) { return -(2 / 9) * Math.pow(x + 1, 2) + 4; },
+            -1, 2
+        ], { strokeColor: '#222222', strokeWidth: 1.8, fixed: true, highlight: false });
+
+        // Piece 3: concave-down decay from (2, 4) to (6, 1)
+        // f(x) = -0.375(x-2) - (3/32)(x-2)^2 + 4
+        board.create('functiongraph', [
+            function(x) {
+                var t = x - 2;
+                return -0.375 * t - (3 / 32) * t * t + 4;
+            },
+            2, 6
+        ], { strokeColor: '#222222', strokeWidth: 1.8, fixed: true, highlight: false });
+
+        // Filled dot at (-3, 1) — endpoint of piece 1
+        board.create('point', [-3, 1], {
+            name: '', size: 5, color: '#222222', fixed: true, highlight: false
+        });
+
+        // Open circle at (-3, 3) — jump discontinuity
+        board.create('point', [-3, 3], {
+            name: '', size: 5, fillColor: '#ffffff', strokeColor: '#222222',
+            strokeWidth: 1.5, fixed: true, highlight: false
+        });
+
+        // Filled dot at (-1, 4) — sharp corner (peak)
+        board.create('point', [-1, 4], {
+            name: '', size: 5, color: '#222222', fixed: true, highlight: false
+        });
+
+        // Filled dot at (2, 2) — endpoint of piece 2
+        board.create('point', [2, 2], {
+            name: '', size: 5, color: '#222222', fixed: true, highlight: false
+        });
+
+        // Open circle at (2, 4) — jump discontinuity
+        board.create('point', [2, 4], {
+            name: '', size: 5, fillColor: '#ffffff', strokeColor: '#222222',
+            strokeWidth: 1.5, fixed: true, highlight: false
+        });
+
+        // Function label
+        board.create('text', [-5.5, 4.6, 'f(x)'], {
+            fontSize: 13, color: '#222222', useKatex: true, fixed: true, highlight: false
+        });
+
+    </script>
+</body>
+</html>
