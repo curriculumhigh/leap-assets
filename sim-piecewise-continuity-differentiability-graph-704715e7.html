@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Piecewise Function — Continuity and Differentiability</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 600px; margin: 0; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-7, 5.8, 7, -1.5],
+            axis: true,
+            showNavigation: false,
+            showCopyright: false,
+            pan: { enabled: false },
+            zoom: { enabled: false },
+            defaultAxes: {
+                x: {
+                    strokeColor: '#444444', strokeWidth: 1.2,
+                    lastArrow: { type: 2, size: 6 },
+                    ticks: {
+                        strokeColor: '#444444',
+                        label: { fontSize: 11 },
+                        minorTicks: 0,
+                        ticksDistance: 1
+                    }
+                },
+                y: {
+                    strokeColor: '#444444', strokeWidth: 1.2,
+                    lastArrow: { type: 2, size: 6 },
+                    ticks: {
+                        strokeColor: '#444444',
+                        label: { fontSize: 11 },
+                        minorTicks: 0,
+                        ticksDistance: 1
+                    }
+                }
+            },
+            grid: {
+                strokeColor: '#D1D5DB',
+                strokeWidth: 0.4
+            }
+        });
+
+        // Axis labels
+        board.create('text', [6.6, -0.35, 'x'], { fontSize: 14, fixed: true, highlight: false, useKatex: true });
+        board.create('text', [0.25, 5.4, 'y'], { fontSize: 14, fixed: true, highlight: false, useKatex: true });
+
+        // ── Piece 1: smooth curve from x = -6 to x = -2 ──────────────────
+        // f(x) = -1/3 (x+2)^2 + 4
+        // f(-5) = 1, f(-2) = 4, f'(-2) = 0 (horizontal arrival → corner with piece 2)
+        board.create('functiongraph', [
+            function(x) { return (-1.0/3.0) * (x + 2) * (x + 2) + 4; },
+            -6, -2
+        ], {
+            strokeColor: '#222222', strokeWidth: 1.8, fixed: true, highlight: false
+        });
+
+        // ── Piece 2: linear from (-2, 4) to (0, 2) ──────────────────────
+        // f(x) = -x + 2, slope = -1
+        board.create('functiongraph', [
+            function(x) { return -x + 2; },
+            -2, -0.001
+        ], {
+            strokeColor: '#222222', strokeWidth: 1.8, fixed: true, highlight: false
+        });
+
+        // ── Piece 3: smooth curve from (0, 3) to (3, 1) with cusp at (3,1) ─
+        // f(x) = (2/sqrt(3)) * sqrt(3 - x) + 1
+        // f(0) = 3, f(3) = 1, f'(x) → -∞ as x → 3⁻
+        var A3 = 2.0 / Math.sqrt(3);
+        board.create('functiongraph', [
+            function(x) { return A3 * Math.sqrt(3 - x) + 1; },
+            0, 2.999
+        ], {
+            strokeColor: '#222222', strokeWidth: 1.8, fixed: true, highlight: false
+        });
+
+        // ── Piece 4: smooth curve from (3, 1) to (5, 3) with cusp at (3,1) ─
+        // f(x) = sqrt(2) * sqrt(x - 3) + 1
+        // f(3) = 1, f(5) = 3, f'(x) → +∞ as x → 3⁺
+        var A4 = Math.sqrt(2);
+        board.create('functiongraph', [
+            function(x) { return A4 * Math.sqrt(x - 3) + 1; },
+            3.001, 5
+        ], {
+            strokeColor: '#222222', strokeWidth: 1.8, fixed: true, highlight: false
+        });
+
+        // ── Key points ────────────────────────────────────────────────────
+
+        // Corner at (-2, 4) — filled key point
+        board.create('point', [-2, 4], {
+            name: '', size: 5, color: '#222222', fixed: true, highlight: false,
+            showInfobox: false
+        });
+
+        // Open circle at (0, 2)
+        board.create('point', [0, 2], {
+            name: '', size: 5, fixed: true, highlight: false,
+            showInfobox: false,
+            fillColor: '#ffffff', strokeColor: '#222222', strokeWidth: 1.5
+        });
+
+        // Filled circle at (0, 3)
+        board.create('point', [0, 3], {
+            name: '', size: 5, color: '#222222', fixed: true, highlight: false,
+            showInfobox: false
+        });
+
+        // Cusp at (3, 1) — filled key point
+        board.create('point', [3, 1], {
+            name: '', size: 5, color: '#222222', fixed: true, highlight: false,
+            showInfobox: false
+        });
+
+        // Open circle at (5, 3)
+        board.create('point', [5, 3], {
+            name: '', size: 5, fixed: true, highlight: false,
+            showInfobox: false,
+            fillColor: '#ffffff', strokeColor: '#222222', strokeWidth: 1.5
+        });
+
+        // Filled circle at (5, 1)
+        board.create('point', [5, 1], {
+            name: '', size: 5, color: '#222222', fixed: true, highlight: false,
+            showInfobox: false
+        });
+
+        // ── Function label ────────────────────────────────────────────────
+        board.create('text', [-5.5, 3.8, 'f(x)'], {
+            fontSize: 13, color: '#222222', fixed: true, highlight: false,
+            useKatex: true
+        });
+    </script>
+</body>
+</html>
