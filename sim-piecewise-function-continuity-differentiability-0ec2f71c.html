@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Piecewise Function Graph</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 600px; margin: 0; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        (function() {
+            var board = JXG.JSXGraph.initBoard('board', {
+                boundingbox: [-5.5, 7.5, 8.5, -2.5],
+                keepAspectRatio: true,
+                axis: true,
+                showNavigation: false,
+                showCopyright: false,
+                pan: { enabled: false },
+                zoom: { enabled: false },
+                defaultAxes: {
+                    x: {
+                        strokeColor: '#444444', strokeWidth: 1.2,
+                        lastArrow: { type: 2, size: 6 },
+                        ticks: {
+                            strokeColor: '#444444',
+                            label: { fontSize: 11 },
+                            minorTicks: 0,
+                            ticksDistance: 1,
+                            insertTicks: false,
+                            includeBoundaryTicks: false
+                        }
+                    },
+                    y: {
+                        strokeColor: '#444444', strokeWidth: 1.2,
+                        lastArrow: { type: 2, size: 6 },
+                        ticks: {
+                            strokeColor: '#444444',
+                            label: { fontSize: 11 },
+                            minorTicks: 0,
+                            ticksDistance: 1,
+                            insertTicks: false,
+                            includeBoundaryTicks: false
+                        }
+                    }
+                },
+                grid: {
+                    strokeColor: '#D1D5DB',
+                    strokeWidth: 0.4
+                }
+            });
+
+            var bb = board.getBoundingBox();
+            board.create('text', [bb[2] - 0.6, -0.4, 'x'], {
+                useKatex: true, fontSize: 14, fixed: true, highlight: false
+            });
+            board.create('text', [0.25, bb[1] - 0.4, 'y'], {
+                useKatex: true, fontSize: 14, fixed: true, highlight: false
+            });
+
+            var COL = '#222222';
+            var SW = 1.8;
+
+            board.create('segment', [[-5, 2], [-2, 2]], {
+                strokeColor: COL, strokeWidth: SW, fixed: true, highlight: false
+            });
+            board.create('point', [-5, 2], {
+                name: '', size: 4, color: COL, fixed: true, highlight: false
+            });
+            board.create('point', [-2, 2], {
+                name: '', size: 5, fixed: true, highlight: false,
+                fillColor: '#ffffff', strokeColor: COL, strokeWidth: 1.5
+            });
+
+            board.create('segment', [[-2, 4], [1, 1]], {
+                strokeColor: COL, strokeWidth: SW, fixed: true, highlight: false
+            });
+            board.create('point', [-2, 4], {
+                name: '', size: 5, color: COL, fixed: true, highlight: false
+            });
+
+            board.create('segment', [[1, 1], [4, 1]], {
+                strokeColor: COL, strokeWidth: SW, fixed: true, highlight: false
+            });
+            board.create('point', [1, 1], {
+                name: '', size: 5, color: COL, fixed: true, highlight: false
+            });
+            board.create('point', [4, 1], {
+                name: '', size: 5, fixed: true, highlight: false,
+                fillColor: '#ffffff', strokeColor: COL, strokeWidth: 1.5
+            });
+
+            var a4 = -1 / 6;
+            var b4 = 5 / 2;
+            var c4 = -13 / 3;
+
+            board.create('functiongraph', [
+                function(x) { return a4 * x * x + b4 * x + c4; },
+                4, 7
+            ], {
+                strokeColor: COL, strokeWidth: SW, fixed: true, highlight: false
+            });
+            board.create('point', [4, 3], {
+                name: '', size: 5, color: COL, fixed: true, highlight: false
+            });
+
+            board.create('text', [7.3, 5.5, 'f(x)'], {
+                useKatex: true, fontSize: 13, color: COL, fixed: true, highlight: false
+            });
+        })();
+    </script>
+</body>
+</html>
