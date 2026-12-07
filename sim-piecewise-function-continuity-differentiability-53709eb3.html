@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Piecewise Function Graph</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 600px; margin: 0; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-8, 6.5, 7, -1.5],
+            axis: true,
+            showNavigation: false,
+            showCopyright: false,
+            pan: { enabled: false },
+            zoom: { enabled: false },
+            defaultAxes: {
+                x: {
+                    strokeColor: '#444444', strokeWidth: 1.2,
+                    lastArrow: { type: 2, size: 6 },
+                    ticks: {
+                        strokeColor: '#444444',
+                        label: { fontSize: 11 },
+                        minorTicks: 0,
+                        ticksDistance: 1,
+                        insertTicks: false
+                    }
+                },
+                y: {
+                    strokeColor: '#444444', strokeWidth: 1.2,
+                    lastArrow: { type: 2, size: 6 },
+                    ticks: {
+                        strokeColor: '#444444',
+                        label: { fontSize: 11 },
+                        minorTicks: 0,
+                        ticksDistance: 1,
+                        insertTicks: false
+                    }
+                }
+            },
+            grid: {
+                strokeColor: '#D1D5DB',
+                strokeWidth: 0.4
+            }
+        });
+
+        // Axis labels
+        board.create('text', [6.6, -0.4, 'x'], { fontSize: 14, fixed: true, highlight: false, useKatex: true });
+        board.create('text', [0.25, 6.1, 'y'], { fontSize: 14, fixed: true, highlight: false, useKatex: true });
+
+        var COL = '#222222';
+        var SW = 1.8;
+
+        // ── Piece 1: Horizontal segment y = 2, x < -3 ──────────────────
+        board.create('functiongraph', [
+            function(x) { return 2; },
+            -8, -3
+        ], { strokeColor: COL, strokeWidth: SW, fixed: true, highlight: false });
+
+        // Open circle at (-3, 2)
+        board.create('point', [-3, 2], {
+            name: '', size: 5, fixed: true, highlight: false,
+            fillColor: '#ffffff', strokeColor: COL, strokeWidth: 1.5
+        });
+
+        // ── Piece 2: Filled dot at (-3, 4) ──────────────────────────────
+        board.create('point', [-3, 4], {
+            name: '', size: 5, fixed: true, highlight: false,
+            fillColor: COL, strokeColor: COL
+        });
+
+        // ── Piece 3: Smooth curve from (-3, 4) descending to corner at (0, 1) ──
+        // f(x) = (1/3)x² + 1 on [-3, 0]
+        // f(-3) = 4, f(0) = 1, f'(0) = 0 ≠ 2/3 → sharp corner
+        board.create('functiongraph', [
+            function(x) { return (1.0/3.0) * x * x + 1; },
+            -3, 0
+        ], { strokeColor: COL, strokeWidth: SW, fixed: true, highlight: false });
+
+        // ── Piece 4: Linear segment from (0, 1) to (3, 3), open at (3,3) ──
+        // y = (2/3)x + 1
+        board.create('functiongraph', [
+            function(x) { return (2.0/3.0) * x + 1; },
+            0, 3
+        ], { strokeColor: COL, strokeWidth: SW, fixed: true, highlight: false });
+
+        // Open circle at (3, 3)
+        board.create('point', [3, 3], {
+            name: '', size: 5, fixed: true, highlight: false,
+            fillColor: '#ffffff', strokeColor: COL, strokeWidth: 1.5
+        });
+
+        // ── Piece 5: Horizontal segment y = 1, x >= 3 ──────────────────
+        board.create('functiongraph', [
+            function(x) { return 1; },
+            3, 7
+        ], { strokeColor: COL, strokeWidth: SW, fixed: true, highlight: false });
+
+        // Filled dot at (3, 1)
+        board.create('point', [3, 1], {
+            name: '', size: 5, fixed: true, highlight: false,
+            fillColor: COL, strokeColor: COL
+        });
+
+        // ── Corner point at (0, 1) — small filled dot to mark the corner ──
+        board.create('point', [0, 1], {
+            name: '', size: 3, fixed: true, highlight: false,
+            fillColor: COL, strokeColor: COL
+        });
+
+        // ── Function label ──────────────────────────────────────────────
+        board.create('text', [-6.5, 3, 'f(x)'], {
+            fontSize: 13, color: COL, useKatex: true, fixed: true, highlight: false
+        });
+    </script>
+</body>
+</html>
