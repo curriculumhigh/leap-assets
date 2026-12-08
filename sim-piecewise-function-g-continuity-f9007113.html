@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Piecewise Function g(x)</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 700px; margin: 0; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-9.2, 6.4, 8.2, -2.2],
+            axis: false,
+            showNavigation: false,
+            showCopyright: false,
+            pan: { enabled: false },
+            zoom: { enabled: false }
+        });
+
+        // ── Manual major gridlines ──────────────────────────────────────
+        var GRID_COL = '#D1D5DB';
+        var GRID_SW = 0.6;
+        var i;
+
+        // Vertical gridlines at every integer x from -8 to 7
+        for (i = -8; i <= 7; i++) {
+            board.create('segment', [[i, -2.0], [i, 6.2]], {
+                strokeColor: GRID_COL, strokeWidth: GRID_SW,
+                fixed: true, highlight: false, dash: 0
+            });
+        }
+
+        // Horizontal gridlines at every integer y from -1 to 5
+        for (i = -1; i <= 5; i++) {
+            board.create('segment', [[-9.0, i], [8.0, i]], {
+                strokeColor: GRID_COL, strokeWidth: GRID_SW,
+                fixed: true, highlight: false, dash: 0
+            });
+        }
+
+        // ── Manual axes ─────────────────────────────────────────────────
+        // x-axis
+        board.create('arrow', [[-9.0, 0], [8.0, 0]], {
+            strokeColor: '#444444', strokeWidth: 1.2,
+            lastArrow: { type: 2, size: 6 },
+            fixed: true, highlight: false
+        });
+
+        // y-axis
+        board.create('arrow', [[0, -2.0], [0, 6.2]], {
+            strokeColor: '#444444', strokeWidth: 1.2,
+            lastArrow: { type: 2, size: 6 },
+            fixed: true, highlight: false
+        });
+
+        // ── Manual tick marks and labels on x-axis ──────────────────────
+        var xTicks = [-8, -7, -6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6, 7];
+        var tickLen = 0.12;
+
+        for (i = 0; i < xTicks.length; i++) {
+            var tx = xTicks[i];
+            board.create('segment', [[tx, -tickLen], [tx, tickLen]], {
+                strokeColor: '#444444', strokeWidth: 1.0,
+                fixed: true, highlight: false
+            });
+            board.create('text', [tx, -0.45, String(tx)], {
+                fontSize: 11, color: '#444444', anchorX: 'middle', anchorY: 'top',
+                fixed: true, highlight: false
+            });
+        }
+
+        // ── Manual tick marks and labels on y-axis ──────────────────────
+        var yTicks = [-1, 1, 2, 3, 4, 5];
+
+        for (i = 0; i < yTicks.length; i++) {
+            var ty = yTicks[i];
+            board.create('segment', [[-tickLen, ty], [tickLen, ty]], {
+                strokeColor: '#444444', strokeWidth: 1.0,
+                fixed: true, highlight: false
+            });
+            board.create('text', [-0.35, ty, String(ty)], {
+                fontSize: 11, color: '#444444', anchorX: 'right', anchorY: 'middle',
+                fixed: true, highlight: false
+            });
+        }
+
+        // ── Axis name labels ────────────────────────────────────────────
+        board.create('text', [7.7, -0.45, 'x'], { useKatex: true, fontSize: 14, fixed: true, highlight: false });
+        board.create('text', [0.3, 5.9, 'y'], { useKatex: true, fontSize: 14, fixed: true, highlight: false });
+
+        // ── Curves ──────────────────────────────────────────────────────
+        var COL = '#222222';
+        var SW = 1.8;
+
+        // Piece 1: g(x) = -(1/9)(x+4)^2 + 3, x in [-7, -4]
+        board.create('functiongraph', [
+            function(x) { return -(1.0 / 9.0) * Math.pow(x + 4, 2) + 3; },
+            -7, -4
+        ], { strokeColor: COL, strokeWidth: SW, fixed: true, highlight: false });
+
+        // Piece 2: g(x) = -(2/3)x + 1/3, x in [-4, -1)
+        board.create('functiongraph', [
+            function(x) { return -(2.0 / 3.0) * x + 1.0 / 3.0; },
+            -4, -1
+        ], { strokeColor: COL, strokeWidth: SW, fixed: true, highlight: false });
+
+        // Piece 3: g(x) = (2/sqrt(3)) * sqrt(2 - x) + 1, x in [-1, 2]
+        board.create('functiongraph', [
+            function(x) { return (2.0 / Math.sqrt(3)) * Math.sqrt(2 - x) + 1; },
+            -1, 2
+        ], { strokeColor: COL, strokeWidth: SW, fixed: true, highlight: false });
+
+        // Piece 4: g(x) = (2/sqrt(3)) * sqrt(x - 2) + 1, x in [2, 5]
+        board.create('functiongraph', [
+            function(x) { return (2.0 / Math.sqrt(3)) * Math.sqrt(x - 2) + 1; },
+            2, 5
+        ], { strokeColor: COL, strokeWidth: SW, fixed: true, highlight: false });
+
+        // ── Filled dots ─────────────────────────────────────────────────
+        board.create('point', [-7, 2], {
+            name: '', size: 5, color: COL, fixed: true, highlight: false
+        });
+        board.create('point', [-4, 3], {
+            name: '', size: 5, color: COL, fixed: true, highlight: false
+        });
+        board.create('point', [-1, 3], {
+            name: '', size: 5, color: COL, fixed: true, highlight: false
+        });
+        board.create('point', [2, 1], {
+            name: '', size: 5, color: COL, fixed: true, highlight: false
+        });
+        board.create('point', [5, 1], {
+            name: '', size: 5, color: COL, fixed: true, highlight: false
+        });
+
+        // ── Open circles ────────────────────────────────────────────────
+        board.create('point', [-1, 1], {
+            name: '', size: 5,
+            fillColor: '#ffffff', strokeColor: COL, strokeWidth: 1.5,
+            fixed: true, highlight: false
+        });
+        board.create('point', [5, 3], {
+            name: '', size: 5,
+            fillColor: '#ffffff', strokeColor: COL, strokeWidth: 1.5,
+            fixed: true, highlight: false
+        });
+
+        // ── Function label ──────────────────────────────────────────────
+        board.create('text', [-6.5, 3.8, 'g(x)'], {
+            useKatex: true, fontSize: 13, color: COL, fixed: true, highlight: false
+        });
+    </script>
+</body>
+</html>
