@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parabolic Arc</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 450px; margin: 0; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var A_COEFF = -1 / 70;
+        var B_COEFF = 13 / 14;
+        var C_COEFF = 5;
+
+        function f(x) {
+            return A_COEFF * x * x + B_COEFF * x + C_COEFF;
+        }
+
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-8, 27, 88, -4],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            pan: { enabled: false },
+            zoom: { enabled: false }
+        });
+
+        var xAxis = board.create('arrow', [[0, 0], [85, 0]], {
+            strokeColor: '#444444', strokeWidth: 1.2,
+            lastArrow: { type: 2, size: 6 },
+            fixed: true, highlight: false
+        });
+
+        var yAxis = board.create('arrow', [[0, 0], [0, 26]], {
+            strokeColor: '#444444', strokeWidth: 1.2,
+            lastArrow: { type: 2, size: 6 },
+            fixed: true, highlight: false
+        });
+
+        var ix, gy;
+        for (ix = 10; ix <= 80; ix += 10) {
+            board.create('segment', [[ix, 0], [ix, 25]], {
+                strokeColor: '#D1D5DB', strokeWidth: 0.4, fixed: true, highlight: false
+            });
+        }
+        for (gy = 5; gy <= 25; gy += 5) {
+            board.create('segment', [[0, gy], [80, gy]], {
+                strokeColor: '#D1D5DB', strokeWidth: 0.4, fixed: true, highlight: false
+            });
+        }
+
+        var tickLen = 0.6;
+
+        for (ix = 0; ix <= 80; ix += 10) {
+            board.create('segment', [[ix, -tickLen], [ix, tickLen]], {
+                strokeColor: '#444444', strokeWidth: 1.0, fixed: true, highlight: false
+            });
+            board.create('text', [ix, -2.0, String(ix)], {
+                anchorX: 'middle', anchorY: 'middle',
+                fontSize: 11, color: '#444444', fixed: true, highlight: false
+            });
+        }
+
+        for (gy = 5; gy <= 25; gy += 5) {
+            board.create('segment', [[-1.2, gy], [1.2, gy]], {
+                strokeColor: '#444444', strokeWidth: 1.0, fixed: true, highlight: false
+            });
+            board.create('text', [-3.5, gy, String(gy)], {
+                anchorX: 'middle', anchorY: 'middle',
+                fontSize: 11, color: '#444444', fixed: true, highlight: false
+            });
+        }
+
+        board.create('text', [84, -2.0, 'x'], {
+            useKatex: true, fontSize: 14, fixed: true, highlight: false
+        });
+        board.create('text', [2.0, 25.5, 'y'], {
+            useKatex: true, fontSize: 14, fixed: true, highlight: false
+        });
+
+        board.create('functiongraph', [
+            function(x) { return f(x); },
+            0, 70
+        ], {
+            strokeColor: '#222222', strokeWidth: 1.8, fixed: true, highlight: false
+        });
+
+        board.create('text', [58, 14, 'f(x)'], {
+            useKatex: true, fontSize: 13, color: '#222222', fixed: true, highlight: false
+        });
+    </script>
+</body>
+</html>
