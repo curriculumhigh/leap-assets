@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parabola: vertex at origin, opens left, directrix</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+<script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<style>
+html, body { margin:0; padding:0; height:100%; overflow:hidden; background:transparent;
+              font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; }
+.container { max-width:520px; margin:0 auto; padding:6px; height:calc(100% - 12px); }
+.board-wrapper { background:white; border-radius:8px; padding:10px; height:calc(100% - 20px);
+                 display:flex; align-items:center; justify-content:center; }
+#board { width:100%; height:100%; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="board-wrapper" id="wrap"><div id="board"></div></div>
+</div>
+<script>
+// Window x -10..6, y -10..10 (+ small margin for arrowheads)
+var BB = [-10.5, 10.6, 6.6, -10.6];
+var ASPECT = (BB[2] - BB[0]) / (BB[1] - BB[3]);
+var wrap = document.getElementById('wrap');
+var boardDiv = document.getElementById('board');
+var board = null;
+
+var COL_PRIMARY = '#222222';      // primary curve + key point
+var COL_CONSTRUCT = '#0EA5E9';    // construction line (directrix)
+var TICK_HALO = 'text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff;';
+
+// Size the board div to the window's aspect ratio so 1 unit is square and nothing is clipped.
+// Returns null while the iframe is hidden (zero size); the ResizeObserver builds it once shown.
+function fitSize() {
+  var w = wrap.clientWidth - 20, h = wrap.clientHeight - 20;
+  if (w <= 0 || h <= 0) return null;
+  var bw = w, bh = w / ASPECT;
+  if (bh > h) { bh = h; bw = h * ASPECT; }
+  bw = Math.floor(bw); bh = Math.floor(bh);
+  boardDiv.style.width = bw + 'px';
+  boardDiv.style.height = bh + 'px';
+  return [bw, bh];
+}
+
+function build() {
+  board = JXG.JSXGraph.initBoard('board', {
+    boundingbox: BB,
+    axis: true,
+    keepAspectRatio: true,
+    showCopyright: false, showNavigation: false,
+    pan: { enabled: false }, zoom: { enabled: false, wheel: false },
+    defaultAxes: {
+      x: {
+        strokeColor: '#444444', strokeWidth: 1.2,
+        lastArrow: { type: 2, size: 6 },
+        ticks: { strokeColor: '#444444', minorTicks: 0, ticksDistance: 2, insertTicks: false, majorHeight: 8, drawZero: false,
+                 label: { fontSize: 11, strokeColor: '#000000', display: 'html', cssStyle: TICK_HALO } }
+      },
+      y: {
+        strokeColor: '#444444', strokeWidth: 1.2,
+        lastArrow: { type: 2, size: 6 },
+        ticks: { strokeColor: '#444444', minorTicks: 0, ticksDistance: 2, insertTicks: false, majorHeight: 8, drawZero: false,
+                 label: { fontSize: 11, strokeColor: '#000000', display: 'html', anchorX: 'left', offset: [7, 0], cssStyle: TICK_HALO } }
+      }
+    },
+    grid: { majorStep: [1, 1], minorElements: 0, strokeColor: '#D1D5DB', strokeWidth: 0.4 }
+  });
+
+  // Directrix x = 4 (dashed construction line, across the window)
+  board.create('segment', [[4, -10.6], [4, 10.6]], {
+    strokeColor: COL_CONSTRUCT, strokeWidth: 1.0, dash: 2,
+    fixed: true, highlight: false
+  });
+
+  // Parabola x = -(1/16) y^2, y from -10 to 10 (opens left) - primary curve
+  board.create('curve', [
+    function(t) { return -t * t / 16; },
+    function(t) { return t; },
+    -10.6, 10.6
+  ], { strokeColor: COL_PRIMARY, strokeWidth: 1.8, highlight: false, fixed: true });
+
+  // Vertex at (0, 0) - key point (single curve)
+  board.create('point', [0, 0], {
+    name: 'vertex', size: 5, color: COL_PRIMARY, showInfobox: false,
+    label: { offset: [9, 12], strokeColor: COL_PRIMARY, fontSize: 13, cssStyle: 'font-weight:600;' },
+    fixed: true, highlight: false
+  });
+
+  // Directrix label - left of the line (clear side), near the top
+  board.create('text', [3.75, 9.0, 'directrix'], {
+    anchorX: 'right', anchorY: 'middle', fixed: true, highlight: false,
+    strokeColor: COL_CONSTRUCT, fontSize: 13, cssStyle: 'font-weight:600;'
+  });
+
+  // Axis labels (KaTeX). x above the axis to clear the tick numbers; y left of the axis
+  // because the y-tick numbers sit on the right of the axis.
+  board.create('text', [6.05, 0.6, 'x'], { useKatex: true, fontSize: 14, strokeColor: '#000000', fixed: true, highlight: false });
+  board.create('text', [-0.75, 10.15, 'y'], { useKatex: true, fontSize: 14, strokeColor: '#000000', fixed: true, highlight: false });
+
+  board.update();
+}
+
+function refit() {
+  var s = fitSize();
+  if (!s) return;
+  if (!board) { build(); return; }
+  board.resizeContainer(s[0], s[1], true, true);
+  board.setBoundingBox(BB, true);
+  board.fullUpdate();
+}
+
+refit();
+if (window.ResizeObserver) { new ResizeObserver(refit).observe(wrap); }
+window.addEventListener('resize', refit);
+</script>
+</body>
+</html>
