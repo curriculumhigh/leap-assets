@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Base and Index Infographic</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body {
+            margin: 0; padding: 0; overflow: hidden; height: 100%;
+            background: transparent;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        .container {
+            max-width: 520px;
+            margin: 0;
+            padding: 6px;
+            height: calc(100% - 12px);
+        }
+        .card {
+            background: white;
+            border-radius: 8px;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Main horizontal layout */
+        .main-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 0;
+        }
+
+        /* Left: underbrace expression */
+        .left-part {
+            font-size: 28px;
+            text-align: center;
+        }
+
+        /* Equals sign */
+        .equals {
+            font-family: 'KaTeX_Main', 'Times New Roman', serif;
+            font-size: 36px;
+            color: #222;
+            padding: 18px 14px 0 14px;
+        }
+
+        /* Right: hand-built 2^3 with annotations */
+        .right-part {
+            position: relative;
+            width: 160px;
+            height: 160px;
+        }
+
+        /* The big blue 2 */
+        .big-base {
+            position: absolute;
+            top: 12px;
+            left: 0;
+            font-family: 'KaTeX_Main', 'Times New Roman', serif;
+            font-size: 52px;
+            font-weight: normal;
+            color: #2563EB;
+            line-height: 1;
+        }
+
+        /* The green superscript 3 */
+        .big-index {
+            position: absolute;
+            top: 0px;
+            left: 36px;
+            font-family: 'KaTeX_Main', 'Times New Roman', serif;
+            font-size: 32px;
+            font-weight: normal;
+            color: #059669;
+            line-height: 1;
+        }
+
+        /* "Base" label */
+        .lbl-base {
+            position: absolute;
+            top: 108px;
+            left: 2px;
+            font-size: 15px;
+            font-weight: 700;
+            color: #2563EB;
+        }
+
+        /* "Index" label */
+        .lbl-index {
+            position: absolute;
+            top: 6px;
+            left: 108px;
+            font-size: 15px;
+            font-weight: 700;
+            color: #059669;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="main-row">
+
+                <!-- Left: underbrace -->
+                <div class="left-part" id="left-expr"></div>
+
+                <!-- Equals -->
+                <div class="equals">=</div>
+
+                <!-- Right: hand-built 2^3 + arrows + labels -->
+                <div class="right-part">
+                    <span class="big-base">2</span>
+                    <span class="big-index">3</span>
+
+                    <!-- SVG arrows -->
+                    <svg style="position:absolute; top:0; left:0; width:160px; height:160px; pointer-events:none;" viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <marker id="ah-blue" markerWidth="8" markerHeight="6" refX="4" refY="3" orient="auto">
+                                <polygon points="0 0, 8 3, 0 6" fill="#2563EB"/>
+                            </marker>
+                            <marker id="ah-green" markerWidth="8" markerHeight="6" refX="4" refY="3" orient="auto">
+                                <polygon points="0 0, 8 3, 0 6" fill="#059669"/>
+                            </marker>
+                        </defs>
+
+                        <!-- Blue vertical arrow: starts below the "2", points down to "Base" -->
+                        <line x1="18" y1="72" x2="18" y2="100" stroke="#2563EB" stroke-width="2" marker-end="url(#ah-blue)"/>
+
+                        <!-- Green horizontal arrow: starts right of the "3", points right to "Index" -->
+                        <line x1="62" y1="16" x2="100" y2="16" stroke="#059669" stroke-width="2" marker-end="url(#ah-green)"/>
+                    </svg>
+
+                    <div class="lbl-base">Base</div>
+                    <div class="lbl-index">Index</div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Only the left side uses KaTeX (the underbrace part)
+        katex.render(
+            '\\underbrace{2 \\times 2 \\times 2}_{\\text{2 multiplied by itself 3 times}}',
+            document.getElementById('left-expr'),
+            { throwOnError: false, displayMode: true }
+        );
+    </script>
+</body>
+</html>
