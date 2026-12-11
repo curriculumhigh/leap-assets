@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scatter Plot — Hours of TV vs Test Score</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 450px; margin: 0 auto; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-1.2, 108, 7.5, -12],
+            axis: true,
+            showNavigation: false,
+            showCopyright: false,
+            pan: { enabled: false },
+            zoom: { enabled: false },
+            defaultAxes: {
+                x: {
+                    strokeColor: '#444444', strokeWidth: 1.2,
+                    lastArrow: { type: 2, size: 6 },
+                    ticks: {
+                        strokeColor: '#444444',
+                        label: { fontSize: 11 },
+                        minorTicks: 0,
+                        ticksDistance: 1
+                    }
+                },
+                y: {
+                    strokeColor: '#444444', strokeWidth: 1.2,
+                    lastArrow: { type: 2, size: 6 },
+                    ticks: {
+                        strokeColor: '#444444',
+                        label: { fontSize: 11 },
+                        minorTicks: 0,
+                        ticksDistance: 10
+                    }
+                }
+            },
+            grid: {
+                strokeColor: '#D1D5DB',
+                strokeWidth: 0.4
+            }
+        });
+
+        // x and y at axis arrow tips
+        board.create('text', [7.1, -2.5, '\\textit{x}'], {
+            fontSize: 14, fixed: true, highlight: false, useKatex: true
+        });
+        board.create('text', [0.3, 105, '\\textit{y}'], {
+            fontSize: 14, fixed: true, highlight: false, useKatex: true
+        });
+
+        // Descriptive axis labels
+        // x-axis: "Hours of TV" centered below the axis
+        board.create('text', [3.8, -8, '\\textit{Hours of TV}'], {
+            fontSize: 13, fixed: true, highlight: false, useKatex: true,
+            anchorX: 'middle', anchorY: 'middle'
+        });
+
+        // y-axis: "Test Score" rotated alongside the axis
+        board.create('text', [-0.55, 55, '\\textit{Test Score}'], {
+            fontSize: 13, fixed: true, highlight: false, useKatex: true,
+            anchorX: 'middle', anchorY: 'middle',
+            display: 'html',
+            cssStyle: 'transform: rotate(-90deg); transform-origin: center center;'
+        });
+
+        // Data points
+        var data = [
+            [1, 90], [1.5, 88], [2, 75], [3, 70],
+            [3.5, 68], [4, 55], [5, 52], [5.5, 42]
+        ];
+
+        for (var i = 0; i < data.length; i++) {
+            board.create('point', data[i], {
+                name: '',
+                size: 2,
+                color: '#222222',
+                fixed: true,
+                highlight: false,
+                showInfobox: false
+            });
+        }
+    </script>
+</body>
+</html>
