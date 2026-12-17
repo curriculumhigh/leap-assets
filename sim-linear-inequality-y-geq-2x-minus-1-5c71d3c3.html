@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Linear Inequality y ≥ 2x − 1</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 600px; margin: 0; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-3.8, 6.8, 5.8, -4.8],
+            axis: true,
+            showNavigation: false,
+            showCopyright: false,
+            pan: { enabled: false },
+            zoom: { enabled: false },
+            defaultAxes: {
+                x: {
+                    strokeColor: '#444444', strokeWidth: 1.2,
+                    lastArrow: { type: 2, size: 6 },
+                    ticks: {
+                        strokeColor: '#444444',
+                        label: { fontSize: 11 },
+                        minorTicks: 0,
+                        ticksDistance: 1
+                    }
+                },
+                y: {
+                    strokeColor: '#444444', strokeWidth: 1.2,
+                    lastArrow: { type: 2, size: 6 },
+                    ticks: {
+                        strokeColor: '#444444',
+                        label: { fontSize: 11 },
+                        minorTicks: 0,
+                        ticksDistance: 1
+                    }
+                }
+            },
+            grid: {
+                strokeColor: '#D1D5DB',
+                strokeWidth: 0.4
+            }
+        });
+
+        // Axis labels
+        board.create('text', [5.4, -0.45, 'x'], { fontSize: 14, fixed: true, highlight: false, useKatex: true });
+        board.create('text', [0.25, 6.4, 'y'], { fontSize: 14, fixed: true, highlight: false, useKatex: true });
+
+        // Shaded region (unwanted — below the line)
+        var xMin = -3.8, xMax = 5.8, yMin = -4.8;
+
+        board.create('curve', [
+            [xMin, xMax, xMax, xMin],
+            [2 * xMin - 1, 2 * xMax - 1, yMin, yMin]
+        ], {
+            strokeWidth: 0,
+            fillColor: '#222222',
+            fillOpacity: 0.12,
+            fixed: true,
+            highlight: false
+        });
+
+        // Solid boundary line y = 2x - 1
+        board.create('functiongraph', [
+            function(x) { return 2 * x - 1; }
+        ], {
+            strokeColor: '#222222',
+            strokeWidth: 1.8,
+            fixed: true,
+            highlight: false
+        });
+
+        // Key points
+        board.create('point', [0, -1], {
+            name: '', size: 4, color: '#222222', fixed: true,
+            highlight: false, showInfobox: false
+        });
+        board.create('point', [2, 3], {
+            name: '', size: 4, color: '#222222', fixed: true,
+            highlight: false, showInfobox: false
+        });
+
+        // Coordinate labels
+        board.create('text', [0.3, -1.5, '(0, -1)'], {
+            fontSize: 12, color: '#222222', fixed: true, highlight: false, useKatex: true
+        });
+        board.create('text', [2.3, 3.3, '(2, 3)'], {
+            fontSize: 12, color: '#222222', fixed: true, highlight: false, useKatex: true
+        });
+
+        // Line equation label
+        board.create('text', [3.6, 6.2, 'y = 2x - 1'], {
+            fontSize: 13, color: '#222222', fixed: true, highlight: false, useKatex: true
+        });
+    </script>
+</body>
+</html>
