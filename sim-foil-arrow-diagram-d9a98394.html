@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FOIL Arrow Diagram</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 300px; margin: 0 auto; padding: 4px; height: calc(100% - 8px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 4px; height: calc(100% - 8px); }
+        #board { width: 100%; height: 100%; }
+        .jxgbox text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-5, 4.5, 5, -3.5],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            pan: { enabled: false },
+            zoom: { enabled: false }
+        });
+
+        var exprY = 0;
+        var fs = 20;
+
+        board.create('text', [-3.8, exprY, '('], { fontSize: fs, fixed: true, highlight: false, anchorX: 'middle' });
+        board.create('text', [-2.9, exprY, 'x'], { fontSize: fs, fixed: true, highlight: false, anchorX: 'middle', useKatex: true });
+        board.create('text', [-2.0, exprY, '+'], { fontSize: fs, fixed: true, highlight: false, anchorX: 'middle' });
+        board.create('text', [-1.1, exprY, 'a'], { fontSize: fs, fixed: true, highlight: false, anchorX: 'middle', useKatex: true });
+        board.create('text', [-0.3, exprY, ')('], { fontSize: fs, fixed: true, highlight: false, anchorX: 'middle' });
+        board.create('text', [0.8, exprY, 'x'], { fontSize: fs, fixed: true, highlight: false, anchorX: 'middle', useKatex: true });
+        board.create('text', [1.7, exprY, '+'], { fontSize: fs, fixed: true, highlight: false, anchorX: 'middle' });
+        board.create('text', [2.6, exprY, 'b'], { fontSize: fs, fixed: true, highlight: false, anchorX: 'middle', useKatex: true });
+        board.create('text', [3.4, exprY, ')'], { fontSize: fs, fixed: true, highlight: false, anchorX: 'middle' });
+
+        var x1 = -2.9;
+        var aPos = -1.1;
+        var x2 = 0.8;
+        var bPos = 2.6;
+
+        var topY = exprY + 0.9;
+        var botY = exprY - 0.9;
+
+        var COL_XX = '#2563EB';
+        var COL_XB = '#DC2626';
+        var COL_AX = '#059669';
+        var COL_AB = '#D97706';
+
+        function curvedArrow(x0, y0, cx1, cy1, cx2, cy2, x3, y3, color, width) {
+            board.create('curve', [
+                function(t) {
+                    var s = 1 - t;
+                    return s*s*s*x0 + 3*s*s*t*cx1 + 3*s*t*t*cx2 + t*t*t*x3;
+                },
+                function(t) {
+                    var s = 1 - t;
+                    return s*s*s*y0 + 3*s*s*t*cy1 + 3*s*t*t*cy2 + t*t*t*y3;
+                },
+                0, 1
+            ], {
+                strokeColor: color,
+                strokeWidth: width || 2,
+                fixed: true,
+                highlight: false,
+                numberPointsHigh: 200
+            });
+
+            var arrSize = 0.35;
+            var dx = 3 * (x3 - cx2);
+            var dy = 3 * (y3 - cy2);
+            var len = Math.sqrt(dx * dx + dy * dy);
+            if (len > 0) { dx /= len; dy /= len; }
+
+            var ax = x3;
+            var ay = y3;
+            var lx = ax - arrSize * dx + arrSize * 0.4 * dy;
+            var ly = ay - arrSize * dy - arrSize * 0.4 * dx;
+            var rx = ax - arrSize * dx - arrSize * 0.4 * dy;
+            var ry = ay - arrSize * dy + arrSize * 0.4 * dx;
+
+            var ap1 = board.create('point', [ax, ay], { visible: false, fixed: true, name: '' });
+            var ap2 = board.create('point', [lx, ly], { visible: false, fixed: true, name: '' });
+            var ap3 = board.create('point', [rx, ry], { visible: false, fixed: true, name: '' });
+
+            board.create('polygon', [ap1, ap2, ap3], {
+                fillColor: color, fillOpacity: 1,
+                borders: { strokeColor: color, strokeWidth: 0.5 },
+                vertices: { visible: false },
+                fixed: true, highlight: false,
+                hasInnerPoints: false
+            });
+        }
+
+        curvedArrow(
+            x1, topY,
+            x1 + 0.3, topY + 2.6,
+            x2 - 0.3, topY + 2.6,
+            x2, topY,
+            COL_XX, 2
+        );
+
+        curvedArrow(
+            x1, topY,
+            x1 + 0.5, topY + 3.6,
+            bPos - 0.5, topY + 3.6,
+            bPos, topY,
+            COL_XB, 2
+        );
+
+        curvedArrow(
+            aPos, botY,
+            aPos + 0.3, botY - 1.8,
+            x2 - 0.3, botY - 1.8,
+            x2, botY,
+            COL_AX, 2
+        );
+
+        curvedArrow(
+            aPos, botY,
+            aPos + 0.3, botY - 2.8,
+            bPos - 0.3, botY - 2.8,
+            bPos, botY,
+            COL_AB, 2
+        );
+
+    </script>
+</body>
+</html>
