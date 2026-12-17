@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Linear Inequality Region — y > −3x + 7</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 600px; margin: 0; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-2.8, 9.8, 5.8, -4.8],
+            axis: true,
+            showNavigation: false,
+            showCopyright: false,
+            pan: { enabled: false },
+            zoom: { enabled: false },
+            defaultAxes: {
+                x: {
+                    strokeColor: '#444444', strokeWidth: 1.2,
+                    lastArrow: { type: 2, size: 6 },
+                    ticks: {
+                        strokeColor: '#444444',
+                        label: { fontSize: 11 },
+                        minorTicks: 0,
+                        ticksDistance: 1
+                    }
+                },
+                y: {
+                    strokeColor: '#444444', strokeWidth: 1.2,
+                    lastArrow: { type: 2, size: 6 },
+                    ticks: {
+                        strokeColor: '#444444',
+                        label: { fontSize: 11 },
+                        minorTicks: 0,
+                        ticksDistance: 1
+                    }
+                }
+            },
+            grid: {
+                strokeColor: '#D1D5DB',
+                strokeWidth: 0.4
+            }
+        });
+
+        // Axis labels
+        board.create('text', [5.4, -0.45, '<i>x</i>'], { fontSize: 14, fixed: true, highlight: false });
+        board.create('text', [0.2, 9.4, '<i>y</i>'], { fontSize: 14, fixed: true, highlight: false });
+
+        // Line function: y = -3x + 7
+        var lineFunc = function(x) { return -3 * x + 7; };
+
+        // Bounding box edges
+        var xMin = -2.8, xMax = 5.8, yMin = -4.8, yMax = 9.8;
+
+        // Compute where the line enters and exits the visible bounding box
+        var xEntryTop = (7 - yMax) / 3;
+        var xExitBottom = (7 - yMin) / 3;
+
+        // Shaded region (unwanted, below the line): polygon
+        var shadePts = [
+            board.create('point', [xEntryTop, yMax], { visible: false, fixed: true, name: '' }),
+            board.create('point', [xExitBottom, yMin], { visible: false, fixed: true, name: '' }),
+            board.create('point', [xMax, yMin], { visible: false, fixed: true, name: '' }),
+            board.create('point', [xMax, yMax], { visible: false, fixed: true, name: '' })
+        ];
+
+        board.create('polygon', shadePts, {
+            fillColor: '#888888',
+            fillOpacity: 0.15,
+            borders: { strokeWidth: 0, visible: false },
+            vertices: { visible: false },
+            hasInnerPoints: false,
+            fixed: true,
+            highlight: false
+        });
+
+        // Dashed line y = -3x + 7
+        board.create('functiongraph', [lineFunc, xMin, xMax], {
+            strokeColor: '#222222',
+            strokeWidth: 1.8,
+            dash: 2,
+            fixed: true,
+            highlight: false
+        });
+
+        // Key points
+        var pt1 = board.create('point', [0, 7], {
+            name: '', size: 5, color: '#222222', fixed: true,
+            highlight: false, showInfobox: false
+        });
+
+        var pt2 = board.create('point', [1, 4], {
+            name: '', size: 5, color: '#222222', fixed: true,
+            highlight: false, showInfobox: false
+        });
+
+        // Coordinate labels with KaTeX
+        board.create('text', [0.3, 7.5, '(0,\\, 7)'], {
+            useKatex: true, fontSize: 13, color: '#222222',
+            fixed: true, highlight: false
+        });
+
+        board.create('text', [1.3, 4.5, '(1,\\, 4)'], {
+            useKatex: true, fontSize: 13, color: '#222222',
+            fixed: true, highlight: false
+        });
+    </script>
+</body>
+</html>
