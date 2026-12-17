@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Linear Inequality Graph — y = −2x + 4</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 600px; margin: 0; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-3.8, 6.8, 5.8, -2.8],
+            axis: true,
+            showNavigation: false,
+            showCopyright: false,
+            pan: { enabled: false },
+            zoom: { enabled: false },
+            defaultAxes: {
+                x: {
+                    strokeColor: '#444444', strokeWidth: 1.2,
+                    lastArrow: { type: 2, size: 6 },
+                    ticks: {
+                        strokeColor: '#444444',
+                        label: { fontSize: 11 },
+                        minorTicks: 0,
+                        ticksDistance: 1
+                    }
+                },
+                y: {
+                    strokeColor: '#444444', strokeWidth: 1.2,
+                    lastArrow: { type: 2, size: 6 },
+                    ticks: {
+                        strokeColor: '#444444',
+                        label: { fontSize: 11 },
+                        minorTicks: 0,
+                        ticksDistance: 1
+                    }
+                }
+            },
+            grid: {
+                strokeColor: '#D1D5DB',
+                strokeWidth: 0.4
+            }
+        });
+
+        // Axis labels
+        board.create('text', [5.4, -0.45, '<i>x</i>'], { fontSize: 14, fixed: true, highlight: false });
+        board.create('text', [0.25, 6.4, '<i>y</i>'], { fontSize: 14, fixed: true, highlight: false });
+
+        // Shaded region below the line (unwanted region)
+        // Line: y = -2x + 4; at x = -3.8, y = 11.6; at x = 5.8, y = -7.6
+        // Polygon: line from left-edge to right-edge, then down to bottom-right, bottom-left
+        var shadedRegion = board.create('polygon', [
+            [-3.8, 11.6],
+            [5.8, -7.6],
+            [5.8, -2.8],
+            [-3.8, -2.8]
+        ], {
+            fillColor: '#222222',
+            fillOpacity: 0.12,
+            borders: { visible: false },
+            vertices: { visible: false },
+            fixed: true,
+            highlight: false,
+            hasInnerPoints: false
+        });
+
+        // Dashed boundary line y = -2x + 4
+        board.create('functiongraph', [
+            function(x) { return -2 * x + 4; }
+        ], {
+            strokeColor: '#222222',
+            strokeWidth: 1.8,
+            dash: 2,
+            fixed: true,
+            highlight: false
+        });
+
+        // Key points on the line
+        board.create('point', [0, 4], {
+            name: '', size: 4, color: '#222222',
+            fixed: true, highlight: false, showInfobox: false
+        });
+        board.create('point', [2, 0], {
+            name: '', size: 4, color: '#222222',
+            fixed: true, highlight: false, showInfobox: false
+        });
+    </script>
+</body>
+</html>
