@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Linear Inequality y > 4x − 7</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 600px; margin: 0; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-1.5, 11.5, 6.5, -9.5],
+            axis: true,
+            showNavigation: false,
+            showCopyright: false,
+            pan: { enabled: false },
+            zoom: { enabled: false },
+            defaultAxes: {
+                x: {
+                    strokeColor: '#444444', strokeWidth: 1.2,
+                    lastArrow: { type: 2, size: 6 },
+                    ticks: {
+                        strokeColor: '#444444',
+                        label: { fontSize: 11 },
+                        minorTicks: 0,
+                        ticksDistance: 1
+                    }
+                },
+                y: {
+                    strokeColor: '#444444', strokeWidth: 1.2,
+                    lastArrow: { type: 2, size: 6 },
+                    ticks: {
+                        strokeColor: '#444444',
+                        label: { fontSize: 11 },
+                        minorTicks: 0,
+                        ticksDistance: 1
+                    }
+                }
+            },
+            grid: {
+                strokeColor: '#D1D5DB',
+                strokeWidth: 0.4
+            }
+        });
+
+        // Axis labels
+        board.create('text', [6.1, -0.5, '<i>x</i>'], { fontSize: 14, fixed: true, highlight: false });
+        board.create('text', [0.25, 11.1, '<i>y</i>'], { fontSize: 14, fixed: true, highlight: false });
+
+        // Line function: y = 4x - 7
+        function lineY(x) {
+            return 4 * x - 7;
+        }
+
+        // Bounding box edges
+        var xMin = -1.5, xMax = 6.5, yMin = -9.5, yMax = 11.5;
+
+        // Line enters window from bottom at x = (yMin + 7)/4 = -0.625
+        // Line exits window at top at x = (yMax + 7)/4 = 4.625
+        var lineEntryX = (yMin + 7) / 4;
+        var lineExitX = (yMax + 7) / 4;
+
+        // Shaded polygon: region ABOVE the dashed line, clipped to visible window
+        var pTL = board.create('point', [xMin, yMax], { visible: false, fixed: true, name: '' });
+        var pBL = board.create('point', [xMin, yMin], { visible: false, fixed: true, name: '' });
+        var pLineBottom = board.create('point', [lineEntryX, yMin], { visible: false, fixed: true, name: '' });
+        var pLineTop = board.create('point', [lineExitX, yMax], { visible: false, fixed: true, name: '' });
+
+        board.create('polygon', [pTL, pBL, pLineBottom, pLineTop], {
+            fillColor: '#222222',
+            fillOpacity: 0.12,
+            borders: { visible: false },
+            vertices: { visible: false },
+            hasInnerPoints: false,
+            fixed: true,
+            highlight: false
+        });
+
+        // Dashed line y = 4x - 7
+        board.create('functiongraph', [
+            function(x) { return lineY(x); }
+        ], {
+            strokeColor: '#222222',
+            strokeWidth: 1.8,
+            dash: 2,
+            fixed: true,
+            highlight: false
+        });
+
+        // Equation label — placed BELOW the line in the unshaded region
+        board.create('text', [4.2, 6.5, 'y = 4x - 7'], {
+            useKatex: true,
+            fontSize: 13,
+            color: '#222222',
+            fixed: true,
+            highlight: false
+        });
+    </script>
+</body>
+</html>
