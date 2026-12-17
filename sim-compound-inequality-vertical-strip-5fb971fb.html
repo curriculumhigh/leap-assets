@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compound Inequality 1 ≤ x ≤ 5</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 600px; margin: 0; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-2.5, 6.8, 8.5, -2.5],
+            axis: true,
+            showNavigation: false,
+            showCopyright: false,
+            pan: { enabled: false },
+            zoom: { enabled: false },
+            defaultAxes: {
+                x: {
+                    strokeColor: '#444444', strokeWidth: 1.2,
+                    lastArrow: { type: 2, size: 6 },
+                    ticks: {
+                        strokeColor: '#444444',
+                        label: { fontSize: 11 },
+                        minorTicks: 0,
+                        ticksDistance: 1
+                    }
+                },
+                y: {
+                    strokeColor: '#444444', strokeWidth: 1.2,
+                    lastArrow: { type: 2, size: 6 },
+                    ticks: {
+                        strokeColor: '#444444',
+                        label: { fontSize: 11 },
+                        minorTicks: 0,
+                        ticksDistance: 1
+                    }
+                }
+            },
+            grid: {
+                strokeColor: '#D1D5DB',
+                strokeWidth: 0.4
+            }
+        });
+
+        // Axis labels
+        board.create('text', [8.1, -0.35, '<i>x</i>'], { fontSize: 14, fixed: true, highlight: false });
+        board.create('text', [0.2, 6.45, '<i>y</i>'], { fontSize: 14, fixed: true, highlight: false });
+
+        // ── Shaded unwanted regions (gray, low opacity) ─────────────────
+
+        // Left unwanted region: x from -2.5 to 1
+        var leftShadeP1 = board.create('point', [-2.5, 6.8], { visible: false, fixed: true, name: '' });
+        var leftShadeP2 = board.create('point', [1, 6.8], { visible: false, fixed: true, name: '' });
+        var leftShadeP3 = board.create('point', [1, -2.5], { visible: false, fixed: true, name: '' });
+        var leftShadeP4 = board.create('point', [-2.5, -2.5], { visible: false, fixed: true, name: '' });
+        board.create('polygon', [leftShadeP1, leftShadeP2, leftShadeP3, leftShadeP4], {
+            fillColor: '#888888', fillOpacity: 0.15,
+            borders: { strokeWidth: 0, visible: false },
+            vertices: { visible: false },
+            hasInnerPoints: false, fixed: true, highlight: false
+        });
+
+        // Right unwanted region: x from 5 to 8.5
+        var rightShadeP1 = board.create('point', [5, 6.8], { visible: false, fixed: true, name: '' });
+        var rightShadeP2 = board.create('point', [8.5, 6.8], { visible: false, fixed: true, name: '' });
+        var rightShadeP3 = board.create('point', [8.5, -2.5], { visible: false, fixed: true, name: '' });
+        var rightShadeP4 = board.create('point', [5, -2.5], { visible: false, fixed: true, name: '' });
+        board.create('polygon', [rightShadeP1, rightShadeP2, rightShadeP3, rightShadeP4], {
+            fillColor: '#888888', fillOpacity: 0.15,
+            borders: { strokeWidth: 0, visible: false },
+            vertices: { visible: false },
+            hasInnerPoints: false, fixed: true, highlight: false
+        });
+
+        // ── Solid vertical boundary lines (red, reference lines) ────────
+
+        // x = 1
+        board.create('segment', [[1, -2.5], [1, 6.8]], {
+            strokeColor: '#DC2626', strokeWidth: 1.0,
+            fixed: true, highlight: false
+        });
+
+        // x = 5
+        board.create('segment', [[5, -2.5], [5, 6.8]], {
+            strokeColor: '#DC2626', strokeWidth: 1.0,
+            fixed: true, highlight: false
+        });
+
+        // ── Line labels (KaTeX, red, placed near top, clear of each other) ──
+
+        // x = 1 label — to the right of the line, near top
+        board.create('text', [1.3, 6.1, 'x = 1'], {
+            useKatex: true, fontSize: 13, color: '#DC2626',
+            fixed: true, highlight: false
+        });
+
+        // x = 5 label — to the right of the line, near top
+        board.create('text', [5.3, 6.1, 'x = 5'], {
+            useKatex: true, fontSize: 13, color: '#DC2626',
+            fixed: true, highlight: false
+        });
+    </script>
+</body>
+</html>
