@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3x + 2y = 10 inequality region</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 300px; margin: 0; padding: 4px; height: calc(100% - 8px); }
+        .board-wrapper { background: white; border-radius: 6px; padding: 6px; height: calc(100% - 12px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-1.2, 7, 5.2, -1.5],
+            axis: true,
+            showNavigation: false,
+            showCopyright: false,
+            pan: { enabled: false },
+            zoom: { enabled: false },
+            defaultAxes: {
+                x: {
+                    strokeColor: '#444444', strokeWidth: 1.2,
+                    lastArrow: { type: 2, size: 5 },
+                    ticks: {
+                        strokeColor: '#444444',
+                        label: { fontSize: 10 },
+                        minorTicks: 0,
+                        ticksDistance: 1
+                    }
+                },
+                y: {
+                    strokeColor: '#444444', strokeWidth: 1.2,
+                    lastArrow: { type: 2, size: 5 },
+                    ticks: {
+                        strokeColor: '#444444',
+                        label: { fontSize: 10 },
+                        minorTicks: 0,
+                        ticksDistance: 1
+                    }
+                }
+            },
+            grid: {
+                strokeColor: '#D1D5DB',
+                strokeWidth: 0.4
+            }
+        });
+
+        // Axis labels
+        board.create('text', [4.9, -0.35, '\\textit{x}'], { fontSize: 12, useKatex: true, fixed: true, highlight: false });
+        board.create('text', [0.2, 6.6, '\\textit{y}'], { fontSize: 12, useKatex: true, fixed: true, highlight: false });
+
+        // Line: 3x + 2y = 10  =>  y = 5 - 1.5x
+        var lineFunc = function(x) { return 5 - 1.5 * x; };
+
+        board.create('functiongraph', [lineFunc, -1.2, 5.2], {
+            strokeColor: '#222222',
+            strokeWidth: 1.8,
+            fixed: true,
+            highlight: false
+        });
+
+        // Shaded region BELOW the line (unwanted region)
+        var xMin = -1.2;
+        var xMax = 5.2;
+        var yMin = -1.5;
+
+        var shadeVerts = [];
+        var steps = 60;
+        var dx = (xMax - xMin) / steps;
+        for (var i = 0; i <= steps; i++) {
+            var xx = xMin + i * dx;
+            var yy = lineFunc(xx);
+            shadeVerts.push(board.create('point', [xx, yy], { visible: false, fixed: true, name: '' }));
+        }
+        // Bottom-right and bottom-left corners
+        shadeVerts.push(board.create('point', [xMax, yMin], { visible: false, fixed: true, name: '' }));
+        shadeVerts.push(board.create('point', [xMin, yMin], { visible: false, fixed: true, name: '' }));
+
+        board.create('polygon', shadeVerts, {
+            fillColor: '#888888',
+            fillOpacity: 0.15,
+            borders: { visible: false },
+            vertices: { visible: false },
+            hasInnerPoints: false,
+            fixed: true,
+            highlight: false
+        });
+    </script>
+</body>
+</html>
