@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dilation — Similar Triangles</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 450px; margin: 0 auto; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-2, 7, 14, -5],
+            axis: false,
+            grid: false,
+            keepAspectRatio: true,
+            showNavigation: false,
+            showCopyright: false,
+            pan: { enabled: false },
+            zoom: { enabled: false }
+        });
+
+        // Colors
+        var COL_BLUE = '#2563EB';
+        var COL_RED = '#DC2626';
+        var COL_RAY = '#888888';
+
+        // Center of dilation
+        var C = board.create('point', [0, 1], {
+            name: 'C', fixed: true, size: 3, color: '#222222', highlight: false,
+            label: { fontSize: 15, color: '#222222', offset: [-16, -4], cssStyle: 'font-weight:bold' }
+        });
+
+        // Ray angles from C (top, central/horizontal, bottom)
+        var angTop = 0.45;
+        var angMid = 0.05;
+        var angBot = -0.40;
+
+        // Distances from C to blue vertices (NOT to scale — visual clarity)
+        var dBlueTop = 4.5;
+        var dBlueMid = 6.5;
+        var dBlueBot = 5.0;
+
+        // Scale factor for dilation
+        var k = 1.5;
+
+        // Blue triangle vertices
+        var blueTop = [C.X() + dBlueTop * Math.cos(angTop), C.Y() + dBlueTop * Math.sin(angTop)];
+        var blueMid = [C.X() + dBlueMid * Math.cos(angMid), C.Y() + dBlueMid * Math.sin(angMid)];
+        var blueBot = [C.X() + dBlueBot * Math.cos(angBot), C.Y() + dBlueBot * Math.sin(angBot)];
+
+        // Red triangle vertices (dilated by k=1.5)
+        var redTop = [C.X() + k * dBlueTop * Math.cos(angTop), C.Y() + k * dBlueTop * Math.sin(angTop)];
+        var redMid = [C.X() + k * dBlueMid * Math.cos(angMid), C.Y() + k * dBlueMid * Math.sin(angMid)];
+        var redBot = [C.X() + k * dBlueBot * Math.cos(angBot), C.Y() + k * dBlueBot * Math.sin(angBot)];
+
+        // ── Dashed rays from C through each vertex pair ─────────────────
+        function drawRay(redVertex) {
+            var dx = redVertex[0] - C.X();
+            var dy = redVertex[1] - C.Y();
+            var ext = 1.12;
+            var endX = C.X() + dx * ext;
+            var endY = C.Y() + dy * ext;
+            board.create('segment', [[C.X(), C.Y()], [endX, endY]], {
+                strokeColor: COL_RAY, strokeWidth: 0.8, dash: 2, fixed: true, highlight: false
+            });
+        }
+
+        drawRay(redTop);
+        drawRay(redMid);
+        drawRay(redBot);
+
+        // ── Blue triangle ───────────────────────────────────────────────
+        var pBTop = board.create('point', blueTop, { name: '', fixed: true, size: 2, color: COL_BLUE, highlight: false });
+        var pBMid = board.create('point', blueMid, { name: '', fixed: true, size: 2, color: COL_BLUE, highlight: false });
+        var pBBot = board.create('point', blueBot, { name: '', fixed: true, size: 2, color: COL_BLUE, highlight: false });
+
+        board.create('polygon', [pBTop, pBMid, pBBot], {
+            fillColor: COL_BLUE, fillOpacity: 0.10,
+            borders: { strokeColor: COL_BLUE, strokeWidth: 1.8 },
+            vertices: { visible: false },
+            hasInnerPoints: false, fixed: true, highlight: false
+        });
+
+        // ── Red triangle ────────────────────────────────────────────────
+        var pRTop = board.create('point', redTop, { name: '', fixed: true, size: 2, color: COL_RED, highlight: false });
+        var pRMid = board.create('point', redMid, { name: '', fixed: true, size: 2, color: COL_RED, highlight: false });
+        var pRBot = board.create('point', redBot, { name: '', fixed: true, size: 2, color: COL_RED, highlight: false });
+
+        board.create('polygon', [pRTop, pRMid, pRBot], {
+            fillColor: COL_RED, fillOpacity: 0.10,
+            borders: { strokeColor: COL_RED, strokeWidth: 1.8 },
+            vertices: { visible: false },
+            hasInnerPoints: false, fixed: true, highlight: false
+        });
+
+        // ── Side labels ─────────────────────────────────────────────────
+
+        // "10" on blue side Top-Bot (left side of blue triangle, facing C)
+        var midTB_blue = [(blueTop[0] + blueBot[0]) / 2, (blueTop[1] + blueBot[1]) / 2];
+        var tbDx = blueBot[0] - blueTop[0];
+        var tbDy = blueBot[1] - blueTop[1];
+        var tbNorm = Math.sqrt(tbDx * tbDx + tbDy * tbDy);
+        var tbOffX = tbDy / tbNorm * 0.5;
+        var tbOffY = -tbDx / tbNorm * 0.5;
+        var toC = [C.X() - midTB_blue[0], C.Y() - midTB_blue[1]];
+        var tbDot = toC[0] * tbOffX + toC[1] * tbOffY;
+        if (tbDot < 0) { tbOffX = -tbOffX; tbOffY = -tbOffY; }
+
+        board.create('text', [midTB_blue[0] + tbOffX, midTB_blue[1] + tbOffY, '10'], {
+            fontSize: 14, color: COL_BLUE, anchorX: 'middle', anchorY: 'middle',
+            cssStyle: 'font-weight:bold', fixed: true, highlight: false
+        });
+
+        // "15" on red side — below the central ray and below the left segment (Top-Bot) of red triangle
+        var midTB_red = [(redTop[0] + redBot[0]) / 2, (redTop[1] + redBot[1]) / 2];
+        var rtbDx = redBot[0] - redTop[0];
+        var rtbDy = redBot[1] - redTop[1];
+        var rtbNorm = Math.sqrt(rtbDx * rtbDx + rtbDy * rtbDy);
+        var rtbOffX = rtbDy / rtbNorm * 0.5;
+        var rtbOffY = -rtbDx / rtbNorm * 0.5;
+        var toC_r = [C.X() - midTB_red[0], C.Y() - midTB_red[1]];
+        var rtbDot = toC_r[0] * rtbOffX + toC_r[1] * rtbOffY;
+        if (rtbDot > 0) { rtbOffX = -rtbOffX; rtbOffY = -rtbOffY; }
+
+        board.create('text', [midTB_red[0] + rtbOffX, midTB_red[1] + rtbOffY, '15'], {
+            fontSize: 14, color: COL_RED, anchorX: 'middle', anchorY: 'middle',
+            cssStyle: 'font-weight:bold', fixed: true, highlight: false
+        });
+
+        // ── Distance labels: between top ray and central ray, just outside right side ──
+
+        // "18" — between top and mid rays, just outside the right segment (Top-Mid) of blue triangle
+        var midTM_blue = [(blueTop[0] + blueMid[0]) / 2, (blueTop[1] + blueMid[1]) / 2];
+        var tmDx = blueMid[0] - blueTop[0];
+        var tmDy = blueMid[1] - blueTop[1];
+        var tmNorm = Math.sqrt(tmDx * tmDx + tmDy * tmDy);
+        var nX1 = -tmDy / tmNorm * 0.6;
+        var nY1 = tmDx / tmNorm * 0.6;
+        var toBot = [blueBot[0] - midTM_blue[0], blueBot[1] - midTM_blue[1]];
+        var nDot = toBot[0] * nX1 + toBot[1] * nY1;
+        if (nDot > 0) { nX1 = -nX1; nY1 = -nY1; }
+
+        board.create('text', [midTM_blue[0] + nX1, midTM_blue[1] + nY1, '18'], {
+            fontSize: 14, color: COL_BLUE, anchorX: 'middle', anchorY: 'middle',
+            cssStyle: 'font-weight:bold', fixed: true, highlight: false
+        });
+
+        // "x" — between top and mid rays, just outside the right segment (Top-Mid) of red triangle
+        var midTM_red = [(redTop[0] + redMid[0]) / 2, (redTop[1] + redMid[1]) / 2];
+        var rmDx = redMid[0] - redTop[0];
+        var rmDy = redMid[1] - redTop[1];
+        var rmNorm = Math.sqrt(rmDx * rmDx + rmDy * rmDy);
+        var rnX1 = -rmDy / rmNorm * 0.7;
+        var rnY1 = rmDx / rmNorm * 0.7;
+        var toRBot = [redBot[0] - midTM_red[0], redBot[1] - midTM_red[1]];
+        var rnDot = toRBot[0] * rnX1 + toRBot[1] * rnY1;
+        if (rnDot > 0) { rnX1 = -rnX1; rnY1 = -rnY1; }
+
+        board.create('text', [midTM_red[0] + rnX1, midTM_red[1] + rnY1, 'x'], {
+            fontSize: 15, color: COL_RED, anchorX: 'middle', anchorY: 'middle',
+            cssStyle: 'font-weight:bold; font-style:italic', fixed: true, highlight: false
+        });
+
+    </script>
+</body>
+</html>
