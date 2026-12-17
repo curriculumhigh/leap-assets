@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simultaneous Inequalities — Solution Region</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 600px; margin: 0; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-4.5, 8.5, 6.5, -5.5],
+            axis: true,
+            showNavigation: false,
+            showCopyright: false,
+            pan: { enabled: false },
+            zoom: { enabled: false },
+            defaultAxes: {
+                x: {
+                    strokeColor: '#444444', strokeWidth: 1.2,
+                    lastArrow: { type: 2, size: 6 },
+                    ticks: {
+                        strokeColor: '#444444',
+                        label: { fontSize: 11 },
+                        minorTicks: 0,
+                        ticksDistance: 1
+                    }
+                },
+                y: {
+                    strokeColor: '#444444', strokeWidth: 1.2,
+                    lastArrow: { type: 2, size: 6 },
+                    ticks: {
+                        strokeColor: '#444444',
+                        label: { fontSize: 11 },
+                        minorTicks: 0,
+                        ticksDistance: 1
+                    }
+                }
+            },
+            grid: {
+                strokeColor: '#D1D5DB',
+                strokeWidth: 0.4
+            }
+        });
+
+        // Axis labels
+        board.create('text', [6.1, -0.4, '<i>x</i>'], { fontSize: 14, fixed: true, highlight: false });
+        board.create('text', [0.25, 8.1, '<i>y</i>'], { fontSize: 14, fixed: true, highlight: false });
+
+        // Colors
+        var COL_LINE1 = '#222222';   // y = x + 4 (primary, solid)
+        var COL_LINE2 = '#2563EB';   // y = -2x + 1 (blue, dashed)
+        var COL_LINE3 = '#059669';   // x = 3 (green, solid)
+
+        // Bounding box edges
+        var xMin = -4.5, xMax = 6.5, yMin = -5.5, yMax = 8.5;
+
+        // Shaded unwanted regions
+        function f1(x) { return x + 4; }
+        function f2(x) { return -2 * x + 1; }
+
+        var step = 0.1;
+        var x;
+
+        // Region 1: ABOVE y = x + 4 (unwanted)
+        var shade1pts = [];
+        for (x = xMin; x <= xMax; x += step) {
+            shade1pts.push([x, Math.min(f1(x), yMax)]);
+        }
+        shade1pts.push([xMax, yMax]);
+        shade1pts.push([xMin, yMax]);
+
+        board.create('polygon', shade1pts, {
+            fillColor: COL_LINE1,
+            fillOpacity: 0.10,
+            borders: { visible: false },
+            vertices: { visible: false },
+            fixed: true,
+            highlight: false,
+            hasInnerPoints: false
+        });
+
+        // Region 2: BELOW y = -2x + 1 (unwanted)
+        var shade2pts = [];
+        for (x = xMin; x <= xMax; x += step) {
+            shade2pts.push([x, Math.max(f2(x), yMin)]);
+        }
+        shade2pts.push([xMax, yMin]);
+        shade2pts.push([xMin, yMin]);
+
+        board.create('polygon', shade2pts, {
+            fillColor: COL_LINE2,
+            fillOpacity: 0.10,
+            borders: { visible: false },
+            vertices: { visible: false },
+            fixed: true,
+            highlight: false,
+            hasInnerPoints: false
+        });
+
+        // Region 3: RIGHT of x = 3 (unwanted)
+        board.create('polygon', [
+            [3, yMin], [3, yMax], [xMax, yMax], [xMax, yMin]
+        ], {
+            fillColor: COL_LINE3,
+            fillOpacity: 0.10,
+            borders: { visible: false },
+            vertices: { visible: false },
+            fixed: true,
+            highlight: false,
+            hasInnerPoints: false
+        });
+
+        // Boundary lines
+
+        // Line 1: y = x + 4 (solid, primary)
+        board.create('functiongraph', [function(x) { return x + 4; }], {
+            strokeColor: COL_LINE1,
+            strokeWidth: 1.5,
+            fixed: true,
+            highlight: false
+        });
+
+        // Line 2: y = -2x + 1 (dashed, blue)
+        board.create('functiongraph', [function(x) { return -2 * x + 1; }], {
+            strokeColor: COL_LINE2,
+            strokeWidth: 1.5,
+            dash: 3,
+            fixed: true,
+            highlight: false
+        });
+
+        // Line 3: x = 3 (solid, green, vertical)
+        board.create('line', [[3, 0], [3, 1]], {
+            strokeColor: COL_LINE3,
+            strokeWidth: 1.5,
+            straightFirst: true,
+            straightLast: true,
+            fixed: true,
+            highlight: false
+        });
+
+        // Line labels — positioned clear of all lines and axes
+
+        // y = x + 4 at (-3.8, 3.5)
+        board.create('text', [-3.8, 3.5, 'y = x + 4'], {
+            useKatex: true,
+            fontSize: 13,
+            color: COL_LINE1,
+            fixed: true,
+            highlight: false
+        });
+
+        // y = -2x + 1 at (-1.8, 5.5)
+        board.create('text', [-1.8, 5.5, 'y = -2x + 1'], {
+            useKatex: true,
+            fontSize: 13,
+            color: COL_LINE2,
+            fixed: true,
+            highlight: false
+        });
+
+        // x = 3 at (3.4, -4.5)
+        board.create('text', [3.4, -4.5, 'x = 3'], {
+            useKatex: true,
+            fontSize: 13,
+            color: COL_LINE3,
+            fixed: true,
+            highlight: false
+        });
+    </script>
+</body>
+</html>
