@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SC Option B — 5y + 3x = 15</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 300px; margin: 0; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-1.2, 5.2, 7.2, -1.2],
+            axis: true,
+            showNavigation: false,
+            showCopyright: false,
+            pan: { enabled: false },
+            zoom: { enabled: false },
+            defaultAxes: {
+                x: {
+                    strokeColor: '#444444', strokeWidth: 1.2,
+                    lastArrow: { type: 2, size: 5 },
+                    ticks: {
+                        strokeColor: '#444444',
+                        label: { fontSize: 10 },
+                        minorTicks: 0,
+                        ticksDistance: 1
+                    }
+                },
+                y: {
+                    strokeColor: '#444444', strokeWidth: 1.2,
+                    lastArrow: { type: 2, size: 5 },
+                    ticks: {
+                        strokeColor: '#444444',
+                        label: { fontSize: 10 },
+                        minorTicks: 0,
+                        ticksDistance: 1
+                    }
+                }
+            },
+            grid: {
+                strokeColor: '#D1D5DB',
+                strokeWidth: 0.4
+            }
+        });
+
+        // Axis labels
+        board.create('text', [6.8, -0.45, '<i>x</i>'], { fontSize: 11, fixed: true, highlight: false });
+        board.create('text', [0.2, 4.9, '<i>y</i>'], { fontSize: 11, fixed: true, highlight: false });
+
+        // Line: 5y + 3x = 15  =>  y = (15 - 3x)/5 = 3 - 0.6x
+        // Passes through (0, 3) and (5, 0)
+        // Extend line across bounding box
+        var xLeft = -1.2;
+        var xRight = 7.2;
+        var yAtLeft = 3 - 0.6 * xLeft;   // 3.72
+        var yAtRight = 3 - 0.6 * xRight; // -1.32
+
+        // Shaded region ABOVE the line (unwanted region)
+        var yTop = 5.2;
+        board.create('polygon', [
+            [xLeft, yAtLeft],
+            [xRight, yAtRight],
+            [xRight, yTop],
+            [xLeft, yTop]
+        ], {
+            fillColor: '#888888',
+            fillOpacity: 0.15,
+            borders: { visible: false },
+            vertices: { visible: false },
+            fixed: true,
+            highlight: false,
+            hasInnerPoints: false
+        });
+
+        // Solid boundary line
+        board.create('segment', [[xLeft, yAtLeft], [xRight, yAtRight]], {
+            strokeColor: '#222222',
+            strokeWidth: 1.8,
+            fixed: true,
+            highlight: false
+        });
+
+        // Key points at intercepts
+        board.create('point', [5, 0], {
+            name: '', size: 3, color: '#222222', fixed: true, highlight: false, showInfobox: false
+        });
+        board.create('point', [0, 3], {
+            name: '', size: 3, color: '#222222', fixed: true, highlight: false, showInfobox: false
+        });
+    </script>
+</body>
+</html>
