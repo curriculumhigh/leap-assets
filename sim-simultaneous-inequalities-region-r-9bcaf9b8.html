@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simultaneous Inequalities — Region R</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 600px; margin: 0; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-2, 9, 7, -2],
+            axis: true,
+            showNavigation: false,
+            showCopyright: false,
+            pan: { enabled: false },
+            zoom: { enabled: false },
+            defaultAxes: {
+                x: {
+                    strokeColor: '#444444', strokeWidth: 1.2,
+                    lastArrow: { type: 2, size: 6 },
+                    ticks: {
+                        strokeColor: '#444444',
+                        label: { fontSize: 11 },
+                        minorTicks: 0,
+                        ticksDistance: 1
+                    }
+                },
+                y: {
+                    strokeColor: '#444444', strokeWidth: 1.2,
+                    lastArrow: { type: 2, size: 6 },
+                    ticks: {
+                        strokeColor: '#444444',
+                        label: { fontSize: 11 },
+                        minorTicks: 0,
+                        ticksDistance: 1
+                    }
+                }
+            },
+            grid: {
+                strokeColor: '#D1D5DB',
+                strokeWidth: 0.4
+            }
+        });
+
+        // Axis labels
+        board.create('text', [6.6, -0.5, '<i>x</i>'], { fontSize: 14, fixed: true, highlight: false });
+        board.create('text', [0.25, 8.6, '<i>y</i>'], { fontSize: 14, fixed: true, highlight: false });
+
+        // Colors
+        var COL_L1 = '#2563EB'; // y = 2x + 1
+        var COL_L2 = '#059669'; // y = -x + 4
+        var COL_L3 = '#D97706'; // x = 3
+
+        // Bounding box constants
+        var XMIN = -2, XMAX = 7, YMIN = -2, YMAX = 9;
+
+        // ── Unwanted-region shading ─────────────────────────────────────
+
+        // 1) Unwanted for "y < 2x + 1": shade where y >= 2x+1 (ABOVE the line)
+        //    y = 2x+1 crosses bottom (y=-2) at x=-1.5 and top (y=9) at x=4
+        board.create('polygon', [
+            [-1.5, YMIN], [4, YMAX], [XMIN, YMAX], [XMIN, YMIN]
+        ], {
+            fillColor: COL_L1, fillOpacity: 0.12,
+            borders: { visible: false },
+            vertices: { visible: false },
+            fixed: true, highlight: false
+        });
+
+        // 2) Unwanted for "y >= -x + 4": shade where y < -x+4 (BELOW the line)
+        //    y = -x+4 crosses left (x=-2) at y=6 and bottom (y=-2) at x=6
+        board.create('polygon', [
+            [XMIN, 6], [6, YMIN], [XMIN, YMIN]
+        ], {
+            fillColor: COL_L2, fillOpacity: 0.12,
+            borders: { visible: false },
+            vertices: { visible: false },
+            fixed: true, highlight: false
+        });
+
+        // 3) Unwanted for "x < 3": shade where x >= 3 (RIGHT of x = 3)
+        board.create('polygon', [
+            [3, YMIN], [XMAX, YMIN], [XMAX, YMAX], [3, YMAX]
+        ], {
+            fillColor: COL_L3, fillOpacity: 0.12,
+            borders: { visible: false },
+            vertices: { visible: false },
+            fixed: true, highlight: false
+        });
+
+        // ── Boundary lines ──────────────────────────────────────────────
+
+        // y = 2x + 1 — dashed (strict <)
+        board.create('functiongraph', [function(x) { return 2 * x + 1; }, XMIN, XMAX], {
+            strokeColor: COL_L1, strokeWidth: 1.5, dash: 2,
+            fixed: true, highlight: false
+        });
+
+        // y = -x + 4 — solid (non-strict >=)
+        board.create('functiongraph', [function(x) { return -x + 4; }, XMIN, XMAX], {
+            strokeColor: COL_L2, strokeWidth: 1.5,
+            fixed: true, highlight: false
+        });
+
+        // x = 3 — dashed vertical (strict <)
+        board.create('line', [[3, 0], [3, 1]], {
+            strokeColor: COL_L3, strokeWidth: 1.5, dash: 2,
+            straightFirst: true, straightLast: true,
+            fixed: true, highlight: false
+        });
+
+        // ── Line labels ─────────────────────────────────────────────────
+
+        // y = 2x + 1:  Upper-right, below the line.
+        board.create('text', [4.8, 7.8, 'y = 2x + 1'], {
+            fontSize: 13, color: COL_L1, useKatex: true,
+            fixed: true, highlight: false
+        });
+
+        // y = -x + 4:  Lower-right, above the line.
+        board.create('text', [4.8, 0.2, 'y = -x + 4'], {
+            fontSize: 13, color: COL_L2, useKatex: true,
+            fixed: true, highlight: false
+        });
+
+        // x = 3:  Right of the vertical line, mid-height.
+        board.create('text', [3.4, 4.5, 'x = 3'], {
+            fontSize: 13, color: COL_L3, useKatex: true,
+            fixed: true, highlight: false
+        });
+
+        // ── Region R label ──────────────────────────────────────────────
+        board.create('text', [2.2, 3.6, '\\boldsymbol{R}'], {
+            fontSize: 18, color: '#222222', useKatex: true,
+            anchorX: 'middle', anchorY: 'middle',
+            fixed: true, highlight: false
+        });
+
+    </script>
+</body>
+</html>
