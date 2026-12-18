@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Town map with the railway station and bus stand</title>
+    <!-- Static bearings figure. Recommended iframe: 480 x 400 px -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { margin: 0; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); display: flex; flex-direction: column; }
+        #board { width: 100%; flex: 1 1 auto; min-height: 0; }
+        #cap { flex: 0 0 auto; font-size: 12px; color: #444444; padding: 4px 0 0 2px; line-height: 14px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+            <div id="cap"></div>
+        </div>
+    </div>
+    <script>
+        // All coordinates are exact (bearing b -> direction (sin b, cos b)); 1 unit = 1 cm on the drawing.
+        var CFG = {"refs": [[[0, 0], [0, -2.2]]], "refdash": 1, "lines": [{"p": [0, 0], "q": [-2.828, -2.828]}], "norths": [{"at": [0, 0], "len": 1.5}], "arcs": [{"c": [0, 0], "r": 0.9, "b1": 180, "b2": 225}], "vals": [{"t": "45^\\circ", "at": [-0.536, -1.293]}], "pts": [{"p": [0, 0], "lab": "R\\ \\text{(Railway Station)}", "at": [1.95, -0.3]}, {"p": [-2.828, -2.828], "lab": "S\\ \\text{(Bus Stand)}", "at": [-2.828, -3.278]}, {"p": [2.819, 1.026], "lab": "\\text{Park}", "at": [2.819, 1.4260000000000002]}, {"p": [-2.475, 2.475], "lab": "\\text{School}", "at": [-2.475, 2.875]}], "bb": [-3.628, 3.325, 3.619, -3.728]};
+        var BB = CFG.bb;
+        var INK = '#222222', ARC = '#DC2626', VAL = '#3B82F6';
+
+        // Option-card variant: tighter padding
+        if (CFG.card) {
+            var cs = document.querySelector('.container').style, ws = document.querySelector('.board-wrapper').style;
+            cs.padding = '2px'; cs.height = 'calc(100% - 4px)';
+            ws.padding = '6px'; ws.height = 'calc(100% - 12px)';
+        }
+
+        // Expand BB to the pixel aspect ratio, keeping the drawing centred
+        function fitBox(w, h) {
+            var bw = BB[2] - BB[0], bh = BB[1] - BB[3], r = w / h, d;
+            if (bw / bh < r) { d = (bh * r - bw) / 2; return [BB[0] - d, BB[1], BB[2] + d, BB[3]]; }
+            d = (bw / r - bh) / 2; return [BB[0], BB[1] + d, BB[2], BB[3] - d];
+        }
+
+        // Scale caption (plain text below the drawing)
+        var capEl = document.getElementById('cap');
+        if (CFG.caption) { capEl.textContent = CFG.caption; } else { capEl.style.display = 'none'; }
+
+        var el = document.getElementById('board');
+        var board = null;
+        var RAD = Math.PI / 180;
+
+        function draw() {
+            var i, k;
+            var fx = { fixed: true, highlight: false };
+
+            // Light square grid (option cards): 1 square = 1 cm
+            if (CFG.grid) {
+                var g = CFG.grid, gAttr = JXG.merge({ strokeColor: '#D1D5DB', strokeWidth: 0.4, layer: 0 }, fx);
+                for (i = g.x0; i <= g.x1; i++) { board.create('segment', [[i, g.y0], [i, g.y1]], gAttr); }
+                for (i = g.y0; i <= g.y1; i++) { board.create('segment', [[g.x0, i], [g.x1, i]], gAttr); }
+            }
+
+            // Compass reference lines (dashed gray)
+            for (k = 0; k < (CFG.refs || []).length; k++) {
+                board.create('segment', CFG.refs[k], JXG.merge({ strokeColor: '#6B7280', strokeWidth: 1.0, dash: CFG.refdash || 2, layer: 2 }, fx));
+            }
+
+            // Angle arcs: clockwise from bearing b1 to b2 about c, radius r
+            for (k = 0; k < (CFG.arcs || []).length; k++) {
+                (function (a) {
+                    board.create('curve', [
+                        function (t) { return a.c[0] + a.r * Math.sin(t * RAD); },
+                        function (t) { return a.c[1] + a.r * Math.cos(t * RAD); },
+                        a.b1, a.b2
+                    ], JXG.merge({ strokeColor: ARC, strokeWidth: 1.0, layer: 3 }, fx));
+                })(CFG.arcs[k]);
+            }
+
+            // Lines: legs solid 1.8, rays 1.5, return lines dashed
+            for (k = 0; k < (CFG.lines || []).length; k++) {
+                var L = CFG.lines[k];
+                var attr = JXG.merge({ strokeColor: INK, strokeWidth: L.w || 1.8, layer: 5 }, fx);
+                if (L.dash) { attr.dash = (L.dash === true) ? 2 : L.dash; }
+                if (L.c) { attr.strokeColor = L.c; }
+                board.create('segment', [L.p, L.q], attr);
+            }
+
+            // North arrows with an N label
+            for (k = 0; k < (CFG.norths || []).length; k++) {
+                var n = CFG.norths[k], len = n.len || 1.5;
+                board.create('arrow', [n.at, [n.at[0], n.at[1] + len]], JXG.merge({ strokeColor: INK, strokeWidth: 1.2, lastArrow: { type: 2, size: 6 }, layer: 5 }, fx));
+                var nl = n.lab || [0, len + 0.3];
+                board.create('text', [n.at[0] + nl[0], n.at[1] + nl[1], 'N'], JXG.merge({ useKatex: true, fontSize: 13, color: INK, anchorX: 'middle', anchorY: 'middle' }, fx));
+            }
+
+            // Points with letter labels
+            for (k = 0; k < (CFG.pts || []).length; k++) {
+                var p = CFG.pts[k];
+                board.create('point', p.p, JXG.merge({ name: '', size: 3, color: INK, showInfobox: false, withLabel: false, layer: 9 }, fx));
+                if (p.lab) board.create('text', [p.at[0], p.at[1], p.lab], JXG.merge({ useKatex: true, fontSize: 14, color: INK, anchorX: 'middle', anchorY: 'middle' }, fx));
+            }
+
+            // Angle values and lengths (measurement blue)
+            for (k = 0; k < (CFG.vals || []).length; k++) {
+                var v = CFG.vals[k];
+                board.create('text', [v.at[0], v.at[1], v.t], JXG.merge({ useKatex: true, fontSize: 13, color: VAL, anchorX: 'middle', anchorY: 'middle' }, fx));
+            }
+        }
+
+        function build(w, h) {
+            board = JXG.JSXGraph.initBoard('board', {
+                boundingbox: fitBox(w, h), keepAspectRatio: true,
+                axis: false, grid: false,
+                showNavigation: false, showCopyright: false, showInfobox: false,
+                pan: { enabled: false }, zoom: { enabled: false }
+            });
+            draw();
+        }
+
+        function onSize() {
+            var w = el.clientWidth, h = el.clientHeight;
+            if (!w || !h) { return; }            // iframe loaded hidden: wait for a real size
+            if (!board) { build(w, h); return; }
+            board.resizeContainer(w, h, true, true);
+            board.setBoundingBox(fitBox(w, h), false);
+        }
+
+        if (window.ResizeObserver) { new ResizeObserver(onSize).observe(el); }
+        window.addEventListener('resize', onSize);
+        onSize();
+    </script>
+</body>
+</html>
