@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Graph of y = a/x</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+<script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<style>
+html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+.container { max-width: 600px; margin: 0; padding: 6px; height: calc(100% - 12px); box-sizing: content-box; }
+.board-wrapper { background: white; border-radius: 8px; padding: 8px 10px 10px; height: calc(100% - 18px); display: flex; flex-direction: column; }
+.strip { display: flex; align-items: center; gap: 14px; padding: 0 4px 6px; border-bottom: 1px solid #e5e7eb; flex-shrink: 0; }
+.eq { font-size: 16px; font-weight: 700; color: #2563EB; min-width: 132px; white-space: nowrap; }
+.slider-row { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; }
+.slider-label { font-size: 14px; font-style: italic; font-weight: 700; width: 12px; }
+.slider-input { flex: 1; min-width: 60px; -webkit-appearance: none; appearance: none; height: 5px; border-radius: 3px; background: #e5e7eb; outline: none; margin: 0; }
+.slider-input::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; border-radius: 50%; cursor: pointer; }
+.slider-input::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; border: none; cursor: pointer; }
+#slider-a::-webkit-slider-thumb { background: #2563EB; }
+#slider-a::-moz-range-thumb { background: #2563EB; }
+#slider-q::-webkit-slider-thumb { background: #059669; }
+#slider-q::-moz-range-thumb { background: #059669; }
+.slider-val { font-size: 13px; font-weight: 600; width: 34px; text-align: left; font-variant-numeric: tabular-nums; }
+#board { width: 100%; flex: 1; min-height: 0; border: none; }
+.JXGtext { white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="container"><div class="board-wrapper">
+  <div class="strip">
+    <div class="eq" id="eq"></div>
+    <div class="slider-row">
+      <span class="slider-label" style="color:#2563EB;">a</span>
+      <input type="range" id="slider-a" class="slider-input" min="-6" max="6" step="0.5" value="2">
+      <span class="slider-val" id="val-a" style="color:#2563EB;">2</span>
+    </div>
+  </div>
+  <div id="board"></div>
+</div></div>
+<script>
+
+var MINUS = '−';
+var BL = '#2563EB', RED = '#DC2626';
+var aVal = 2, qVal = 0, prevA = 2;
+var BB = [-6.9, 8.6, 6.9, -8.4];
+var LIM = 7.6;                     // clip the branches to the grid
+var board = null;
+var sa = document.getElementById('slider-a');
+var sq = document.getElementById('slider-q');
+function fmt(v) { return (v < -1e-9 ? MINUS : '') + String(Math.abs(Math.round(v * 1000) / 1000)); }
+function texNum(v) { var r = Math.round(v * 1000) / 1000; return String(r); }
+function texConst(c) { return c > 0 ? ' + ' + texNum(c) : (c < 0 ? ' - ' + texNum(-c) : ''); }
+function kx(s) { return window.katex ? katex.renderToString(s, { throwOnError: false }) : s; }
+function eqHtml() {
+    return kx('y = ' + (aVal < 0 ? '-' : '') + '\\dfrac{' + texNum(Math.abs(aVal)) + '}{x}' + texConst(qVal));
+}
+function f(x) { return aVal / x + qVal; }
+// x where the branch leaves the window (|y - q| large); keep both branches separate across x = 0
+function xEdge(sign) {           // sign = +1 right branch, -1 left branch
+    var yb = (aVal * sign > 0) ? LIM : -LIM;   // right branch heads up if a>0
+    var d = Math.abs(aVal / (yb - qVal));
+    return sign * Math.max(d, 0.02);
+}
+function build() {
+    board = JXG.JSXGraph.initBoard('board', { boundingbox: BB, axis: false, grid: false, keepAspectRatio: false,
+        showNavigation: false, showCopyright: false, pan: { enabled: false }, zoom: { enabled: false }, showInfobox: false });
+    function seg(p, q, attr) { var o = { fixed: true, highlight: false, straightFirst: false, straightLast: false }; for (var k in attr) o[k] = attr[k]; return board.create('segment', [p, q], o); }
+    function txt(x, y, s, attr) { var o = { fixed: true, highlight: false, fontSize: 11, color: '#222222', anchorX: 'middle', anchorY: 'middle', display: 'html' }; for (var k in attr) o[k] = attr[k]; return board.create('text', [x, y, s], o); }
+    var GRID = { strokeColor: '#D1D5DB', strokeWidth: 0.6, layer: 1 };
+    var AX = { strokeColor: '#444444', strokeWidth: 1.2, lastArrow: { type: 2, size: 6 }, layer: 7 };
+    var TK = { strokeColor: '#444444', strokeWidth: 1, layer: 7 };
+    var i;
+    for (i = -6; i <= 6; i++) seg([i, -LIM], [i, LIM], GRID);
+    for (i = -7; i <= 7; i++) seg([-6.2, i], [6.2, i], GRID);
+    seg([-6.3, 0], [6.5, 0], AX); seg([0, -LIM - 0.2], [0, LIM + 0.5], AX);
+    txt(6.7, 0, '<i>x</i>', { fontSize: 14 }); txt(0, LIM + 0.75, '<i>y</i>', { fontSize: 14 });
+    for (i = -6; i <= 6; i++) { if (i !== 0) { seg([i, -0.14], [i, 0.14], TK); if (i % 2 === 0) txt(i, -0.55, fmt(i)); } }
+    for (i = -7; i <= 7; i++) { if (i !== 0) { seg([-0.08, i], [0.08, i], TK); if (i % 2 === 0) txt(-0.25, i, fmt(i), { anchorX: 'right' }); } }
+    var CV = { strokeColor: BL, strokeWidth: 1.9, fixed: true, highlight: false, layer: 8 };
+    board.create('functiongraph', [f, -6.2, function () { return xEdge(-1); }], CV);
+    board.create('functiongraph', [f, function () { return xEdge(1); }, 6.2], CV);
+    
+}
+function updatePanel() {
+    document.getElementById('eq').innerHTML = eqHtml();
+    document.getElementById('val-a').textContent = fmt(aVal);
+    if (sq) document.getElementById('val-q').textContent = fmt(qVal);
+}
+sa.addEventListener('input', function () {
+    var v = parseFloat(sa.value);
+    if (Math.abs(v) < 1e-9) { v = prevA > 0 ? -0.5 : 0.5; sa.value = v; }   // a = 0 is not a reciprocal graph
+    aVal = v; prevA = v; updatePanel(); if (board) board.update();
+});
+if (sq) sq.addEventListener('input', function () { qVal = parseInt(sq.value, 10); updatePanel(); if (board) board.update(); });
+updatePanel();
+var el = document.getElementById('board');
+function fit() {
+    var w = el.clientWidth, h = el.clientHeight;
+    if (w < 20 || h < 20) return;
+    if (!board) { build(); return; }
+    board.resizeContainer(w, h, true, true); board.setBoundingBox(BB, false); board.fullUpdate();
+}
+if (window.ResizeObserver) { new ResizeObserver(fit).observe(el); }
+window.addEventListener('resize', fit); window.addEventListener('load', fit); fit();
+
+</script>
+</body>
+</html>

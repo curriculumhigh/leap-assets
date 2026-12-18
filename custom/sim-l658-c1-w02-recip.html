@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Graph of y = 1/x</title>
+<!-- Static figure. Recommended iframe: 500 x 420 px -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+<script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<style>
+html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+.container { max-width: 500px; margin: 0 auto; padding: 6px; height: calc(100% - 12px); box-sizing: content-box; }
+.board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+#board { width: 100%; height: 100%; border: none; }
+.JXGtext { white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="container"><div class="board-wrapper"><div id="board"></div></div></div>
+<script>
+function __buildFigure() {
+var board = JXG.JSXGraph.initBoard('board', {
+    boundingbox: [-2.75, 5.1, 2.75, -5.1],
+    axis: false, grid: false, keepAspectRatio: false,
+    showNavigation: false, showCopyright: false,
+    pan: { enabled: false }, zoom: { enabled: false },
+    showInfobox: false
+});
+var MINUS = '\u2212';
+function fmt(v) { return (v < -1e-9 ? MINUS : '') + String(Math.abs(Math.round(v * 1000) / 1000)); }
+function px(d) { return d / board.unitX; }
+function py(d) { return d / board.unitY; }
+function seg(p, q, attr) {
+    var a = { fixed: true, highlight: false, straightFirst: false, straightLast: false };
+    for (var k in attr) { a[k] = attr[k]; }
+    return board.create('segment', [p, q], a);
+}
+function txt(x, y, s, attr) {
+    var a = { fixed: true, highlight: false, fontSize: 12, color: '#222222', anchorX: 'middle', anchorY: 'middle', display: 'html' };
+    for (var k in attr) { a[k] = attr[k]; }
+    if (typeof s === 'string' && s.length > 2 && s.charAt(0) === '$' && s.charAt(s.length - 1) === '$' && window.katex) { s = katex.renderToString(s.slice(1, -1), { throwOnError: false }); } return board.create('text', [x, y, s], a);
+}
+function vgrid(x0, x1, step, y0, y1, attr) {
+    var n = Math.round((x1 - x0) / step);
+    for (var i = 0; i <= n; i++) { var x = x0 + i * step; seg([x, y0], [x, y1], attr); }
+}
+function hgrid(y0, y1, step, x0, x1, attr) {
+    var n = Math.round((y1 - y0) / step);
+    for (var i = 0; i <= n; i++) { var y = y0 + i * step; seg([x0, y], [x1, y], attr); }
+}
+function dot(x, y, c) {
+    return board.create('point', [x, y], { name: '', size: 2, color: c || '#222222', fixed: true, highlight: false, showInfobox: false, withLabel: false, layer: 9 });
+}
+function branch(f, x0, x1) {
+    return board.create('functiongraph', [f, x0, x1], { strokeColor: '#222222', strokeWidth: 1.8, fixed: true, highlight: false, layer: 8 });
+}
+var AX = { strokeColor: '#444444', strokeWidth: 1.2, lastArrow: { type: 2, size: 6 }, layer: 7 };
+var TICK = { strokeColor: '#444444', strokeWidth: 1, layer: 7 };
+
+var GRID = { strokeColor: '#D1D5DB', strokeWidth: 0.6, layer: 1 };
+vgrid(-2.5, 2.5, 0.25, -4.5, 4.5, { strokeColor: '#EEF0F3', strokeWidth: 0.5, layer: 1 });
+vgrid(-2, 2, 1, -4.5, 4.5, GRID);
+hgrid(-4, 4, 1, -2.5, 2.5, GRID);
+seg([-2.5, 0], [2.55, 0], AX);
+seg([0, -4.6], [0, 4.7], AX);
+txt(2.62, 0, '<i>x</i>', { fontSize: 14, anchorX: 'left' });
+txt(0.06, 4.85, '<i>y</i>', { fontSize: 14, anchorX: 'left' });
+var LX = [-2, -1, 1, 2];
+for (var i = 0; i < 4; i++) { txt(LX[i], (LX[i] < 0 ? 0.35 : -0.35), fmt(LX[i]), { fontSize: 12 }); seg([LX[i], -0.1], [LX[i], 0.1], TICK); }
+for (var u = -4; u <= 4; u++) { if (u !== 0) { txt((u < 0 ? 0.08 : -0.08), u, fmt(u), { fontSize: 12, anchorX: (u < 0 ? 'left' : 'right') }); seg([-0.03, u], [0.03, u], TICK); } }
+function f(x) { return 1 / x; }
+branch(f, -2.4, -0.222); branch(f, 0.222, 2.4);
+var XS = [-2, -1, -0.5, -0.25, 0.25, 0.5, 1, 2];
+for (var k = 0; k < XS.length; k++) { dot(XS[k], f(XS[k])); }
+txt(1.55, 1.25, '$y = \\dfrac{1}{x}$', { fontSize: 13, anchorX: 'left' });
+txt(-1.55, -1.25, '$y = \\dfrac{1}{x}$', { fontSize: 13, anchorX: 'right' });
+
+}
+
+(function () {
+    var el = document.getElementById('board'), built = false;
+    function go() {
+        if (built || !el || !el.clientWidth || !el.clientHeight) { return; }   // iframe loaded hidden: wait for a real size
+        built = true; __buildFigure();
+    }
+    if (window.ResizeObserver) { new ResizeObserver(go).observe(el); }
+    window.addEventListener('resize', go);
+    go();
+})();
+</script>
+</body>
+</html>
