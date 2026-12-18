@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Graph of y = ax³ + d</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+<script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<style>
+html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+.container { max-width: 600px; margin: 0; padding: 6px; height: calc(100% - 12px); box-sizing: content-box; }
+.board-wrapper { background: white; border-radius: 8px; padding: 8px 10px 10px; height: calc(100% - 18px); display: flex; flex-direction: column; }
+.strip { display: flex; align-items: center; gap: 14px; padding: 0 4px 6px; border-bottom: 1px solid #e5e7eb; flex-shrink: 0; }
+.eq { font-size: 16px; font-weight: 700; color: #2563EB; min-width: 150px; white-space: nowrap; }
+.slider-row { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; }
+.slider-label { font-size: 14px; font-style: italic; font-weight: 700; width: 12px; }
+.slider-input { flex: 1; min-width: 60px; -webkit-appearance: none; appearance: none; height: 5px; border-radius: 3px; background: #e5e7eb; outline: none; margin: 0; }
+.slider-input::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; border-radius: 50%; cursor: pointer; }
+.slider-input::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; border: none; cursor: pointer; }
+#slider-a::-webkit-slider-thumb { background: #2563EB; }
+#slider-d::-webkit-slider-thumb { background: #059669; }
+#slider-d::-moz-range-thumb { background: #059669; }
+#slider-a::-moz-range-thumb { background: #2563EB; }
+#slider-b::-webkit-slider-thumb { background: #059669; }
+#slider-b::-moz-range-thumb { background: #059669; }
+.slider-val { font-size: 13px; font-weight: 600; width: 34px; text-align: left; font-variant-numeric: tabular-nums; }
+#board { width: 100%; flex: 1; min-height: 0; border: none; }
+.JXGtext { white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="container"><div class="board-wrapper">
+  <div class="strip">
+    <div class="eq" id="eq"></div>
+    <div class="slider-row">
+      <span class="slider-label" style="color:#2563EB;">a</span>
+      <input type="range" id="slider-a" class="slider-input" min="-3" max="3" step="0.25" value="1">
+      <span class="slider-val" id="val-a" style="color:#2563EB;">1</span>
+    </div>
+    <div class="slider-row">
+      <span class="slider-label" style="color:#059669;">d</span>
+      <input type="range" id="slider-d" class="slider-input" min="-5" max="5" step="1" value="0">
+      <span class="slider-val" id="val-d" style="color:#059669;">0</span>
+    </div>
+  </div>
+  <div id="board"></div>
+</div></div>
+<script>
+var MINUS = '−';
+function fmt(v) { return (v < -1e-9 ? MINUS : '') + String(Math.abs(Math.round(v * 1000) / 1000)); }
+function texNum(v) { var r = Math.round(v * 1000) / 1000; return String(r); }
+function texConst(c) { return c > 0 ? ' + ' + texNum(c) : (c < 0 ? ' - ' + texNum(-c) : ''); }
+function kx(s) { return window.katex ? katex.renderToString(s, { throwOnError: false }) : s; }
+var board = null;
+function common() {
+    window.seg = function (p, q, attr) {
+        var o = { fixed: true, highlight: false, straightFirst: false, straightLast: false };
+        for (var k in attr) { o[k] = attr[k]; }
+        return board.create('segment', [p, q], o);
+    };
+    window.txt = function (x, y, s, attr) {
+        var o = { fixed: true, highlight: false, fontSize: 11, color: '#222222', anchorX: 'middle', anchorY: 'middle', display: 'html' };
+        for (var k in attr) { o[k] = attr[k]; }
+        return board.create('text', [x, y, s], o);
+    };
+}
+function axes(X0, X1, Y0, Y1, XS, YS) {
+    var GRID = { strokeColor: '#D1D5DB', strokeWidth: 0.6, layer: 1 };
+    var AX = { strokeColor: '#444444', strokeWidth: 1.2, lastArrow: { type: 2, size: 6 }, layer: 7 };
+    var i;
+    for (i = X0; i <= X1 + 1e-9; i += XS) seg([i, Y0], [i, Y1], GRID);
+    for (i = Y0; i <= Y1 + 1e-9; i += YS) seg([X0, i], [X1, i], GRID);
+    seg([X0, 0], [X1 + 0.4 * XS, 0], AX); seg([0, Y0], [0, Y1 + 0.5 * YS], AX);
+    txt(X1 + 0.6 * XS, 0, '<i>x</i>', { fontSize: 14 }); txt(0, Y1 + 0.8 * YS, '<i>y</i>', { fontSize: 14 });
+    for (i = X0; i <= X1 + 1e-9; i += XS) { if (Math.abs(i) > 1e-9) txt(i, -0.45 * YS, fmt(i), { fontSize: 11 }); }
+    for (i = Y0; i <= Y1 + 1e-9; i += YS) { if (Math.abs(i) > 1e-9) txt(-0.15 * XS, i, fmt(i), { anchorX: 'right', fontSize: 11 }); }
+    txt(-0.15 * XS, -0.45 * YS, '0', { anchorX: 'right', fontSize: 11 });
+}
+function clip(v, lo, hi) { return (v < lo || v > hi) ? NaN : v; }
+
+var BB = [-3.9, 10.6, 3.7, -9.2];
+var aVal = 1, dVal = 0, prevA = 1;
+var sa = document.getElementById('slider-a'), sd = document.getElementById('slider-d');
+function aTerm() { return Math.abs(aVal - 1) < 1e-9 ? 'x^3' : (Math.abs(aVal + 1) < 1e-9 ? '-x^3' : texNum(aVal) + 'x^3'); }
+function eqHtml() { return kx('y = ' + aTerm() + texConst(dVal)); }
+function readVals() { document.getElementById('val-a').textContent = fmt(aVal); document.getElementById('val-d').textContent = fmt(dVal); }
+function draw() {
+    axes(-3, 3, -8, 9, 1, 1);
+    board.create('functiongraph', [function (x) { return clip(x * x * x, -8, 9); }, -3, 3],
+        { strokeColor: '#9CA3AF', strokeWidth: 1.5, dash: 2, fixed: true, highlight: false, layer: 5 });
+    txt(-2.9, 8.4, kx('y = x^3'), { fontSize: 13, anchorX: 'left', color: '#6B7280', cssStyle: 'background:rgba(255,255,255,0.85);padding:0 2px;' });
+    board.create('functiongraph', [function (x) { return clip(aVal * x * x * x + dVal, -8, 9); }, -3, 3],
+        { strokeColor: '#2563EB', strokeWidth: 2, fixed: true, highlight: false, layer: 8, numberPointsHigh: 1200 });
+    board.create('point', [0, function () { return dVal; }], { name: '', size: 3, color: '#2563EB', fixed: true, highlight: false, showInfobox: false, layer: 9 });
+    txt(0.18, function () { return dVal + 0.55; }, function () { return '(0, ' + fmt(dVal) + ')'; },
+        { fontSize: 13, anchorX: 'left', color: '#2563EB', cssStyle: 'font-weight:bold;background:rgba(255,255,255,0.85);padding:0 2px;', layer: 9 });
+}
+sa.addEventListener('input', function () { var v = parseFloat(sa.value); if (Math.abs(v) < 1e-9) { v = prevA > 0 ? -0.25 : 0.25; sa.value = v; } aVal = v; prevA = v; updatePanel(); if (board) board.update(); });
+sd.addEventListener('input', function () { dVal = parseInt(sd.value, 10); updatePanel(); if (board) board.update(); });
+
+function build() {
+    board = JXG.JSXGraph.initBoard('board', { boundingbox: BB, axis: false, grid: false, keepAspectRatio: false,
+        showNavigation: false, showCopyright: false, pan: { enabled: false }, zoom: { enabled: false }, showInfobox: false });
+    common(); draw();
+}
+function updatePanel() { document.getElementById('eq').innerHTML = eqHtml(); readVals(); }
+updatePanel();
+var el = document.getElementById('board');
+function fit() {
+    var w = el.clientWidth, h = el.clientHeight;
+    if (w < 20 || h < 20) return;
+    if (!board) { build(); return; }
+    board.resizeContainer(w, h, true, true); board.setBoundingBox(BB, false); board.fullUpdate();
+}
+if (window.ResizeObserver) { new ResizeObserver(fit).observe(el); }
+window.addEventListener('resize', fit); window.addEventListener('load', fit); fit();
+</script>
+</body>
+</html>
