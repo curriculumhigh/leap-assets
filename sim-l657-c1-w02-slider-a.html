@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Graph of y = ax²</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+<script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<style>
+html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+.container { max-width: 560px; margin: 0; padding: 6px; height: calc(100% - 12px); box-sizing: content-box; }
+.board-wrapper { background: white; border-radius: 8px; padding: 8px 10px 10px; height: calc(100% - 18px); display: flex; flex-direction: column; }
+.strip { display: flex; align-items: center; gap: 14px; padding: 0 4px 6px; border-bottom: 1px solid #e5e7eb; flex-shrink: 0; }
+.eq { font-size: 16px; font-weight: 700; color: #2563EB; min-width: 132px; white-space: nowrap; }
+.slider-row { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; max-width: 300px; margin-left: auto; }
+.slider-label { font-size: 14px; font-style: italic; font-weight: 700; width: 12px; }
+.slider-input { flex: 1; min-width: 60px; -webkit-appearance: none; appearance: none; height: 5px; border-radius: 3px; background: #e5e7eb; outline: none; margin: 0; }
+.slider-input::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; border-radius: 50%; cursor: pointer; }
+.slider-input::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; border: none; cursor: pointer; }
+#slider-a::-webkit-slider-thumb { background: #2563EB; }
+#slider-a::-moz-range-thumb { background: #2563EB; }
+.slider-val { font-size: 13px; font-weight: 600; width: 34px; text-align: left; font-variant-numeric: tabular-nums; }
+#board { width: 100%; flex: 1; min-height: 0; border: none; }
+.JXGtext { white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="container"><div class="board-wrapper">
+  <div class="strip">
+    <div class="eq" id="eq"></div>
+    <div class="slider-row">
+      <span class="slider-label" style="color:#2563EB;">a</span>
+      <input type="range" id="slider-a" class="slider-input" min="-3" max="3" step="0.25" value="1">
+      <span class="slider-val" id="val-a" style="color:#2563EB;">1</span>
+    </div>
+  </div>
+  <div id="board"></div>
+</div></div>
+<script>
+var INIT_A = 1;
+var BB = [-5.8, 7.0, 5.8, -6.9];
+var YMIN = -6, YMAX = 6;
+var MINUS = '−';
+var BL = '#2563EB', GR = '#059669', REF = '#9CA3AF';
+var aVal = INIT_A, cVal = 0, prevA = INIT_A;
+var board = null;
+var sa = document.getElementById('slider-a');
+sa.value = INIT_A;
+
+function fmt(v) { return (v < -1e-9 ? MINUS : '') + String(Math.abs(Math.round(v * 1000) / 1000)); }
+function aTerm(a) {
+    if (Math.abs(a - 1) < 1e-9) return '<i>x</i>²';
+    if (Math.abs(a + 1) < 1e-9) return MINUS + '<i>x</i>²';
+    return fmt(a) + '<i>x</i>²';
+}
+function texNum(v) { var r = Math.round(v * 1000) / 1000; return String(r); }
+function texConst(c) { return c > 0 ? ' + ' + texNum(c) : (c < 0 ? ' - ' + texNum(-c) : ''); }
+function kx(s) { return window.katex ? katex.renderToString(s, { throwOnError: false }) : s; }
+function eqHtml() {
+    return kx('y = ' + (Math.abs(aVal - 1) < 1e-9 ? 'x^2' : (Math.abs(aVal + 1) < 1e-9 ? '-x^2' : texNum(aVal) + 'x^2')));
+}
+// half-width of the visible part of the curve, clipped to the grid
+function halfWidth() {
+    var bound = aVal > 0 ? YMAX : YMIN;
+    return Math.min(5, Math.sqrt((bound - cVal) / aVal));
+}
+
+function build() {
+    board = JXG.JSXGraph.initBoard('board', {
+        boundingbox: BB, axis: false, grid: false, keepAspectRatio: false,
+        showNavigation: false, showCopyright: false,
+        pan: { enabled: false }, zoom: { enabled: false }, showInfobox: false
+    });
+    function seg(p, q, attr) {
+        var o = { fixed: true, highlight: false, straightFirst: false, straightLast: false };
+        for (var k in attr) { o[k] = attr[k]; }
+        return board.create('segment', [p, q], o);
+    }
+    function txt(x, y, s, attr) {
+        var o = { fixed: true, highlight: false, fontSize: 11, color: '#222222', anchorX: 'middle', anchorY: 'middle', display: 'html' };
+        for (var k in attr) { o[k] = attr[k]; }
+        return board.create('text', [x, y, s], o);
+    }
+    var GRID = { strokeColor: '#D1D5DB', strokeWidth: 0.6, layer: 1 };
+    var AX = { strokeColor: '#444444', strokeWidth: 1.2, lastArrow: { type: 2, size: 6 }, layer: 7 };
+    var TK = { strokeColor: '#444444', strokeWidth: 1, layer: 7 };
+    var i;
+    for (i = -5; i <= 5; i++) seg([i, YMIN], [i, YMAX], GRID);
+    for (i = YMIN; i <= YMAX; i++) seg([-5, i], [5, i], GRID);
+    seg([-5, 0], [5.4, 0], AX);
+    seg([0, YMIN - 0.3], [0, YMAX + 0.5], AX);
+    txt(5.6, 0, '<i>x</i>', { fontSize: 14 });
+    txt(0, YMAX + 0.8, '<i>y</i>', { fontSize: 14 });
+    for (i = -5; i <= 5; i++) { if (i !== 0) seg([i, -0.14], [i, 0.14], TK); }
+    for (i = YMIN; i <= YMAX; i++) { if (i !== 0) seg([-0.07, i], [0.07, i], TK); }
+    for (i = -5; i <= 5; i++) txt(i, YMIN - 0.5, fmt(i));
+    for (i = YMIN; i <= YMAX; i++) txt(-5.22, i, fmt(i), { anchorX: 'right' });
+
+    // reference y = x²
+    board.create('functiongraph', [function (x) { return x * x; }, -Math.sqrt(6), Math.sqrt(6)],
+        { strokeColor: REF, strokeWidth: 1.5, dash: 2, fixed: true, highlight: false, layer: 5 });
+    txt(-2.62, 5.4, '<i>y</i> = <i>x</i>²', { fontSize: 13, anchorX: 'right', color: '#6B7280',
+        cssStyle: 'background:rgba(255,255,255,0.85);padding:0 2px;' });
+
+    // y = ax² + c
+    board.create('functiongraph', [function (x) { return aVal * x * x + cVal; },
+        function () { return -halfWidth(); }, function () { return halfWidth(); }],
+        { strokeColor: BL, strokeWidth: 1.8, fixed: true, highlight: false, layer: 8 });
+    board.create('point', [0, function () { return cVal; }],
+        { name: '', size: 3, color: BL, fixed: true, highlight: false, showInfobox: false, layer: 9 });
+}
+
+function updatePanel() {
+    document.getElementById('eq').innerHTML = eqHtml();
+    document.getElementById('val-a').textContent = fmt(aVal);
+}
+
+sa.addEventListener('input', function () {
+    var v = parseFloat(sa.value);
+    if (Math.abs(v) < 1e-9) { v = prevA > 0 ? -0.25 : 0.25; sa.value = v; }
+    aVal = v; prevA = v;
+    updatePanel();
+    if (board) board.update();
+});
+updatePanel();
+
+// Build only once the board has a nonzero size (iframe may load hidden); refit on resize.
+var el = document.getElementById('board');
+function fit() {
+    var w = el.clientWidth, h = el.clientHeight;
+    if (w < 20 || h < 20) return;
+    if (!board) { build(); return; }
+    board.resizeContainer(w, h, true, true);
+    board.setBoundingBox(BB, false);
+    board.fullUpdate();
+}
+if (window.ResizeObserver) { new ResizeObserver(fit).observe(el); }
+window.addEventListener('resize', fit);
+window.addEventListener('load', fit);
+fit();
+</script>
+</body>
+</html>
