@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sketch of a parabola</title>
+    <!-- Static figure. Recommended iframe: 300 x 200 px -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 300px; margin: 0; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+function __buildFigure() {
+        var CFG = {"bbox": [-6.6, 7.5, 4.6, -12.2], "a": 1, "r1": -4, "r2": 2, "axis": -1.0, "xr": [-4.9, 2.9], "dots": [[-4, 0], [2, 0], [0, -8], [-1.0, -9.0]], "labels": [[-4, 0, "−4", -4, -4, "right", "top"], [2, 0, "2", 4, -4, "left", "top"], [0, -8, "−8", 5, -3, "left", "top"], [-1.0, -9.0, "(−1, −9)", 10, -6, "right", "top", {"cssStyle": "white-space:nowrap;background:#fff;padding:0 2px;"}], [-1.0, 4.5, "<i>x</i> = −1", -4, 0, "right", "middle", {"color": "#DC2626"}]]};
+
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: CFG.bbox, keepAspectRatio: false, axis: false, grid: false,
+            showNavigation: false, showCopyright: false,
+            pan: { enabled: false }, zoom: { enabled: false }
+        });
+        function px(dx) { return dx / board.unitX; }
+        function py(dy) { return dy / board.unitY; }
+        function lab(x, y, t, dx, dy, ax, ay, opt) {
+            var o = { fontSize: 13, fixed: true, highlight: false, anchorX: ax || 'middle', anchorY: ay || 'middle',
+                      color: '#222222', display: 'html', cssStyle: 'white-space:nowrap;' };
+            if (opt) { for (var k in opt) { o[k] = opt[k]; } }
+            return board.create('text', [x + px(dx || 0), y + py(dy || 0), t], o);
+        }
+        function axisArrow(p, q) {
+            return board.create('segment', [p, q], { strokeColor: '#444444', strokeWidth: 1.2, fixed: true,
+                highlight: false, lastArrow: { type: 2, size: 6 } });
+        }
+        function dot(x, y, c) {
+            return board.create('point', [x, y], { name: '', size: 2, color: c || '#222222', fixed: true,
+                highlight: false, showInfobox: false, withLabel: false });
+        }
+
+        var bb = CFG.bbox, X0 = bb[0], Y1 = bb[1], X1 = bb[2], Y0 = bb[3];
+        // axes
+        axisArrow([X0 + px(4), 0], [X1 - px(4), 0]);
+        axisArrow([0, Y0 + py(4)], [0, Y1 - py(4)]);
+        lab(X1 - px(4), 0, '<i>x</i>', 0, -6, 'right', 'top', { fontSize: 14 });
+        lab(0, Y1 - py(4), '<i>y</i>', 6, 0, 'left', 'top', { fontSize: 14 });
+        // axis of symmetry (dashed red reference line)
+        if (CFG.axis !== null && CFG.axis !== undefined) {
+            board.create('segment', [[CFG.axis, Y1 - py(14)], [CFG.axis, Y0 + py(4)]], { strokeColor: '#DC2626',
+                strokeWidth: 1.0, dash: 2, fixed: true, highlight: false });
+        }
+        // curve y = a(x - r1)(x - r2)
+        var a = CFG.a, r1 = CFG.r1, r2 = CFG.r2;
+        function f(x) { return a * (x - r1) * (x - r2); }
+        board.create('functiongraph', [f, CFG.xr[0], CFG.xr[1]], { strokeColor: '#222222', strokeWidth: 1.8,
+            fixed: true, highlight: false });
+        for (var i = 0; i < CFG.dots.length; i++) { dot(CFG.dots[i][0], CFG.dots[i][1]); }
+        for (var j = 0; j < CFG.labels.length; j++) {
+            var L = CFG.labels[j];
+            lab(L[0], L[1], L[2], L[3], L[4], L[5], L[6], L[7] || null);
+        }
+    }
+
+(function () {
+    var el = document.getElementById('board'), built = false;
+    function go() {
+        if (built || !el || !el.clientWidth || !el.clientHeight) { return; }   // iframe loaded hidden: wait for a real size
+        built = true; __buildFigure();
+    }
+    if (window.ResizeObserver) { new ResizeObserver(go).observe(el); }
+    window.addEventListener('resize', go);
+    go();
+})();
+</script>
+</body>
+</html>
