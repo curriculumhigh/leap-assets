@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Composite Shape — Rectangle + Square</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 400px; margin: 0; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-3.5, 9, 10.5, -2.5],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            keepAspectRatio: true,
+            pan: { enabled: false },
+            zoom: { enabled: false }
+        });
+
+        // Shape coordinates
+        var rw = 7, rh = 3;
+        var ss = 4;
+        var bw = rw - ss;
+
+        var rx = 0, ry = 0;
+        var sx = rx + bw, sy = ry + rh;
+
+        // Rectangle
+        var rp1 = board.create('point', [rx, ry], { visible: false, name: '' });
+        var rp2 = board.create('point', [rx + rw, ry], { visible: false, name: '' });
+        var rp3 = board.create('point', [rx + rw, ry + rh], { visible: false, name: '' });
+        var rp4 = board.create('point', [rx, ry + rh], { visible: false, name: '' });
+
+        board.create('polygon', [rp1, rp2, rp3, rp4], {
+            fillColor: '#93B5D3', fillOpacity: 0.55,
+            borders: { strokeColor: '#222222', strokeWidth: 1.8, highlight: false },
+            vertices: { visible: false },
+            hasInnerPoints: false, fixed: true, highlight: false
+        });
+
+        // Square
+        var sp1 = board.create('point', [sx, sy], { visible: false, name: '' });
+        var sp2 = board.create('point', [sx + ss, sy], { visible: false, name: '' });
+        var sp3 = board.create('point', [sx + ss, sy + ss], { visible: false, name: '' });
+        var sp4 = board.create('point', [sx, sy + ss], { visible: false, name: '' });
+
+        board.create('polygon', [sp1, sp2, sp3, sp4], {
+            fillColor: '#93B5D3', fillOpacity: 0.55,
+            borders: { strokeColor: '#222222', strokeWidth: 1.8, highlight: false },
+            vertices: { visible: false },
+            hasInnerPoints: false, fixed: true, highlight: false
+        });
+
+        // Dashed internal boundary
+        board.create('segment', [[sx, sy], [sx, ry]], {
+            strokeColor: '#222222', strokeWidth: 1.5, dash: 2,
+            fixed: true, highlight: false
+        });
+
+        // Arrow style config
+        var ARR = { type: 2, size: 6 };
+        var ARR_STYLE = {
+            strokeColor: '#222222', strokeWidth: 1.2,
+            firstArrow: ARR, lastArrow: ARR,
+            fixed: true, highlight: false
+        };
+
+        var dimOff = 1.2;
+
+        // Dimension: n (full bottom width)
+        var ny = ry - dimOff;
+        board.create('arrow', [[rx, ny], [rx + rw, ny]], ARR_STYLE);
+        board.create('arrow', [[rx + rw, ny], [rx, ny]], ARR_STYLE);
+
+        board.create('text', [rx + rw / 2, ny - 0.6, 'n'], {
+            useKatex: true, fontSize: 16, color: '#222222',
+            anchorX: 'middle', anchorY: 'middle',
+            fixed: true, highlight: false
+        });
+
+        // Dimension: k (left side, rectangle height)
+        var kx = rx - dimOff;
+        board.create('arrow', [[kx, ry], [kx, ry + rh]], ARR_STYLE);
+        board.create('arrow', [[kx, ry + rh], [kx, ry]], ARR_STYLE);
+
+        board.create('text', [kx - 0.6, ry + rh / 2, 'k'], {
+            useKatex: true, fontSize: 16, color: '#222222',
+            anchorX: 'middle', anchorY: 'middle',
+            fixed: true, highlight: false
+        });
+
+        // Dimension: m (right side, square height)
+        var mx = sx + ss + dimOff;
+        board.create('arrow', [[mx, sy], [mx, sy + ss]], ARR_STYLE);
+        board.create('arrow', [[mx, sy + ss], [mx, sy]], ARR_STYLE);
+
+        board.create('text', [mx + 0.6, sy + ss / 2, 'm'], {
+            useKatex: true, fontSize: 16, color: '#222222',
+            anchorX: 'middle', anchorY: 'middle',
+            fixed: true, highlight: false
+        });
+    </script>
+</body>
+</html>
