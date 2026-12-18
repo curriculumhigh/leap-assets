@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>L660 T3 four graphs A, B, C and D on one grid</title>
+<!-- Static figure. Recommended iframe: 520 x 640 px -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+<script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+<style>
+html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+.container { max-width: 520px; margin: 0 auto; padding: 6px; height: calc(100% - 12px); box-sizing: content-box; }
+.board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+#board { width: 100%; height: 100%; border: none; }
+.JXGtext { white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="container"><div class="board-wrapper"><div id="board"></div></div></div>
+<script>
+function __buildFigure() {
+var board = JXG.JSXGraph.initBoard('board', {
+    boundingbox: [-3.54, 8.96, 3.42, -4.84],
+    axis: false, grid: false, keepAspectRatio: false,
+    showNavigation: false, showCopyright: false,
+    pan: { enabled: false }, zoom: { enabled: false },
+    showInfobox: false
+});
+var MINUS = '\u2212';
+function fmt(v) { return (v < -1e-9 ? MINUS : '') + String(Math.abs(Math.round(v * 1000) / 1000)); }
+function px(d) { return d / board.unitX; }
+function py(d) { return d / board.unitY; }
+function seg(p, q, attr) {
+    var a = { fixed: true, highlight: false, straightFirst: false, straightLast: false };
+    for (var k in attr) { a[k] = attr[k]; }
+    return board.create('segment', [p, q], a);
+}
+function txt(x, y, s, attr) {
+    var a = { fixed: true, highlight: false, fontSize: 12, color: '#222222', anchorX: 'middle', anchorY: 'middle', display: 'html' };
+    for (var k in attr) { a[k] = attr[k]; }
+    return board.create('text', [x, y, s], a);
+}
+function vgrid(x0, x1, step, y0, y1, attr) {
+    var n = Math.round((x1 - x0) / step);
+    for (var i = 0; i <= n; i++) { var x = x0 + i * step; seg([x, y0], [x, y1], attr); }
+}
+function hgrid(y0, y1, step, x0, x1, attr) {
+    var n = Math.round((y1 - y0) / step);
+    for (var i = 0; i <= n; i++) { var y = y0 + i * step; seg([x0, y], [x1, y], attr); }
+}
+function dot(x, y, c) {
+    return board.create('point', [x, y], { name: '', size: 2, color: c || '#222222', fixed: true, highlight: false, showInfobox: false, withLabel: false, layer: 9 });
+}
+function branch(f, x0, x1) {
+    return board.create('functiongraph', [f, x0, x1], { strokeColor: '#222222', strokeWidth: 1.8, fixed: true, highlight: false, layer: 8 });
+}
+var AX = { strokeColor: '#444444', strokeWidth: 1.2, lastArrow: { type: 2, size: 6 }, layer: 7 };
+var TICK = { strokeColor: '#444444', strokeWidth: 1, layer: 7 };
+
+var MIN = { strokeColor: '#e3e6ec', strokeWidth: 0.6, layer: 2 };
+var MAJ = { strokeColor: '#b8bfcc', strokeWidth: 1, layer: 3 };
+vgrid(-3, 3, 0.2, -4, 8, MIN); hgrid(-4, 8, 0.2, -3, 3, MIN);
+vgrid(-3, 3, 1, -4, 8, MAJ); hgrid(-4, 8, 1, -3, 3, MAJ);
+seg([-3, 0], [3.27, 0], AX); seg([0, -4], [0, 8.6], AX);
+txt(3.33, 0, '<i>x</i>', { fontSize: 14, anchorX: 'left' });
+txt(px(6), 8.66, '<i>y</i>', { fontSize: 14, anchorX: 'left' });
+for (var u = -3; u <= 3 + 1e-9; u += 1) { if (Math.abs(u) > 1e-9) txt(u, -py(11), fmt(u), { fontSize: 12 }); }
+for (var v = -4; v <= 8 + 1e-9; v += 1) { if (Math.abs(v) > 1e-9) txt(-px(5), v, fmt(v), { fontSize: 12, anchorX: 'right' }); }
+txt(-px(5), -py(11), '0', { fontSize: 12, anchorX: 'right' });
+board.create('functiongraph', [function (x) { return -3*x; }, -2.6666666666666665, 1.3333333333333333], { strokeColor: '#15803d', strokeWidth: 2, fixed: true, highlight: false, layer: 8 });
+txt(-2.15, 7.3, 'B', { fontSize: 13, color: '#15803d', anchorX: 'left', cssStyle: 'background:#fff;padding:0 3px;' });
+board.create('functiongraph', [function (x) { return x*x-1; }, -3, 3], { strokeColor: '#222222', strokeWidth: 2, fixed: true, highlight: false, layer: 8 });
+txt(2.75, 7.2, 'C', { fontSize: 13, color: '#222222', anchorX: 'right', cssStyle: 'background:#fff;padding:0 3px;' });
+board.create('functiongraph', [function (x) { return 3*x-3; }, -0.3333333333333333, 3], { strokeColor: '#1d4ed8', strokeWidth: 2, fixed: true, highlight: false, layer: 8 });
+txt(2.5, 3.2, 'D', { fontSize: 13, color: '#1d4ed8', anchorX: 'left', cssStyle: 'background:#fff;padding:0 3px;' });
+seg([-1, -4], [-1, 8], { strokeColor: '#b45309', strokeWidth: 2, layer: 8 }); txt(-1.15, 7.4, 'A', { fontSize: 14, color: '#b45309', anchorX: 'right' });
+
+}
+
+(function () {
+    var el = document.getElementById('board'), built = false;
+    function go() {
+        if (built || !el || !el.clientWidth || !el.clientHeight) { return; }   // iframe loaded hidden: wait for a real size
+        built = true; __buildFigure();
+    }
+    if (window.ResizeObserver) { new ResizeObserver(go).observe(el); }
+    window.addEventListener('resize', go);
+    go();
+})();
+</script>
+</body>
+</html>
