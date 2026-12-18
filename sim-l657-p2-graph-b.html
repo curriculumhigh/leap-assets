@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Graph option B</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+<script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+<style>
+html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+.container { max-width: 300px; margin: 0 auto; padding: 3px; height: calc(100% - 6px); box-sizing: content-box; }
+.board-wrapper { background: white; border-radius: 8px; padding: 4px; height: calc(100% - 8px); }
+#board { width: 100%; height: 100%; border: none; }
+.JXGtext { white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="container"><div class="board-wrapper"><div id="board"></div></div></div>
+<script>
+function __buildFigure() {
+var board = JXG.JSXGraph.initBoard('board', {
+    boundingbox: [-2.75, 13.6, 6.45, -13.0],
+    axis: false, grid: false, keepAspectRatio: false,
+    showNavigation: false, showCopyright: false,
+    pan: { enabled: false }, zoom: { enabled: false },
+    showInfobox: false
+});
+var MINUS = '\u2212';
+function fmt(v) { return (v < -1e-9 ? MINUS : '') + String(Math.abs(Math.round(v * 1000) / 1000)); }
+function seg(p, q, attr) {
+    var a = { fixed: true, highlight: false, straightFirst: false, straightLast: false };
+    for (var k in attr) { a[k] = attr[k]; }
+    return board.create('segment', [p, q], a);
+}
+function txt(x, y, s, attr) {
+    var a = { fixed: true, highlight: false, fontSize: 12, color: '#222222', anchorX: 'middle', anchorY: 'middle', display: 'html' };
+    for (var k in attr) { a[k] = attr[k]; }
+    return board.create('text', [x, y, s], a);
+}
+function vgrid(x0, x1, step, y0, y1, attr) {
+    var n = Math.round((x1 - x0) / step);
+    for (var i = 0; i <= n; i++) { var x = x0 + i * step; seg([x, y0], [x, y1], attr); }
+}
+function hgrid(y0, y1, step, x0, x1, attr) {
+    var n = Math.round((y1 - y0) / step);
+    for (var i = 0; i <= n; i++) { var y = y0 + i * step; seg([x0, y], [x1, y], attr); }
+}
+var AX = { strokeColor: '#444444', strokeWidth: 1.2, lastArrow: { type: 2, size: 6 }, layer: 7 };
+
+var GRID = { strokeColor: '#D1D5DB', strokeWidth: 0.6, layer: 1 };
+vgrid(-1, 5, 1, -10.5, 10.5, GRID);
+hgrid(-10, 10, 1, -1.5, 5.5, GRID);
+seg([-1.5, 0], [5.85, 0], AX);
+seg([0, -10.5], [0, 11.6], AX);
+txt(6.15, 0, '<i>x</i>', { fontSize: 14 });
+txt(0.32, 12.6, '<i>y</i>', { fontSize: 14, anchorX: 'left' });
+// x tick labels below the grid
+for (var x = -1; x <= 5; x++) { txt(x, -11.9, fmt(x), { fontSize: 11 }); }
+// y tick labels left of the grid
+for (var y = -8; y <= 8; y += 4) { txt(-1.75, y, fmt(y), { fontSize: 11, anchorX: 'right' }); }
+// tick marks on the axes
+for (var x2 = -1; x2 <= 5; x2++) { if (x2 !== 0) seg([x2, -0.35], [x2, 0.35], { strokeColor: '#444444', strokeWidth: 1, layer: 7 }); }
+for (var y2 = -10; y2 <= 10; y2 += 2) { if (y2 !== 0) seg([-0.08, y2], [0.08, y2], { strokeColor: '#444444', strokeWidth: 1, layer: 7 }); }
+function f(x) { return 9 - 2*(x-2)*(x-2); }
+board.create('functiongraph', [f, -1, 5], { strokeColor: '#222222', strokeWidth: 1.8, fixed: true, highlight: false, layer: 8 });
+for (var k = -1; k <= 5; k++) {
+    board.create('point', [k, f(k)], { name: '', size: 2, color: '#222222', fixed: true, highlight: false, showInfobox: false, layer: 9 });
+}
+
+}
+
+(function () {
+    var el = document.getElementById('board'), built = false;
+    function go() {
+        if (built || !el || !el.clientWidth || !el.clientHeight) { return; }   // iframe loaded hidden: wait for a real size
+        built = true; __buildFigure();
+    }
+    if (window.ResizeObserver) { new ResizeObserver(go).observe(el); }
+    window.addEventListener('resize', go);
+    go();
+})();
+</script>
+</body>
+</html>
