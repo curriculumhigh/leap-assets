@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jumps of 3 on a number line</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 700px; margin: 0; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+        .jxgbox { border: none; border-radius: 0; background: transparent; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var BB = [5.1, 2.45, 23.9, -0.95];
+        var COL_TERM = '#2563EB';
+        var COL_LINE = '#444444';
+        var TERMS = [7, 10, 13, 16, 19, 22];
+        var ARC_H = 1.05;      // arc height above the line (user units)
+        var ARC_Y0 = 0.16;     // arcs start/end just above the dots
+        var board = null;
+        var boxEl = document.getElementById('board');
+
+        function build() {
+            board = JXG.JSXGraph.initBoard('board', {
+                boundingbox: BB,
+                axis: false, grid: false,
+                keepAspectRatio: false,
+                showNavigation: false, showCopyright: false,
+                pan: { enabled: false }, zoom: { enabled: false }
+            });
+
+            // Number line with arrowheads at both ends
+            board.create('segment', [[5.35, 0], [23.65, 0]], {
+                strokeColor: COL_LINE, strokeWidth: 1.2, fixed: true, highlight: false,
+                firstArrow: { type: 2, size: 6 }, lastArrow: { type: 2, size: 6 }
+            });
+
+            // Tick + label at every integer 6..23
+            for (var k = 6; k <= 23; k++) {
+                board.create('segment', [[k, -0.12], [k, 0.12]], {
+                    strokeColor: COL_LINE, strokeWidth: 1.2, fixed: true, highlight: false
+                });
+                board.create('text', [k, -0.5, String(k)], {
+                    anchorX: 'middle', anchorY: 'middle', fontSize: 12, color: '#222222',
+                    fixed: true, highlight: false
+                });
+            }
+
+            // Jump arcs (term -> next term), each labelled +3
+            for (var i = 0; i < TERMS.length - 1; i++) {
+                (function (a, b) {
+                    board.create('curve', [
+                        function (t) { return a + (b - a) * t; },
+                        function (t) { return ARC_Y0 + ARC_H * Math.sin(Math.PI * t); },
+                        0.04, 0.96
+                    ], {
+                        strokeColor: COL_TERM, strokeWidth: 1.5, fixed: true, highlight: false,
+                        lastArrow: { type: 2, size: 6 }
+                    });
+                    board.create('text', [(a + b) / 2, ARC_Y0 + ARC_H + 0.38, '+3'], {
+                        anchorX: 'middle', anchorY: 'middle', fontSize: 13, color: COL_TERM,
+                        fixed: true, highlight: false, cssStyle: 'font-weight:600'
+                    });
+                })(TERMS[i], TERMS[i + 1]);
+            }
+
+            // Term dots
+            for (var j = 0; j < TERMS.length; j++) {
+                board.create('point', [TERMS[j], 0], {
+                    name: '', size: 5, color: COL_TERM, fixed: true,
+                    showInfobox: false, highlight: false
+                });
+            }
+        }
+
+        function hasSize() {
+            return boxEl.clientWidth > 0 && boxEl.clientHeight > 0;
+        }
+
+        function refit() {
+            if (!hasSize()) return;
+            if (!board) { build(); return; }
+            board.resizeContainer(boxEl.clientWidth, boxEl.clientHeight, true, true);
+            board.setBoundingBox(BB, false);
+            board.fullUpdate();
+        }
+
+        if (hasSize()) { build(); }
+        if (window.ResizeObserver) {
+            new ResizeObserver(function () { refit(); }).observe(boxEl);
+        }
+        window.addEventListener('resize', refit);
+        window.addEventListener('load', refit);
+    </script>
+</body>
+</html>
