@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Distance from Home Graph</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 500px; margin: 0; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-3, 2100, 14, -350],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            pan: { enabled: false },
+            zoom: { enabled: false },
+            keepAspectRatio: false
+        });
+
+        /* ── Grid lines ─────────────────────────────────────────────── */
+        var i;
+        // Vertical grid lines every 1 unit from 0 to 12
+        for (i = 0; i <= 12; i++) {
+            board.create('segment', [[i, 0], [i, 1800]], {
+                strokeColor: '#D1D5DB', strokeWidth: 0.4, fixed: true, highlight: false
+            });
+        }
+        // Horizontal grid lines every 300 from 0 to 1800
+        for (i = 0; i <= 1800; i += 300) {
+            board.create('segment', [[0, i], [12, i]], {
+                strokeColor: '#D1D5DB', strokeWidth: 0.4, fixed: true, highlight: false
+            });
+        }
+
+        /* ── Axes ────────────────────────────────────────────────────── */
+        // x-axis
+        board.create('arrow', [[0, 0], [13.2, 0]], {
+            strokeColor: '#444444', strokeWidth: 1.2, fixed: true, highlight: false,
+            lastArrow: { type: 2, size: 6 }
+        });
+        // y-axis
+        board.create('arrow', [[0, 0], [0, 2000]], {
+            strokeColor: '#444444', strokeWidth: 1.2, fixed: true, highlight: false,
+            lastArrow: { type: 2, size: 6 }
+        });
+
+        /* ── Tick marks & labels — x-axis ────────────────────────────── */
+        for (i = 0; i <= 12; i++) {
+            // Tick mark
+            board.create('segment', [[i, -40], [i, 0]], {
+                strokeColor: '#444444', strokeWidth: 1.0, fixed: true, highlight: false
+            });
+            // Label
+            board.create('text', [i, -100, String(i)], {
+                fontSize: 11, anchorX: 'middle', anchorY: 'middle',
+                color: '#444444', fixed: true, highlight: false
+            });
+        }
+
+        /* ── Tick marks & labels — y-axis ────────────────────────────── */
+        var yLabels = [0, 300, 600, 900, 1200, 1500, 1800];
+        for (var j = 0; j < yLabels.length; j++) {
+            var yv = yLabels[j];
+            // Tick mark
+            board.create('segment', [[-0.3, yv], [0, yv]], {
+                strokeColor: '#444444', strokeWidth: 1.0, fixed: true, highlight: false
+            });
+            // Label
+            var labelStr = yv === 1200 ? '1 200' : yv === 1500 ? '1 500' : yv === 1800 ? '1 800' : String(yv);
+            board.create('text', [-0.6, yv, labelStr], {
+                fontSize: 11, anchorX: 'right', anchorY: 'middle',
+                color: '#444444', fixed: true, highlight: false
+            });
+        }
+
+        /* ── Axis labels ─────────────────────────────────────────────── */
+        board.create('text', [6, -220, '\\text{Time (minutes)}'], {
+            fontSize: 13, anchorX: 'middle', anchorY: 'middle',
+            color: '#444444', fixed: true, highlight: false, useKatex: true
+        });
+
+        // Vertical axis label — rotated via CSS
+        board.create('text', [-2.2, 900, '\\text{Distance from home (m)}'], {
+            fontSize: 13, anchorX: 'middle', anchorY: 'middle',
+            color: '#444444', fixed: true, highlight: false, useKatex: true,
+            rotate: 90
+        });
+
+        /* ── The line segment: (0, 1800) → (12, 720) ────────────────── */
+        board.create('segment', [[0, 1800], [12, 720]], {
+            strokeColor: '#222222', strokeWidth: 1.8, fixed: true, highlight: false
+        });
+    </script>
+</body>
+</html>
