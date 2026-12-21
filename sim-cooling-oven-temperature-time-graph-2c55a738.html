@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cooling Oven Temperature–Time Graph</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 500px; margin: 0; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-7, 270, 46, -35],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            pan: { enabled: false },
+            zoom: { enabled: false },
+            keepAspectRatio: false
+        });
+
+        /* ── Grid: vertical lines every 5 from 0..40, horizontal lines every 30 from 0..240 ── */
+
+        // Vertical gridlines every 5
+        var gi;
+        for (gi = 0; gi <= 40; gi += 5) {
+            board.create('segment', [[gi, 0], [gi, 240]], {
+                strokeColor: '#D1D5DB', strokeWidth: 0.4, fixed: true, highlight: false
+            });
+        }
+
+        // Horizontal gridlines every 30
+        for (gi = 0; gi <= 240; gi += 30) {
+            board.create('segment', [[0, gi], [40, gi]], {
+                strokeColor: '#D1D5DB', strokeWidth: 0.4, fixed: true, highlight: false
+            });
+        }
+
+        /* ── Axes ── */
+
+        // x-axis: from 0 to beyond 40, with arrow
+        board.create('arrow', [[0, 0], [43, 0]], {
+            strokeColor: '#444444', strokeWidth: 1.2, fixed: true, highlight: false,
+            lastArrow: { type: 2, size: 6 }
+        });
+
+        // y-axis: from 0 to beyond 240, with arrow
+        board.create('arrow', [[0, 0], [0, 258]], {
+            strokeColor: '#444444', strokeWidth: 1.2, fixed: true, highlight: false,
+            lastArrow: { type: 2, size: 6 }
+        });
+
+        /* ── Tick marks and labels ── */
+
+        // x-axis: small ticks every 5, labels every 10
+        var xi;
+        for (xi = 5; xi <= 40; xi += 5) {
+            // Tick mark
+            board.create('segment', [[xi, -3], [xi, 3]], {
+                strokeColor: '#444444', strokeWidth: 1.0, fixed: true, highlight: false
+            });
+            // Label every 10
+            if (xi % 10 === 0) {
+                board.create('text', [xi, -12, String(xi)], {
+                    fontSize: 11, color: '#444444', anchorX: 'middle', anchorY: 'middle',
+                    fixed: true, highlight: false
+                });
+            }
+        }
+
+        // y-axis: ticks and labels every 30
+        var yi;
+        for (yi = 30; yi <= 240; yi += 30) {
+            // Tick mark
+            board.create('segment', [[-1, yi], [1, yi]], {
+                strokeColor: '#444444', strokeWidth: 1.0, fixed: true, highlight: false
+            });
+            // Label
+            board.create('text', [-3.5, yi, String(yi)], {
+                fontSize: 11, color: '#444444', anchorX: 'right', anchorY: 'middle',
+                fixed: true, highlight: false
+            });
+        }
+
+        // Origin label
+        board.create('text', [-2.5, -12, '0'], {
+            fontSize: 11, color: '#444444', anchorX: 'middle', anchorY: 'middle',
+            fixed: true, highlight: false
+        });
+
+        /* ── Axis name labels ── */
+
+        // x-axis label: "Time (minutes)"
+        board.create('text', [20, -26, 'Time (minutes)'], {
+            fontSize: 13, color: '#222222', anchorX: 'middle', anchorY: 'middle',
+            fixed: true, highlight: false,
+            cssStyle: 'font-style: italic;'
+        });
+
+        // y-axis label: "Temperature (°C)" — rotated via CSS
+        board.create('text', [-6, 120,
+            '<div style="transform: rotate(-90deg); white-space: nowrap; font-style: italic;">Temperature (\u00B0C)</div>'
+        ], {
+            fontSize: 13, color: '#222222', anchorX: 'middle', anchorY: 'middle',
+            fixed: true, highlight: false, useMathJax: false
+        });
+
+        /* ── The line segment: (0, 240) to (40, 120) ── */
+
+        board.create('segment', [[0, 240], [40, 120]], {
+            strokeColor: '#222222', strokeWidth: 1.8, fixed: true, highlight: false
+        });
+
+    </script>
+</body>
+</html>
