@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Line AB through Q(0,c) and P(x,y)</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 500px; margin: 0; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-7, 6, 7, -6],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            pan: { enabled: false },
+            zoom: { enabled: false },
+            keepAspectRatio: true
+        });
+
+        // ── Axes (both-direction arrows) ────────────────────────────────
+        // x-axis
+        board.create('arrow', [[-6.5, 0], [6.5, 0]], {
+            strokeColor: '#444444', strokeWidth: 1.2, fixed: true, highlight: false,
+            firstArrow: { type: 2, size: 6 },
+            lastArrow: { type: 2, size: 6 }
+        });
+        // y-axis
+        board.create('arrow', [[0, -5.5], [0, 5.5]], {
+            strokeColor: '#444444', strokeWidth: 1.2, fixed: true, highlight: false,
+            firstArrow: { type: 2, size: 6 },
+            lastArrow: { type: 2, size: 6 }
+        });
+
+        // Axis labels
+        board.create('text', [6.5, -0.45, 'x'], {
+            fontSize: 14, fixed: true, highlight: false, useKatex: true,
+            anchorX: 'middle'
+        });
+        board.create('text', [0.35, 5.5, 'y'], {
+            fontSize: 14, fixed: true, highlight: false, useKatex: true,
+            anchorX: 'middle'
+        });
+
+        // Origin label
+        board.create('text', [0.35, -0.45, 'O'], {
+            fontSize: 13, fixed: true, highlight: false, useKatex: true,
+            color: '#444444'
+        });
+
+        // ── Line geometry ───────────────────────────────────────────────
+        var Qx = 0, Qy = 2;
+        var Px = 3, Py = 4;
+        var m = (Py - Qy) / (Px - Qx); // = 2/3
+
+        // ── Line AB (primary curve, both-direction arrows) ──────────────
+        board.create('line', [[Qx, Qy], [Px, Py]], {
+            strokeColor: '#222222', strokeWidth: 1.8, fixed: true, highlight: false,
+            firstArrow: { type: 2, size: 6 },
+            lastArrow: { type: 2, size: 6 }
+        });
+
+        // ── Endpoint dots and labels for A and B ────────────────────────
+        // A at upper-right end of line
+        var Ax = 5.2;
+        var Ay = m * Ax + Qy;
+        board.create('point', [Ax, Ay], {
+            name: '', size: 3, color: '#222222', fixed: true, highlight: false
+        });
+        board.create('text', [Ax + 0.15, Ay - 0.7, 'A'], {
+            fontSize: 14, color: '#222222', fixed: true, highlight: false,
+            useKatex: true
+        });
+
+        // B at lower-left end of line
+        var Bx = -4.8;
+        var By = m * Bx + Qy;
+        board.create('point', [Bx, By], {
+            name: '', size: 3, color: '#222222', fixed: true, highlight: false
+        });
+        board.create('text', [Bx + 0.15, By - 0.7, 'B'], {
+            fontSize: 14, color: '#222222', fixed: true, highlight: false,
+            useKatex: true
+        });
+
+        // ── Point Q(0, c) — on y-axis ──────────────────────────────────
+        board.create('point', [Qx, Qy], {
+            name: '', size: 5, color: '#DC2626', fixed: true, highlight: false
+        });
+        board.create('text', [-1.8, Qy + 0.1, 'Q(0,\\,c)'], {
+            fontSize: 13, color: '#DC2626', fixed: true, highlight: false,
+            useKatex: true
+        });
+
+        // ── Point P(x, y) — on the line in Q1 ─────────────────────────
+        board.create('point', [Px, Py], {
+            name: '', size: 5, color: '#DC2626', fixed: true, highlight: false
+        });
+        board.create('text', [Px - 1.8, Py + 0.4, 'P(x,\\,y)'], {
+            fontSize: 13, color: '#DC2626', fixed: true, highlight: false,
+            useKatex: true
+        });
+    </script>
+</body>
+</html>
