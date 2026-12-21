@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Linda and Eric: distance–time graph</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 380px; margin: 0 auto; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var BB = [-2.0, 20.6, 10.1, -3.0];
+        var COL_LINDA = '#2563EB';
+        var COL_ERIC = '#059669';
+        var AXIS = '#444444';
+        var GRID = '#D1D5DB';
+        var board = null;
+        var boardEl = document.getElementById('board');
+
+        function build() {
+            board = JXG.JSXGraph.initBoard('board', {
+                boundingbox: BB,
+                axis: false,
+                grid: false,
+                keepAspectRatio: false,
+                showNavigation: false,
+                showCopyright: false,
+                pan: { enabled: false },
+                zoom: { enabled: false }
+            });
+
+            var fixedOpts = { fixed: true, highlight: false };
+            var i;
+
+            // Grid: every 1 s (vertical lines) and every 2 m (horizontal lines), first quadrant only
+            for (i = 1; i <= 9; i++) {
+                board.create('segment', [[i, 0], [i, 18.6]], {
+                    strokeColor: GRID, strokeWidth: 0.4, fixed: true, highlight: false
+                });
+            }
+            for (i = 2; i <= 18; i += 2) {
+                board.create('segment', [[0, i], [9.3, i]], {
+                    strokeColor: GRID, strokeWidth: 0.4, fixed: true, highlight: false
+                });
+            }
+
+            // Axes with arrowheads
+            board.create('segment', [[0, 0], [9.6, 0]], {
+                strokeColor: AXIS, strokeWidth: 1.2, lastArrow: { type: 2, size: 6 },
+                fixed: true, highlight: false
+            });
+            board.create('segment', [[0, 0], [0, 19.2]], {
+                strokeColor: AXIS, strokeWidth: 1.2, lastArrow: { type: 2, size: 6 },
+                fixed: true, highlight: false
+            });
+
+            // Tick marks and labels: t every 1, d every 2
+            for (i = 1; i <= 9; i++) {
+                board.create('segment', [[i, 0], [i, -0.3]], {
+                    strokeColor: AXIS, strokeWidth: 1.0, fixed: true, highlight: false
+                });
+                board.create('text', [i, -0.55, String(i)], {
+                    fontSize: 11, color: '#222222', anchorX: 'middle', anchorY: 'top',
+                    fixed: true, highlight: false
+                });
+            }
+            for (i = 2; i <= 18; i += 2) {
+                board.create('segment', [[0, i], [-0.15, i]], {
+                    strokeColor: AXIS, strokeWidth: 1.0, fixed: true, highlight: false
+                });
+                board.create('text', [-0.25, i, String(i)], {
+                    fontSize: 11, color: '#222222', anchorX: 'right', anchorY: 'middle',
+                    fixed: true, highlight: false
+                });
+            }
+            // Origin
+            board.create('text', [-0.25, -0.55, '0'], {
+                fontSize: 11, color: '#222222', anchorX: 'right', anchorY: 'top',
+                fixed: true, highlight: false
+            });
+
+            // Axis-end letters
+            board.create('text', [9.75, 0, '<i>t</i>'], {
+                fontSize: 14, color: '#222222', anchorX: 'left', anchorY: 'middle',
+                fixed: true, highlight: false
+            });
+            board.create('text', [0, 19.45, '<i>d</i>'], {
+                fontSize: 14, color: '#222222', anchorX: 'middle', anchorY: 'bottom',
+                fixed: true, highlight: false
+            });
+
+            // Axis titles
+            board.create('text', [4.5, -2.0, 'Time in seconds'], {
+                fontSize: 12, color: '#222222', anchorX: 'middle', anchorY: 'top',
+                fixed: true, highlight: false
+            });
+            board.create('text', [-1.45, 9, 'Distance in metres'], {
+                cssStyle: 'writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap',
+                fontSize: 12, color: '#222222', anchorX: 'middle', anchorY: 'middle',
+                fixed: true, highlight: false
+            });
+
+            // Lines
+            board.create('segment', [[0, 0], [4.5, 18]], {
+                strokeColor: COL_LINDA, strokeWidth: 1.8, lastArrow: { type: 2, size: 5 },
+                fixed: true, highlight: false
+            });
+            board.create('segment', [[0, 0], [9, 18]], {
+                strokeColor: COL_ERIC, strokeWidth: 1.8, lastArrow: { type: 2, size: 5 },
+                fixed: true, highlight: false
+            });
+
+            // Line labels near the top ends
+            board.create('text', [4.75, 18.3, 'Linda'], {
+                fontSize: 13, color: COL_LINDA, anchorX: 'left', anchorY: 'bottom',
+                cssStyle: 'font-weight:600', fixed: true, highlight: false
+            });
+            board.create('text', [8.55, 18.3, 'Eric'], {
+                fontSize: 13, color: COL_ERIC, anchorX: 'right', anchorY: 'bottom',
+                cssStyle: 'font-weight:600', fixed: true, highlight: false
+            });
+        }
+
+        // Build only once the container has a nonzero size (iframe may load hidden),
+        // then refit to the fixed bounding box whenever the container is resized.
+        function tryBuild() {
+            if (board) { return; }
+            if (boardEl.clientWidth > 0 && boardEl.clientHeight > 0) { build(); }
+        }
+
+        function refit() {
+            tryBuild();
+            if (!board) { return; }
+            var w = boardEl.clientWidth, h = boardEl.clientHeight;
+            if (w > 0 && h > 0) {
+                board.resizeContainer(w, h, true, true);
+                board.setBoundingBox(BB, false);
+                board.fullUpdate();
+            }
+        }
+
+        tryBuild();
+        if (window.ResizeObserver) {
+            new ResizeObserver(function() { refit(); }).observe(boardEl);
+        }
+        window.addEventListener('resize', refit);
+        window.addEventListener('load', refit);
+    </script>
+</body>
+</html>
