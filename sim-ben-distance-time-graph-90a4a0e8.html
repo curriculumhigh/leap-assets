@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ben – Distance–Time Graph</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body {
+            margin: 0; padding: 0; overflow: hidden;
+            height: 100%; background: transparent;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        .container {
+            max-width: 300px; margin: 0; padding: 6px;
+            height: calc(100% - 12px);
+        }
+        .title {
+            text-align: center; font-weight: 700; font-size: 14px;
+            color: #222; margin-bottom: 2px;
+        }
+        .board-wrapper {
+            background: white; border-radius: 8px; padding: 10px;
+            height: calc(100% - 36px);
+        }
+        #board { width: 100%; height: 100%; }
+
+        .jxgbox text { user-select: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="title">Ben</div>
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-5, 140, 23, -25],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            keepAspectRatio: false,
+            pan: { enabled: false },
+            zoom: { enabled: false }
+        });
+
+        var i;
+        for (i = 0; i <= 20; i += 2) {
+            board.create('segment', [[i, 0], [i, 120]], {
+                strokeColor: '#D1D5DB', strokeWidth: 0.4,
+                fixed: true, highlight: false
+            });
+        }
+        for (i = 0; i <= 120; i += 20) {
+            board.create('segment', [[0, i], [20, i]], {
+                strokeColor: '#D1D5DB', strokeWidth: 0.4,
+                fixed: true, highlight: false
+            });
+        }
+
+        board.create('arrow', [[0, 0], [22, 0]], {
+            strokeColor: '#444444', strokeWidth: 1.2,
+            lastArrow: { type: 2, size: 6 },
+            fixed: true, highlight: false
+        });
+        board.create('arrow', [[0, 0], [0, 135]], {
+            strokeColor: '#444444', strokeWidth: 1.2,
+            lastArrow: { type: 2, size: 6 },
+            fixed: true, highlight: false
+        });
+
+        for (i = 0; i <= 20; i += 2) {
+            board.create('segment', [[i, -2], [i, 0]], {
+                strokeColor: '#444444', strokeWidth: 1.0,
+                fixed: true, highlight: false
+            });
+            board.create('text', [i, -6, String(i)], {
+                fontSize: 10, anchorX: 'middle', anchorY: 'middle',
+                color: '#333', fixed: true, highlight: false
+            });
+        }
+
+        for (i = 0; i <= 120; i += 20) {
+            if (i === 0) continue;
+            board.create('segment', [[-0.6, i], [0, i]], {
+                strokeColor: '#444444', strokeWidth: 1.0,
+                fixed: true, highlight: false
+            });
+            board.create('text', [-1.5, i, String(i)], {
+                fontSize: 10, anchorX: 'right', anchorY: 'middle',
+                color: '#333', fixed: true, highlight: false
+            });
+        }
+
+        board.create('text', [-1.5, -6, '0'], {
+            fontSize: 10, anchorX: 'right', anchorY: 'middle',
+            color: '#333', fixed: true, highlight: false
+        });
+
+        board.create('text', [10, -16, 'Time (s)'], {
+            fontSize: 11, anchorX: 'middle', anchorY: 'middle',
+            color: '#222', fixed: true, highlight: false,
+            cssStyle: 'font-weight:600'
+        });
+        board.create('text', [-4.2, 65, 'Distance (m)'], {
+            fontSize: 11, anchorX: 'middle', anchorY: 'middle',
+            color: '#222', fixed: true, highlight: false,
+            cssStyle: 'font-weight:600',
+            rotate: 90, display: 'html'
+        });
+
+        board.create('segment', [[0, 0], [20, 120]], {
+            strokeColor: '#222222', strokeWidth: 1.8,
+            fixed: true, highlight: false
+        });
+
+    </script>
+</body>
+</html>
