@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Silk and polyester: price–length graph</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 320px; margin: 0 auto; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var BB = [-0.75, 3.85, 3.95, -0.7];
+        var COL_SILK = '#2563EB';
+        var COL_POLY = '#059669';
+        var AXIS = '#444444';
+        var board = null;
+        var boardEl = document.getElementById('board');
+
+        function build() {
+            board = JXG.JSXGraph.initBoard('board', {
+                boundingbox: BB,
+                axis: false,
+                grid: false,
+                keepAspectRatio: true,
+                showNavigation: false,
+                showCopyright: false,
+                pan: { enabled: false },
+                zoom: { enabled: false }
+            });
+
+            // Axes with arrowheads (origin at bottom left, no ticks, no grid)
+            board.create('segment', [[0, 0], [3.7, 0]], {
+                strokeColor: AXIS, strokeWidth: 1.2, lastArrow: { type: 2, size: 6 },
+                fixed: true, highlight: false
+            });
+            board.create('segment', [[0, 0], [0, 3.7]], {
+                strokeColor: AXIS, strokeWidth: 1.2, lastArrow: { type: 2, size: 6 },
+                fixed: true, highlight: false
+            });
+
+            // Axis titles
+            board.create('text', [1.85, -0.18, 'Length (metres)'], {
+                fontSize: 12, color: '#222222', anchorX: 'middle', anchorY: 'top',
+                fixed: true, highlight: false
+            });
+            board.create('text', [-0.2, 1.85, 'Price (dollars)'], {
+                cssStyle: 'writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap',
+                fontSize: 12, color: '#222222', anchorX: 'right', anchorY: 'middle',
+                fixed: true, highlight: false
+            });
+
+            // Rays from the origin
+            board.create('segment', [[0, 0], [1.5, 3]], {
+                strokeColor: COL_SILK, strokeWidth: 1.8, lastArrow: { type: 2, size: 5 },
+                fixed: true, highlight: false
+            });
+            board.create('segment', [[0, 0], [3, 3]], {
+                strokeColor: COL_POLY, strokeWidth: 1.8, lastArrow: { type: 2, size: 5 },
+                fixed: true, highlight: false
+            });
+
+            // Ray labels near the tips
+            board.create('text', [1.68, 3.0, 'silk'], {
+                fontSize: 13, color: COL_SILK, anchorX: 'left', anchorY: 'middle',
+                cssStyle: 'font-weight:600', fixed: true, highlight: false
+            });
+            board.create('text', [3.75, 2.55, 'polyester'], {
+                fontSize: 13, color: COL_POLY, anchorX: 'right', anchorY: 'top',
+                cssStyle: 'font-weight:600', fixed: true, highlight: false
+            });
+        }
+
+        // Build only once the container has a nonzero size (iframe may load hidden),
+        // then refit to the fixed bounding box whenever the container is resized.
+        function tryBuild() {
+            if (board) { return; }
+            if (boardEl.clientWidth > 0 && boardEl.clientHeight > 0) { build(); }
+        }
+
+        function refit() {
+            tryBuild();
+            if (!board) { return; }
+            var w = boardEl.clientWidth, h = boardEl.clientHeight;
+            if (w > 0 && h > 0) {
+                board.resizeContainer(w, h, true, true);
+                board.setBoundingBox(BB, false);
+                board.fullUpdate();
+            }
+        }
+
+        tryBuild();
+        if (window.ResizeObserver) {
+            new ResizeObserver(function() { refit(); }).observe(boardEl);
+        }
+        window.addEventListener('resize', refit);
+        window.addEventListener('load', refit);
+    </script>
+</body>
+</html>
