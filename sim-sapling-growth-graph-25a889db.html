@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Growth Graph of a Sapling</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 500px; margin: 0; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-4.5, 53, 7.8, -7],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            pan: { enabled: false },
+            zoom: { enabled: false }
+        });
+
+        /* ── Grid lines ───────────────────────────────────── */
+        var i;
+        for (i = 0; i <= 6; i++) {
+            board.create('segment', [[i, 0], [i, 48]], {
+                strokeColor: '#D1D5DB', strokeWidth: 0.4, fixed: true, highlight: false
+            });
+        }
+        for (i = 0; i <= 48; i += 4) {
+            board.create('segment', [[0, i], [6, i]], {
+                strokeColor: '#D1D5DB', strokeWidth: 0.4, fixed: true, highlight: false
+            });
+        }
+
+        /* ── Axes ─────────────────────────────────────────── */
+        board.create('arrow', [[0, 0], [7.2, 0]], {
+            strokeColor: '#444444', strokeWidth: 1.2, fixed: true, highlight: false,
+            lastArrow: { type: 2, size: 6 }
+        });
+        board.create('arrow', [[0, 0], [0, 51]], {
+            strokeColor: '#444444', strokeWidth: 1.2, fixed: true, highlight: false,
+            lastArrow: { type: 2, size: 6 }
+        });
+
+        /* ── X-axis ticks and labels ──────────────────────── */
+        for (i = 0; i <= 6; i++) {
+            board.create('segment', [[i, -0.8], [i, 0.8]], {
+                strokeColor: '#444444', strokeWidth: 1.0, fixed: true, highlight: false
+            });
+            board.create('text', [i, -2.5, String(i)], {
+                fontSize: 12, anchorX: 'middle', anchorY: 'middle',
+                color: '#333333', fixed: true, highlight: false
+            });
+        }
+
+        /* ── Y-axis ticks and labels ──────────────────────── */
+        for (i = 0; i <= 48; i += 4) {
+            if (i === 0) continue;
+            board.create('segment', [[-0.15, i], [0.15, i]], {
+                strokeColor: '#444444', strokeWidth: 1.0, fixed: true, highlight: false
+            });
+        }
+        var yLabels = [4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48];
+        for (i = 0; i < yLabels.length; i++) {
+            board.create('text', [-0.6, yLabels[i], String(yLabels[i])], {
+                fontSize: 12, anchorX: 'right', anchorY: 'middle',
+                color: '#333333', fixed: true, highlight: false
+            });
+        }
+
+        /* ── Axis name labels ─────────────────────────────── */
+        board.create('text', [3, -5.5, 'Time (weeks)'], {
+            fontSize: 14, anchorX: 'middle', anchorY: 'middle',
+            color: '#333333', fixed: true, highlight: false,
+            cssStyle: 'font-style: italic;'
+        });
+        board.create('text', [-3.2, 24, 'Height (cm)'], {
+            fontSize: 14, anchorX: 'middle', anchorY: 'middle',
+            color: '#333333', fixed: true, highlight: false,
+            cssStyle: 'font-style: italic;',
+            rotate: 90
+        });
+
+        /* ── The line: y = 4x + 20, from (0,20) to (6,44) ── */
+        board.create('segment', [[0, 20], [6, 44]], {
+            strokeColor: '#222222', strokeWidth: 1.8, fixed: true, highlight: false
+        });
+
+    </script>
+</body>
+</html>
