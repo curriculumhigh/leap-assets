@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Population Graph of a Town</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 500px; margin: 0; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-4.5, 33, 11.5, -4.5],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            pan: { enabled: false },
+            zoom: { enabled: false },
+            keepAspectRatio: false
+        });
+
+        /* ── Grid: every 1 unit on both axes, within data range ── */
+        var gridAttr = { strokeColor: '#D1D5DB', strokeWidth: 0.4, fixed: true, highlight: false };
+        var i;
+        for (i = 0; i <= 10; i++) {
+            board.create('segment', [[i, 0], [i, 30]], gridAttr);
+        }
+        for (i = 0; i <= 30; i++) {
+            board.create('segment', [[0, i], [10, i]], gridAttr);
+        }
+
+        /* ── Axes ── */
+        board.create('arrow', [[0, 0], [11, 0]], {
+            strokeColor: '#444444', strokeWidth: 1.2,
+            lastArrow: { type: 2, size: 6 },
+            fixed: true, highlight: false
+        });
+        board.create('arrow', [[0, 0], [0, 32]], {
+            strokeColor: '#444444', strokeWidth: 1.2,
+            lastArrow: { type: 2, size: 6 },
+            fixed: true, highlight: false
+        });
+
+        /* ── X-axis ticks & labels: every 1 from 0 to 10 ── */
+        for (i = 0; i <= 10; i++) {
+            board.create('segment', [[i, -0.4], [i, 0]], {
+                strokeColor: '#444444', strokeWidth: 1.2, fixed: true, highlight: false
+            });
+            board.create('text', [i, -1.4, String(i)], {
+                fontSize: 11, color: '#444444', anchorX: 'middle', anchorY: 'middle',
+                fixed: true, highlight: false
+            });
+        }
+
+        /* ── Y-axis ticks & labels: tick every 1, label every 5 ── */
+        for (i = 0; i <= 30; i++) {
+            board.create('segment', [[-0.25, i], [0, i]], {
+                strokeColor: '#444444', strokeWidth: 1.0, fixed: true, highlight: false
+            });
+            if (i > 0 && i % 5 === 0) {
+                board.create('text', [-1.2, i, String(i)], {
+                    fontSize: 11, color: '#444444', anchorX: 'middle', anchorY: 'middle',
+                    fixed: true, highlight: false
+                });
+            }
+        }
+
+        /* ── Axis name labels ── */
+        board.create('text', [5, -3.2, '\\textit{Years}'], {
+            fontSize: 14, color: '#222222', anchorX: 'middle', anchorY: 'middle',
+            useKatex: true, fixed: true, highlight: false
+        });
+        board.create('text', [-3.2, 15, '\\textit{Population (thousands)}'], {
+            fontSize: 14, color: '#222222', anchorX: 'middle', anchorY: 'middle',
+            useKatex: true, fixed: true, highlight: false,
+            rotate: 90, display: 'html'
+        });
+
+        /* ── The population line: (0, 18) to (10, 24) ── */
+        board.create('segment', [[0, 18], [10, 24]], {
+            strokeColor: '#222222', strokeWidth: 1.8,
+            fixed: true, highlight: false
+        });
+    </script>
+</body>
+</html>
