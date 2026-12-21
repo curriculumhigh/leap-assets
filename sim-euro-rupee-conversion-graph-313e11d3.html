@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Euro to Rupee Conversion Graph</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 500px; margin: 0; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-8, 4500, 54, -600],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            keepAspectRatio: false,
+            pan: { enabled: false },
+            zoom: { enabled: false }
+        });
+
+        /* ── Grid lines ──────────────────────────────────────────────── */
+        var GRID_COL = '#D1D5DB';
+        var GRID_W = 0.4;
+        var i;
+
+        for (i = 0; i <= 50; i += 5) {
+            board.create('segment', [[i, 0], [i, 4000]], {
+                strokeColor: GRID_COL, strokeWidth: GRID_W, fixed: true, highlight: false
+            });
+        }
+
+        for (i = 0; i <= 4000; i += 400) {
+            board.create('segment', [[0, i], [50, i]], {
+                strokeColor: GRID_COL, strokeWidth: GRID_W, fixed: true, highlight: false
+            });
+        }
+
+        /* ── Axes ────────────────────────────────────────────────────── */
+        var AXIS_COL = '#444444';
+        var AXIS_W = 1.2;
+        var ARROW = { type: 2, size: 6 };
+
+        board.create('arrow', [[0, 0], [53, 0]], {
+            strokeColor: AXIS_COL, strokeWidth: AXIS_W, lastArrow: ARROW, fixed: true, highlight: false
+        });
+
+        board.create('arrow', [[0, 0], [0, 4400]], {
+            strokeColor: AXIS_COL, strokeWidth: AXIS_W, lastArrow: ARROW, fixed: true, highlight: false
+        });
+
+        /* ── Tick marks & labels ─────────────────────────────────────── */
+        var TICK_LEN_X = 80;
+        var TICK_LEN_Y = 0.8;
+
+        for (i = 5; i <= 50; i += 5) {
+            board.create('segment', [[i, -TICK_LEN_X], [i, TICK_LEN_X]], {
+                strokeColor: AXIS_COL, strokeWidth: 1.0, fixed: true, highlight: false
+            });
+            if (i % 10 === 0) {
+                board.create('text', [i, -280, String(i)], {
+                    anchorX: 'middle', anchorY: 'middle', fontSize: 11, color: '#333',
+                    fixed: true, highlight: false
+                });
+            }
+        }
+
+        board.create('text', [-1.5, -280, '0'], {
+            anchorX: 'middle', anchorY: 'middle', fontSize: 11, color: '#333',
+            fixed: true, highlight: false
+        });
+
+        for (i = 400; i <= 4000; i += 400) {
+            board.create('segment', [[-TICK_LEN_Y, i], [TICK_LEN_Y, i]], {
+                strokeColor: AXIS_COL, strokeWidth: 1.0, fixed: true, highlight: false
+            });
+            if (i % 800 === 0) {
+                var label = i.toLocaleString('en-US').replace(',', ' ');
+                board.create('text', [-2.2, i, label], {
+                    anchorX: 'right', anchorY: 'middle', fontSize: 11, color: '#333',
+                    fixed: true, highlight: false
+                });
+            }
+        }
+
+        /* ── Axis name labels (plain text with Unicode symbols) ──────── */
+        board.create('text', [25, -480, 'Euros (\u20AC)'], {
+            anchorX: 'middle', anchorY: 'middle', fontSize: 13, color: '#333',
+            fixed: true, highlight: false
+        });
+
+        board.create('text', [-6.5, 2000, 'Rupees (\u20B9)'], {
+            anchorX: 'middle', anchorY: 'middle', fontSize: 13, color: '#333',
+            fixed: true, highlight: false,
+            display: 'html',
+            cssStyle: 'transform: rotate(-90deg); white-space: nowrap;'
+        });
+
+        /* ── Conversion line: y = 80x ────────────────────────────────── */
+        board.create('functiongraph', [
+            function(x) { return 80 * x; }, 0, 50
+        ], {
+            strokeColor: '#222222', strokeWidth: 1.8, fixed: true, highlight: false
+        });
+
+    </script>
+</body>
+</html>
