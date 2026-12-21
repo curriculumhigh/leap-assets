@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tank P — Depth vs Time</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { width: 300px; height: calc(100% - 12px); padding: 6px; }
+        .title { text-align: center; font-size: 14px; font-weight: 700; color: #222; margin-bottom: 2px; }
+        .board-wrapper { background: white; border-radius: 8px; padding: 6px; height: calc(100% - 26px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="title">Tank P</div>
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-12, 102, 68, -16],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            pan: { enabled: false },
+            zoom: { enabled: false },
+            keepAspectRatio: false
+        });
+
+        /* ── Grid lines ───────────────────────────────────── */
+        var i;
+        // Vertical gridlines every 10 from 0 to 60
+        for (i = 0; i <= 60; i += 10) {
+            board.create('segment', [[i, 0], [i, 90]], {
+                strokeColor: '#D1D5DB', strokeWidth: 0.4, fixed: true, highlight: false
+            });
+        }
+        // Horizontal gridlines every 15 from 0 to 90
+        for (i = 0; i <= 90; i += 15) {
+            board.create('segment', [[0, i], [60, i]], {
+                strokeColor: '#D1D5DB', strokeWidth: 0.4, fixed: true, highlight: false
+            });
+        }
+
+        /* ── Axes ─────────────────────────────────────────── */
+        // x-axis
+        board.create('arrow', [[0, 0], [65, 0]], {
+            strokeColor: '#444444', strokeWidth: 1.2, fixed: true, highlight: false,
+            lastArrow: { type: 2, size: 6 }
+        });
+        // y-axis
+        board.create('arrow', [[0, 0], [0, 97]], {
+            strokeColor: '#444444', strokeWidth: 1.2, fixed: true, highlight: false,
+            lastArrow: { type: 2, size: 6 }
+        });
+
+        /* ── Tick marks & labels — x-axis ─────────────────── */
+        var xTicks = [0, 10, 20, 30, 40, 50, 60];
+        for (i = 0; i < xTicks.length; i++) {
+            var xv = xTicks[i];
+            // tick mark
+            board.create('segment', [[xv, -1.5], [xv, 0]], {
+                strokeColor: '#444444', strokeWidth: 1.2, fixed: true, highlight: false
+            });
+            // label
+            board.create('text', [xv, -5, String(xv)], {
+                fontSize: 11, anchorX: 'middle', anchorY: 'middle',
+                color: '#333', fixed: true, highlight: false
+            });
+        }
+
+        /* ── Tick marks & labels — y-axis ─────────────────── */
+        var yTicks = [0, 15, 30, 45, 60, 75, 90];
+        for (i = 0; i < yTicks.length; i++) {
+            var yv = yTicks[i];
+            // tick mark
+            board.create('segment', [[-1.5, yv], [0, yv]], {
+                strokeColor: '#444444', strokeWidth: 1.2, fixed: true, highlight: false
+            });
+            // label
+            board.create('text', [-4, yv, String(yv)], {
+                fontSize: 11, anchorX: 'right', anchorY: 'middle',
+                color: '#333', fixed: true, highlight: false
+            });
+        }
+
+        /* ── Axis name labels ─────────────────────────────── */
+        board.create('text', [30, -12, 'Time (minutes)'], {
+            fontSize: 12, anchorX: 'middle', anchorY: 'middle',
+            color: '#222', fixed: true, highlight: false,
+            cssStyle: 'font-style:italic;'
+        });
+        board.create('text', [-10, 48, 'Depth (cm)'], {
+            fontSize: 12, anchorX: 'middle', anchorY: 'middle',
+            color: '#222', fixed: true, highlight: false,
+            cssStyle: 'font-style:italic;',
+            rotate: 90
+        });
+
+        /* ── Data line: (0,90) → (60,0) ──────────────────── */
+        board.create('segment', [[0, 90], [60, 0]], {
+            strokeColor: '#222222', strokeWidth: 1.8, fixed: true, highlight: false
+        });
+    </script>
+</body>
+</html>
