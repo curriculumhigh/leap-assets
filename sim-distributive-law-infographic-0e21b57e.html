@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Distributive Law</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body {
+            margin: 0; padding: 0; overflow: hidden; height: 100%;
+            background: transparent;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        .container {
+            width: 360px; height: 220px;
+            background: white;
+            border-radius: 8px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .expr-wrapper {
+            position: relative;
+            display: inline-block;
+            padding-top: 30px;
+            padding-bottom: 30px;
+        }
+        .caption {
+            font-size: 13px;
+            color: #555;
+            text-align: center;
+            margin-top: 6px;
+            font-style: italic;
+            padding: 0 20px;
+        }
+        svg.arrows {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            overflow: visible;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="expr-wrapper" id="expr-wrapper">
+            <span id="expr"></span>
+        </div>
+        <div class="caption">Multiply the term outside the bracket by each term inside it.</div>
+    </div>
+
+    <script>
+        var RED = '#DC2626';
+        var BLUE = '#2563EB';
+
+        katex.render('a(b + c)', document.getElementById('expr'), {
+            throwOnError: false, displayMode: true
+        });
+        document.getElementById('expr').style.fontSize = '34px';
+
+        function drawArrows() {
+            var wrapper = document.getElementById('expr-wrapper');
+            var exprEl = document.getElementById('expr');
+
+            var charPositions = {};
+            var allSpans = exprEl.querySelectorAll('.katex .katex-html span');
+            var foundChars = { a: false, b: false, c: false };
+
+            for (var i = 0; i < allSpans.length; i++) {
+                var sp = allSpans[i];
+                if (sp.children.length === 0 && sp.textContent.trim().length === 1) {
+                    var ch = sp.textContent.trim();
+                    if ((ch === 'a' || ch === 'b' || ch === 'c') && !foundChars[ch]) {
+                        var rect = sp.getBoundingClientRect();
+                        var parentRect = wrapper.getBoundingClientRect();
+                        charPositions[ch] = {
+                            x: rect.left - parentRect.left + rect.width / 2,
+                            top: rect.top - parentRect.top,
+                            bottom: rect.bottom - parentRect.top,
+                            width: rect.width
+                        };
+                        foundChars[ch] = true;
+                    }
+                }
+            }
+
+            var aPos = charPositions.a;
+            var bPos = charPositions.b;
+            var cPos = charPositions.c;
+
+            if (!aPos || !bPos || !cPos) return;
+            if (wrapper.getBoundingClientRect().width === 0) return;   // still hidden: draw when visible
+
+            var old = wrapper.querySelector('svg.arrows');
+            if (old) old.remove();
+            var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('class', 'arrows');
+            wrapper.appendChild(svg);
+
+            var ax = aPos.x;
+            var bx = bPos.x;
+            var redStartY = aPos.top - 10;
+            var redEndY = bPos.top - 8;
+            var cpRedY = Math.min(redStartY, redEndY) - 34;
+
+            var arcTop = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            arcTop.setAttribute('d',
+                'M ' + ax + ' ' + redStartY +
+                ' C ' + ax + ' ' + cpRedY + ', ' + bx + ' ' + cpRedY + ', ' + bx + ' ' + redEndY
+            );
+            arcTop.setAttribute('fill', 'none');
+            arcTop.setAttribute('stroke', RED);
+            arcTop.setAttribute('stroke-width', '2.4');
+            svg.appendChild(arcTop);
+
+            var rhs = 7;
+            var redHead = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+            redHead.setAttribute('points',
+                (bx - rhs) + ',' + (redEndY - rhs) + ' ' +
+                (bx + rhs) + ',' + (redEndY - rhs) + ' ' +
+                bx + ',' + (redEndY + rhs)
+            );
+            redHead.setAttribute('fill', RED);
+            svg.appendChild(redHead);
+
+            var cx = cPos.x;
+            var blueStartY = aPos.bottom + 10;
+            var blueEndY = cPos.bottom + 8;
+            var cpBlueY = Math.max(blueStartY, blueEndY) + 34;
+
+            var arcBot = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            arcBot.setAttribute('d',
+                'M ' + ax + ' ' + blueStartY +
+                ' C ' + ax + ' ' + cpBlueY + ', ' + cx + ' ' + cpBlueY + ', ' + cx + ' ' + blueEndY
+            );
+            arcBot.setAttribute('fill', 'none');
+            arcBot.setAttribute('stroke', BLUE);
+            arcBot.setAttribute('stroke-width', '2.4');
+            svg.appendChild(arcBot);
+
+            var bhs = 7;
+            var blueHead = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+            blueHead.setAttribute('points',
+                (cx - bhs) + ',' + (blueEndY + bhs) + ' ' +
+                (cx + bhs) + ',' + (blueEndY + bhs) + ' ' +
+                cx + ',' + (blueEndY - bhs)
+            );
+            blueHead.setAttribute('fill', BLUE);
+            svg.appendChild(blueHead);
+        }
+
+        // Draw once fonts are ready, and redraw whenever the expression's box changes size —
+        // including when the iframe goes from hidden (display:none on a locked sub-step) to visible.
+        (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(drawArrows);
+        if (window.ResizeObserver) new ResizeObserver(drawArrows).observe(document.getElementById('expr-wrapper'));
+        window.addEventListener('resize', drawArrows);
+    </script>
+</body>
+</html>
