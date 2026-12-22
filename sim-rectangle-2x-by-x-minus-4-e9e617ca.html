@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rectangle Diagram — 2x by (x − 4)</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 300px; margin: 0; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-3.5, 4.5, 8.5, -3.5],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            keepAspectRatio: true,
+            pan: { enabled: false },
+            zoom: { enabled: false }
+        });
+
+        /* Rectangle corners */
+        var x1 = 0, y1 = 0;
+        var x2 = 6, y2 = 3.2;
+
+        var pA = board.create('point', [x1, y1], { visible: false, fixed: true, name: '' });
+        var pB = board.create('point', [x2, y1], { visible: false, fixed: true, name: '' });
+        var pC = board.create('point', [x2, y2], { visible: false, fixed: true, name: '' });
+        var pD = board.create('point', [x1, y2], { visible: false, fixed: true, name: '' });
+
+        /* Rectangle polygon */
+        board.create('polygon', [pA, pB, pC, pD], {
+            fillColor: 'none',
+            fillOpacity: 0,
+            borders: { strokeColor: '#555555', strokeWidth: 2.0 },
+            vertices: { visible: false },
+            hasInnerPoints: false,
+            fixed: true,
+            highlight: false
+        });
+
+        /* Top label: 2x — centered above the top side */
+        board.create('text', [(x1 + x2) / 2, y2 + 0.55, '2x'], {
+            useKatex: true,
+            fontSize: 15,
+            color: '#222222',
+            anchorX: 'middle',
+            anchorY: 'bottom',
+            fixed: true,
+            highlight: false
+        });
+
+        /* Left label: x − 4 — centered to the left of the left side */
+        board.create('text', [x1 - 0.5, (y1 + y2) / 2, 'x - 4'], {
+            useKatex: true,
+            fontSize: 15,
+            color: '#222222',
+            anchorX: 'right',
+            anchorY: 'middle',
+            fixed: true,
+            highlight: false
+        });
+    </script>
+</body>
+</html>
