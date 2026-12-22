@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P11 six sketches labelled A to F</title>
+<!-- Static figure. Recommended iframe: 720 x 520 px -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+<script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<style>
+html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+.container { max-width: 720px; margin: 0 auto; padding: 6px; height: calc(100% - 12px); box-sizing: content-box; }
+.board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+#board { width: 100%; height: 100%; border: none; }
+.JXGtext { white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="container"><div class="board-wrapper"><div id="board"></div></div></div>
+<script>
+function __buildFigure() {
+var board = JXG.JSXGraph.initBoard('board', {
+    boundingbox: [-0.5, 8.3, 32.6, -10.2],
+    axis: false, grid: false, keepAspectRatio: false,
+    showNavigation: false, showCopyright: false,
+    pan: { enabled: false }, zoom: { enabled: false },
+    showInfobox: false
+});
+var MINUS = '\u2212';
+function fmt(v) { return (v < -1e-9 ? MINUS : '') + String(Math.abs(Math.round(v * 1000) / 1000)); }
+function px(d) { return d / board.unitX; }
+function py(d) { return d / board.unitY; }
+function seg(p, q, attr) {
+    var a = { fixed: true, highlight: false, straightFirst: false, straightLast: false };
+    for (var k in attr) { a[k] = attr[k]; }
+    return board.create('segment', [p, q], a);
+}
+function txt(x, y, s, attr) {
+    var a = { fixed: true, highlight: false, fontSize: 12, color: '#222222', anchorX: 'middle', anchorY: 'middle', display: 'html' };
+    for (var k in attr) { a[k] = attr[k]; }
+    if (typeof s === 'string' && s.length > 2 && s.charAt(0) === '$' && s.charAt(s.length - 1) === '$' && window.katex) { s = katex.renderToString(s.slice(1, -1), { throwOnError: false }); } return board.create('text', [x, y, s], a);
+}
+function vgrid(x0, x1, step, y0, y1, attr) {
+    var n = Math.round((x1 - x0) / step);
+    for (var i = 0; i <= n; i++) { var x = x0 + i * step; seg([x, y0], [x, y1], attr); }
+}
+function hgrid(y0, y1, step, x0, x1, attr) {
+    var n = Math.round((y1 - y0) / step);
+    for (var i = 0; i <= n; i++) { var y = y0 + i * step; seg([x0, y], [x1, y], attr); }
+}
+function dot(x, y, c) {
+    return board.create('point', [x, y], { name: '', size: 2, color: c || '#222222', fixed: true, highlight: false, showInfobox: false, withLabel: false, layer: 9 });
+}
+function branch(f, x0, x1) {
+    return board.create('functiongraph', [f, x0, x1], { strokeColor: '#222222', strokeWidth: 1.8, fixed: true, highlight: false, layer: 8 });
+}
+var AX = { strokeColor: '#444444', strokeWidth: 1.2, lastArrow: { type: 2, size: 6 }, layer: 7 };
+var TICK = { strokeColor: '#444444', strokeWidth: 1, layer: 7 };
+
+(function () {
+  var a=-3, c=-4, sx=1.6666666666666667, sy=0.7, ox=0, oy=0.0;
+  function X(x) { return ox + (x - a) * sx; } function Y(y) { return oy + (y - c) * sy; }
+  seg([ox, Y(0)], [ox + 10 + 0.3, Y(0)], AX); seg([X(0), oy], [X(0), oy + 8 - 0.4], AX);
+  txt(ox + 10 + 0.35, Y(0) - py(9), '<i>x</i>', { fontSize: 13, anchorX: 'right' });
+  txt(X(0) + px(6), oy + 8 - 0.5, '<i>y</i>', { fontSize: 13, anchorX: 'left', anchorY: 'top' });
+  txt(X(0) - px(4), Y(0) - py(8), 'O', { fontSize: 11, anchorX: 'right' });
+  txt(ox + 0.1, oy + 8 - 0.1, '<b>A</b>', { fontSize: 16, anchorX: 'left', anchorY: 'top' });
+  board.create('curve', [function (t) { return X(t); }, function (t) { var v = (function (x) { return x*x*x/4+2; })(t); return (v < -4 || v > 6 - 0.3) ? NaN : Y(v); }, -3, 3],
+               { strokeColor: '#222222', strokeWidth: 1.8, fixed: true, highlight: false, layer: 8, numberPointsHigh: 800 });
+})();
+
+(function () {
+  var a=-3, c=-1, sx=1.6666666666666667, sy=0.7777777777777778, ox=11, oy=0.0;
+  function X(x) { return ox + (x - a) * sx; } function Y(y) { return oy + (y - c) * sy; }
+  seg([ox, Y(0)], [ox + 10 + 0.3, Y(0)], AX); seg([X(0), oy], [X(0), oy + 8 - 0.4], AX);
+  txt(ox + 10 + 0.35, Y(0) - py(9), '<i>x</i>', { fontSize: 13, anchorX: 'right' });
+  txt(X(0) + px(6), oy + 8 - 0.5, '<i>y</i>', { fontSize: 13, anchorX: 'left', anchorY: 'top' });
+  txt(X(0) - px(4), Y(0) - py(8), 'O', { fontSize: 11, anchorX: 'right' });
+  txt(ox + 0.1, oy + 8 - 0.1, '<b>B</b>', { fontSize: 16, anchorX: 'left', anchorY: 'top' });
+  board.create('curve', [function (t) { return X(t); }, function (t) { var v = (function (x) { return 6/(x*x); })(t); return (v < -1 || v > 8 - 0.3) ? NaN : Y(v); }, -3, 3],
+               { strokeColor: '#222222', strokeWidth: 1.8, fixed: true, highlight: false, layer: 8, numberPointsHigh: 800 });
+})();
+
+(function () {
+  var a=-2, c=-6, sx=1.3333333333333333, sy=0.5384615384615384, ox=22, oy=0.0;
+  function X(x) { return ox + (x - a) * sx; } function Y(y) { return oy + (y - c) * sy; }
+  seg([ox, Y(0)], [ox + 10 + 0.3, Y(0)], AX); seg([X(0), oy], [X(0), oy + 8 - 0.4], AX);
+  txt(ox + 10 + 0.35, Y(0) - py(9), '<i>x</i>', { fontSize: 13, anchorX: 'right' });
+  txt(X(0) + px(6), oy + 8 - 0.5, '<i>y</i>', { fontSize: 13, anchorX: 'left', anchorY: 'top' });
+  txt(X(0) - px(4), Y(0) - py(8), 'O', { fontSize: 11, anchorX: 'right' });
+  txt(ox + 0.1, oy + 8 - 0.1, '<b>C</b>', { fontSize: 16, anchorX: 'left', anchorY: 'top' });
+  board.create('curve', [function (t) { return X(t); }, function (t) { var v = (function (x) { return 1+4*x-x*x; })(t); return (v < -6 || v > 7 - 0.3) ? NaN : Y(v); }, -2, 5.5],
+               { strokeColor: '#222222', strokeWidth: 1.8, fixed: true, highlight: false, layer: 8, numberPointsHigh: 800 });
+})();
+
+(function () {
+  var a=-3, c=-1, sx=1.6666666666666667, sy=0.875, ox=0, oy=-9.5;
+  function X(x) { return ox + (x - a) * sx; } function Y(y) { return oy + (y - c) * sy; }
+  seg([ox, Y(0)], [ox + 10 + 0.3, Y(0)], AX); seg([X(0), oy], [X(0), oy + 8 - 0.4], AX);
+  txt(ox + 10 + 0.35, Y(0) - py(9), '<i>x</i>', { fontSize: 13, anchorX: 'right' });
+  txt(X(0) + px(6), oy + 8 - 0.5, '<i>y</i>', { fontSize: 13, anchorX: 'left', anchorY: 'top' });
+  txt(X(0) - px(4), Y(0) - py(8), 'O', { fontSize: 11, anchorX: 'right' });
+  txt(ox + 0.1, oy + 8 - 0.1, '<b>D</b>', { fontSize: 16, anchorX: 'left', anchorY: 'top' });
+  board.create('curve', [function (t) { return X(t); }, function (t) { var v = (function (x) { return Math.pow(2,x); })(t); return (v < -1 || v > 7 - 0.3) ? NaN : Y(v); }, -3, 3],
+               { strokeColor: '#222222', strokeWidth: 1.8, fixed: true, highlight: false, layer: 8, numberPointsHigh: 800 });
+})();
+
+(function () {
+  var a=-3, c=-7, sx=1.6666666666666667, sy=0.5, ox=11, oy=-9.5;
+  function X(x) { return ox + (x - a) * sx; } function Y(y) { return oy + (y - c) * sy; }
+  seg([ox, Y(0)], [ox + 10 + 0.3, Y(0)], AX); seg([X(0), oy], [X(0), oy + 8 - 0.4], AX);
+  txt(ox + 10 + 0.35, Y(0) - py(9), '<i>x</i>', { fontSize: 13, anchorX: 'right' });
+  txt(X(0) + px(6), oy + 8 - 0.5, '<i>y</i>', { fontSize: 13, anchorX: 'left', anchorY: 'top' });
+  txt(X(0) - px(4), Y(0) - py(8), 'O', { fontSize: 11, anchorX: 'right' });
+  txt(ox + 0.1, oy + 8 - 0.1, '<b>E</b>', { fontSize: 16, anchorX: 'left', anchorY: 'top' });
+  board.create('curve', [function (t) { return X(t); }, function (t) { var v = (function (x) { return x*x*x-4*x; })(t); return (v < -7 || v > 7 - 0.3) ? NaN : Y(v); }, -3, 3],
+               { strokeColor: '#222222', strokeWidth: 1.8, fixed: true, highlight: false, layer: 8, numberPointsHigh: 800 });
+})();
+
+(function () {
+  var a=-3, c=-1, sx=1.6666666666666667, sy=0.875, ox=22, oy=-9.5;
+  function X(x) { return ox + (x - a) * sx; } function Y(y) { return oy + (y - c) * sy; }
+  seg([ox, Y(0)], [ox + 10 + 0.3, Y(0)], AX); seg([X(0), oy], [X(0), oy + 8 - 0.4], AX);
+  txt(ox + 10 + 0.35, Y(0) - py(9), '<i>x</i>', { fontSize: 13, anchorX: 'right' });
+  txt(X(0) + px(6), oy + 8 - 0.5, '<i>y</i>', { fontSize: 13, anchorX: 'left', anchorY: 'top' });
+  txt(X(0) - px(4), Y(0) - py(8), 'O', { fontSize: 11, anchorX: 'right' });
+  txt(ox + 0.1, oy + 8 - 0.1, '<b>F</b>', { fontSize: 16, anchorX: 'left', anchorY: 'top' });
+  board.create('curve', [function (t) { return X(t); }, function (t) { var v = (function (x) { return Math.pow(2,-x); })(t); return (v < -1 || v > 7 - 0.3) ? NaN : Y(v); }, -3, 3],
+               { strokeColor: '#222222', strokeWidth: 1.8, fixed: true, highlight: false, layer: 8, numberPointsHigh: 800 });
+})();
+
+}
+
+(function () {
+    var el = document.getElementById('board'), built = false;
+    function go() {
+        if (built || !el || !el.clientWidth || !el.clientHeight) { return; }   // iframe loaded hidden: wait for a real size
+        built = true; __buildFigure();
+    }
+    if (window.ResizeObserver) { new ResizeObserver(go).observe(el); }
+    window.addEventListener('resize', go);
+    go();
+})();
+</script>
+</body>
+</html>
