@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rectangular Pyramid</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 300px; margin: 0 auto; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-5.5, 7.5, 5.5, -3.5],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            keepAspectRatio: true,
+            pan: { enabled: false },
+            zoom: { enabled: false }
+        });
+
+        var baseW = 4.0;
+        var shearX = 0.9;
+        var shearY = 0.6;
+        var baseY = -1.5;
+        var apexY = 6.0;
+
+        var FL = [-(baseW / 2), baseY - (shearY / 2)];
+        var FR = [(baseW / 2), baseY - (shearY / 2)];
+        var BR = [(baseW / 2) + shearX, baseY + (shearY / 2)];
+        var BL = [-(baseW / 2) + shearX, baseY + (shearY / 2)];
+
+        var cx = (FL[0] + BR[0]) / 2;
+        var cy = (FL[1] + BR[1]) / 2;
+        var apex = [cx, apexY];
+
+        function mkPt(coords) {
+            return board.create('point', coords, {
+                visible: false, fixed: true, name: '', showInfobox: false
+            });
+        }
+
+        var pFL = mkPt(FL);
+        var pFR = mkPt(FR);
+        var pBR = mkPt(BR);
+        var pBL = mkPt(BL);
+        var pApex = mkPt(apex);
+        var pCenter = mkPt([cx, cy]);
+
+        // Hidden (back) base edges — dashed
+        board.create('segment', [pBL, pBR], {
+            strokeColor: '#999999', strokeWidth: 1.2, dash: 2,
+            fixed: true, highlight: false
+        });
+        board.create('segment', [pBL, pFL], {
+            strokeColor: '#999999', strokeWidth: 1.2, dash: 2,
+            fixed: true, highlight: false
+        });
+
+        // Right-side base edge — solid
+        board.create('segment', [pFR, pBR], {
+            strokeColor: '#555555', strokeWidth: 1.8,
+            fixed: true, highlight: false
+        });
+
+        // Height line — dashed red
+        board.create('segment', [pCenter, pApex], {
+            strokeColor: '#DC2626', strokeWidth: 1.2, dash: 2,
+            fixed: true, highlight: false
+        });
+
+        // Back-left lateral edge — dashed
+        board.create('segment', [pBL, pApex], {
+            strokeColor: '#999999', strokeWidth: 1.0, dash: 2,
+            fixed: true, highlight: false
+        });
+
+        // Back-right lateral edge — solid
+        board.create('segment', [pBR, pApex], {
+            strokeColor: '#555555', strokeWidth: 1.8,
+            fixed: true, highlight: false
+        });
+
+        // Front base edge — solid
+        board.create('segment', [pFL, pFR], {
+            strokeColor: '#555555', strokeWidth: 1.8,
+            fixed: true, highlight: false
+        });
+
+        // Front lateral edges — solid
+        board.create('segment', [pFL, pApex], {
+            strokeColor: '#555555', strokeWidth: 1.8,
+            fixed: true, highlight: false
+        });
+        board.create('segment', [pFR, pApex], {
+            strokeColor: '#555555', strokeWidth: 1.8,
+            fixed: true, highlight: false
+        });
+
+        // Base center dot
+        board.create('point', [cx, cy], {
+            name: '', fixed: true, size: 1.5, color: '#DC2626',
+            highlight: false, showInfobox: false
+        });
+
+        // Right-angle marker
+        var raSize = 0.4;
+        var dxBase = FR[0] - FL[0];
+        var dyBase = FR[1] - FL[1];
+        var lenBase = Math.sqrt(dxBase * dxBase + dyBase * dyBase);
+        var uxBase = dxBase / lenBase;
+        var uyBase = dyBase / lenBase;
+
+        var ra1 = [cx + raSize * uxBase, cy + raSize * uyBase];
+        var ra2 = [cx, cy + raSize];
+        var raCorner = [cx + raSize * uxBase, cy + raSize * uyBase + raSize];
+
+        board.create('segment', [ra1, raCorner], {
+            strokeColor: '#DC2626', strokeWidth: 1.0, fixed: true, highlight: false
+        });
+        board.create('segment', [ra2, raCorner], {
+            strokeColor: '#DC2626', strokeWidth: 1.0, fixed: true, highlight: false
+        });
+
+        // Height label "h"
+        board.create('text', [cx + 0.25, (cy + apexY) / 2 - 0.8, 'h'], {
+            useKatex: true, fontSize: 14, color: '#DC2626',
+            fixed: true, highlight: false,
+            anchorX: 'left', anchorY: 'middle'
+        });
+
+        // "10 ft" label
+        var frontMidX = (FL[0] + FR[0]) / 2;
+        var frontMidY = FL[1] - 0.55;
+        board.create('text', [frontMidX, frontMidY, '10\\text{ ft}'], {
+            useKatex: true, fontSize: 11, color: '#222222',
+            fixed: true, highlight: false,
+            anchorX: 'middle', anchorY: 'top'
+        });
+
+        // "6 ft" label
+        var rightMidX = (FR[0] + BR[0]) / 2 + 0.45;
+        var rightMidY = (FR[1] + BR[1]) / 2;
+        board.create('text', [rightMidX, rightMidY, '6\\text{ ft}'], {
+            useKatex: true, fontSize: 11, color: '#222222',
+            fixed: true, highlight: false,
+            anchorX: 'left', anchorY: 'middle'
+        });
+    </script>
+</body>
+</html>
