@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perpendicular Water Pipes</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 600px; margin: 0; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var COL_BLUE = '#2563EB';
+        var COL_PURPLE = '#7C3AED';
+        var COL_AXIS = '#444444';
+
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-8, 6.5, 10, -6.5],
+            axis: true,
+            showNavigation: false,
+            showCopyright: false,
+            keepAspectRatio: true,
+            pan: { enabled: false },
+            zoom: { enabled: false },
+            defaultAxes: {
+                x: {
+                    strokeColor: COL_AXIS, strokeWidth: 1.2,
+                    firstArrow: { type: 2, size: 6 },
+                    lastArrow: { type: 2, size: 6 },
+                    ticks: {
+                        strokeColor: COL_AXIS,
+                        ticksDistance: 2,
+                        minorTicks: 1,
+                        minorHeight: 8,
+                        majorHeight: 12,
+                        label: { fontSize: 11, offset: [0, -14] },
+                        drawZero: false
+                    }
+                },
+                y: {
+                    strokeColor: COL_AXIS, strokeWidth: 1.2,
+                    firstArrow: { type: 2, size: 6 },
+                    lastArrow: { type: 2, size: 6 },
+                    ticks: {
+                        strokeColor: COL_AXIS,
+                        ticksDistance: 2,
+                        minorTicks: 1,
+                        minorHeight: 8,
+                        majorHeight: 12,
+                        label: { fontSize: 11, offset: [-14, 0] },
+                        drawZero: false
+                    }
+                }
+            },
+            grid: {
+                strokeColor: '#D1D5DB',
+                strokeWidth: 0.4
+            }
+        });
+
+        // Axis labels near arrow tips — x-axis ends at ~9.5 visible, label at 9.5
+        board.create('text', [9.4, 0.5, '<i>x</i>'], { fontSize: 14, fixed: true, highlight: false });
+        board.create('text', [0.35, 6.1, '<i>y</i>'], { fontSize: 14, fixed: true, highlight: false });
+
+        // ── Blue line: "existing water pipe" ────────────────────────────
+        // Passes through (-3, -1) and (0, 3), slope = 4/3
+        // y = (4/3)x + 3
+        var blueFunc = function(x) { return (4 / 3) * x + 3; };
+        var blueX1 = (-6.5 - 3) * 3 / 4;
+        var blueX2 = (6.5 - 3) * 3 / 4;
+
+        var blueLineP1 = board.create('point', [blueX1, blueFunc(blueX1)], { visible: false, fixed: true, name: '' });
+        var blueLineP2 = board.create('point', [blueX2, blueFunc(blueX2)], { visible: false, fixed: true, name: '' });
+
+        board.create('arrow', [blueLineP1, blueLineP2], {
+            strokeColor: COL_BLUE, strokeWidth: 1.8,
+            firstArrow: { type: 2, size: 6 },
+            lastArrow: { type: 2, size: 6 },
+            fixed: true, highlight: false
+        });
+
+        // Blue key points
+        board.create('point', [-3, -1], {
+            name: '', size: 5, color: COL_BLUE, fixed: true, highlight: false, showInfobox: false
+        });
+        board.create('point', [0, 3], {
+            name: '', size: 5, color: COL_BLUE, fixed: true, highlight: false, showInfobox: false
+        });
+
+        // Blue coordinate labels (KaTeX)
+        // (-3, -1): centered below the point, clear of the line
+        // (-3, -1): lower-right of the point — below the rising blue line and below the tick-label row
+        board.create('text', [-2.65, -1.45, '(-3,\\, -1)'], {
+            useKatex: true, fontSize: 12, color: COL_BLUE,
+            anchorX: 'left', anchorY: 'top', fixed: true, highlight: false
+        });
+        // (0, 3): offset to the right so it doesn't touch the y-axis
+        // (0, 3): lower-right of the point — below the blue line, above the purple one
+        board.create('text', [0.4, 2.65, '(0,\\, 3)'], {
+            useKatex: true, fontSize: 12, color: COL_BLUE,
+            anchorX: 'left', anchorY: 'top', fixed: true, highlight: false
+        });
+
+        // Blue line label with callout arrow — upper right area
+        board.create('text', [5.5, 5.5, 'existing water pipe'], {
+            fontSize: 12, color: COL_BLUE, cssStyle: 'font-style: italic;',
+            anchorX: 'left', fixed: true, highlight: false
+        });
+        var blueCalloutStart = board.create('point', [5.3, 5.4], { visible: false, fixed: true, name: '' });
+        var blueCalloutEnd = board.create('point', [2.2, 5.9], { visible: false, fixed: true, name: '' });
+        board.create('arrow', [blueCalloutStart, blueCalloutEnd], {
+            strokeColor: COL_BLUE, strokeWidth: 1.0,
+            lastArrow: { type: 2, size: 5 },
+            fixed: true, highlight: false
+        });
+
+        // ── Purple line: "proposed water pipe" ──────────────────────────
+        // Passes through (2, 0), slope = -3/4
+        // y = (-3/4)(x - 2) = (-3/4)x + 3/2
+        var purpleFunc = function(x) { return (-3 / 4) * x + 1.5; };
+        var purpleX1 = (-6.5 - 1.5) / (-3 / 4);
+        var purpleX2 = (6.5 - 1.5) / (-3 / 4);
+
+        var purpleLineP1 = board.create('point', [purpleX2, purpleFunc(purpleX2)], { visible: false, fixed: true, name: '' });
+        var purpleLineP2 = board.create('point', [purpleX1, purpleFunc(purpleX1)], { visible: false, fixed: true, name: '' });
+
+        board.create('arrow', [purpleLineP1, purpleLineP2], {
+            strokeColor: COL_PURPLE, strokeWidth: 1.8,
+            firstArrow: { type: 2, size: 6 },
+            lastArrow: { type: 2, size: 6 },
+            fixed: true, highlight: false
+        });
+
+        // Purple key point
+        board.create('point', [2, 0], {
+            name: '', size: 5, color: COL_PURPLE, fixed: true, highlight: false, showInfobox: false
+        });
+
+        // Purple coordinate label (KaTeX) — below-right of the point, clear of tick "2"
+        // (2, 0): above-right of the point — above the falling purple line, clear of the tick labels below the axis
+        board.create('text', [2.35, 0.3, '(2,\\, 0)'], {
+            useKatex: true, fontSize: 12, color: COL_PURPLE,
+            anchorX: 'left', anchorY: 'bottom', fixed: true, highlight: false
+        });
+
+        // Purple line label with callout arrow — lower right area
+        // label below-left of the purple line, callout arrow up to the line
+        board.create('text', [0.6, -4.4, 'proposed water pipe'], {
+            fontSize: 12, color: COL_PURPLE, cssStyle: 'font-style: italic;',
+            anchorX: 'left', anchorY: 'top', fixed: true, highlight: false
+        });
+        var purpleCalloutStart = board.create('point', [3.4, -4.25], { visible: false, fixed: true, name: '' });
+        var purpleCalloutEnd = board.create('point', [4.2, -1.9], { visible: false, fixed: true, name: '' });
+        board.create('arrow', [purpleCalloutStart, purpleCalloutEnd], {
+            strokeColor: COL_PURPLE, strokeWidth: 1.0,
+            lastArrow: { type: 2, size: 5 },
+            fixed: true, highlight: false
+        });
+    </script>
+</body>
+</html>
