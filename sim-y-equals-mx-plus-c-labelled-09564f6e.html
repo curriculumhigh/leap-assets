@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>y = mx + c labelled</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body {
+            margin: 0; padding: 0; overflow: hidden;
+            height: 100%; background: transparent;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        .figure {
+            width: 340px; height: 170px;
+            background: white;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .equation {
+            margin-top: 20px;
+            font-size: 28px;
+            position: relative;
+        }
+        .arrow-layer {
+            position: absolute;
+            top: 0; left: 0;
+            width: 340px; height: 170px;
+            pointer-events: none;
+        }
+        .label-gradient {
+            position: absolute;
+            font-size: 14px;
+            font-weight: 700;
+            color: #222222;
+            white-space: nowrap;
+        }
+        .label-yint {
+            position: absolute;
+            font-size: 14px;
+            font-weight: 700;
+            color: #222222;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="figure">
+        <div class="equation" id="equation"></div>
+        <svg class="arrow-layer" id="arrow-layer" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div class="label-gradient" id="label-gradient">Gradient</div>
+        <div class="label-yint" id="label-yint"></div>
+    </div>
+    <script>
+        katex.render('y = mx + c', document.getElementById('equation'), {
+            throwOnError: false,
+            displayMode: false
+        });
+
+        var labelYint = document.getElementById('label-yint');
+        labelYint.innerHTML = '<span id="yital"></span><span style="font-weight:700;">-intercept</span>';
+        katex.render('y', document.getElementById('yital'), {
+            throwOnError: false,
+            displayMode: false
+        });
+        document.getElementById('yital').style.fontSize = '14px';
+
+        function layout() {
+            var svgEl = document.getElementById('arrow-layer');
+            while (svgEl.firstChild) svgEl.removeChild(svgEl.firstChild);
+            if (document.querySelector('.figure').getBoundingClientRect().width === 0) return; // hidden: draw when visible
+            var figRect = document.querySelector('.figure').getBoundingClientRect();
+            var eqEl = document.getElementById('equation');
+
+            // Find m and c spans
+            var spans = eqEl.querySelectorAll('.katex .mord.mathnormal');
+            var mSpan = null;
+            var cSpan = null;
+            for (var i = 0; i < spans.length; i++) {
+                var txt = spans[i].textContent.trim();
+                if (txt === 'm' && !mSpan) mSpan = spans[i];
+                if (txt === 'c') cSpan = spans[i];
+            }
+
+            // m: arrow starts at bottom-center of m, goes down-left
+            var mRect = mSpan.getBoundingClientRect();
+            var mCx = mRect.left + mRect.width / 2 - figRect.left;
+            var mBot = mRect.bottom - figRect.top + 2;
+
+            // c: arrow starts at bottom-center of c, goes down-right
+            var cRect = cSpan.getBoundingClientRect();
+            var cCx = cRect.left + cRect.width / 2 - figRect.left;
+            var cBot = cRect.bottom - figRect.top + 2;
+
+            // Label positions
+            var labelY = 135; // top of label text
+            var arrowEndY = labelY - 6; // arrow tip stops just above label
+
+            // Gradient label: right-aligned so its right edge is under/left of m
+            var gradLabel = document.getElementById('label-gradient');
+            gradLabel.style.top = labelY + 'px';
+            // Position: right edge aligns with mCx - 8 (shifted left)
+            var gradWidth = gradLabel.getBoundingClientRect().width;
+            var gradRight = mCx - 8;
+            var gradLeft = gradRight - gradWidth;
+            gradLabel.style.left = gradLeft + 'px';
+            var gradCx = gradLeft + gradWidth / 2;
+
+            // y-intercept label: left-aligned so its left edge is under/right of c
+            var yintLabel = document.getElementById('label-yint');
+            yintLabel.style.top = labelY + 'px';
+            var yintLeft = cCx + 8;
+            yintLabel.style.left = yintLeft + 'px';
+            var yintWidth = yintLabel.getBoundingClientRect().width;
+            var yintCx = yintLeft + yintWidth / 2;
+
+            // Draw angled arrows as SVG
+            var svg = document.getElementById('arrow-layer');
+
+            // Arrow from m down-left to above "Gradient"
+            var mArrowEndX = gradCx;
+            drawArrow(svg, mCx, mBot, mArrowEndX, arrowEndY);
+
+            // Arrow from c down-right to above "y-intercept"
+            var cArrowEndX = yintCx;
+            drawArrow(svg, cCx, cBot, cArrowEndX, arrowEndY);
+        }
+
+        // Measure only after the KaTeX fonts have loaded (the letters shift when they do),
+        // and redraw whenever the figure's size changes (incl. hidden -> visible).
+        (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { requestAnimationFrame(layout); });
+        if (window.ResizeObserver) new ResizeObserver(function () {
+            layout();
+            if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { requestAnimationFrame(layout); });
+        }).observe(document.querySelector('.figure'));
+        if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function () { requestAnimationFrame(layout); });
+        window.addEventListener('resize', layout);
+
+        function drawArrow(svg, x1, y1, x2, y2) {
+            // Shaft
+            var line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            line.setAttribute('x1', x1);
+            line.setAttribute('y1', y1);
+            line.setAttribute('x2', x2);
+            line.setAttribute('y2', y2);
+            line.setAttribute('stroke', '#222222');
+            line.setAttribute('stroke-width', '1.6');
+            svg.appendChild(line);
+
+            // Arrowhead
+            var dx = x2 - x1;
+            var dy = y2 - y1;
+            var len = Math.sqrt(dx * dx + dy * dy);
+            var ux = dx / len;
+            var uy = dy / len;
+            // Perpendicular
+            var px = -uy;
+            var py = ux;
+            var hs = 5; // head size
+            var hb = 10; // head back
+            var p1x = x2 - ux * hb + px * hs;
+            var p1y = y2 - uy * hb + py * hs;
+            var p2x = x2 - ux * hb - px * hs;
+            var p2y = y2 - uy * hb - py * hs;
+
+            var poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+            poly.setAttribute('points',
+                x2 + ',' + y2 + ' ' + p1x + ',' + p1y + ' ' + p2x + ',' + p2y
+            );
+            poly.setAttribute('fill', '#222222');
+            svg.appendChild(poly);
+        }
+    </script>
+</body>
+</html>
