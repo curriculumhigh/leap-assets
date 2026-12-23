@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vectors a and b and the point E</title>
+    <!-- Static figure. Recommended iframe: 414 x 414 px -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { margin: 0; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        // Figure data. Tick numbers listed in DROP are omitted; those in MOVE sit on the other side of their axis
+        // (both chosen so no number collides with a shape edge or point).
+        var CFG = {"x": [-2, 7], "y": [-2, 7], "shapes": [], "drop": ["x1", "x2"], "move": [], "mirrors": [], "pts": [{"p": [0, 0], "lab": "O", "at": [-0.4, -0.4]}, {"p": [5, 5], "lab": "E", "at": [5.4, 5.4]}], "shared": null, "segs": [], "arcs": [], "labs": [], "vecs": [{"a": [0, 0], "b": [3, -1], "lab": "\\mathbf{a}", "c": "#222222", "at": [1.7, -1.0]}, {"a": [0, 0], "b": [1, 3], "lab": "\\mathbf{b}", "c": "#222222", "at": [1.0, 1.4]}]};
+        var XMIN = CFG.x[0], XMAX = CFG.x[1], YMIN = CFG.y[0], YMAX = CFG.y[1];
+        // Data range plus a margin under 1 unit (so no extra tick appears)
+        var BB = [XMIN - 0.8, YMAX + 0.8, XMAX + 0.8, YMIN - 0.8];
+        var COL_PT = '#222222', COL_REF = '#DC2626';
+
+        // Expand BB to the pixel aspect ratio, only towards the right / top
+        function fitBox(w, h) {
+            var bw = BB[2] - BB[0], bh = BB[1] - BB[3], r = w / h;
+            if (bw / bh < r) { return [BB[0], BB[1], BB[0] + bh * r, BB[3]]; }
+            return [BB[0], BB[3] + bw / r, BB[2], BB[3]];
+        }
+
+        function has(list, key) { return list.indexOf(key) >= 0; }
+        function num(i) { return i < 0 ? '−' + String(-i) : String(i); }
+        function same(a, b) { return a[0] === b[0] && a[1] === b[1]; }
+        function isShared(p, q) {
+            if (!CFG.shared) { return false; }
+            var s = CFG.shared.seg;
+            return (same(p, s[0]) && same(q, s[1])) || (same(p, s[1]) && same(q, s[0]));
+        }
+
+        var el = document.getElementById('board');
+        var board = null;
+
+        function draw() {
+            var i, k, j;
+            // Hand-built grid over the data rectangle, from the BB constants
+            var gridAttr = { strokeColor: '#C3C8D0', strokeWidth: 0.9, fixed: true, highlight: false, layer: 0 };
+            if (CFG.grid !== false) for (i = XMIN; i <= XMAX; i++) { if (i !== 0 || CFG.axes === false) { board.create('segment', [[i, YMIN], [i, YMAX]], gridAttr); } }
+            if (CFG.grid !== false) for (i = YMIN; i <= YMAX; i++) { if (i !== 0 || CFG.axes === false) { board.create('segment', [[XMIN, i], [XMAX, i]], gridAttr); } }
+
+            if (CFG.axes !== false) {
+            // Hand-built axes through the origin, arrowhead at the positive end
+            var axAttr = { strokeColor: '#444444', strokeWidth: 1.2, fixed: true, highlight: false, layer: 2, lastArrow: { type: 2, size: 6 } };
+            board.create('arrow', [[XMIN - 0.5, 0], [XMAX + 0.7, 0]], axAttr);
+            board.create('arrow', [[0, YMIN - 0.5], [0, YMAX + 0.7]], axAttr);
+            var tickAttr = { strokeColor: '#444444', strokeWidth: 1.2, fixed: true, highlight: false, layer: 2 };
+            var numAttr = { fontSize: 11, color: '#222222', fixed: true, highlight: false };
+            for (i = XMIN; i <= XMAX; i++) {
+                if (i === 0) { continue; }
+                board.create('segment', [[i, -0.1], [i, 0.1]], tickAttr);
+                if (has(CFG.drop, 'x' + i)) { continue; }
+                if (has(CFG.move, 'x' + i)) {
+                    board.create('text', [i, 0.2, num(i)], JXG.merge({ anchorX: 'middle', anchorY: 'bottom' }, numAttr));
+                } else {
+                    board.create('text', [i, -0.2, num(i)], JXG.merge({ anchorX: 'middle', anchorY: 'top' }, numAttr));
+                }
+            }
+            for (i = YMIN; i <= YMAX; i++) {
+                if (i === 0) { continue; }
+                board.create('segment', [[-0.1, i], [0.1, i]], tickAttr);
+                if (has(CFG.drop, 'y' + i)) { continue; }
+                if (has(CFG.move, 'y' + i)) {
+                    board.create('text', [0.2, i, num(i)], JXG.merge({ anchorX: 'left', anchorY: 'middle' }, numAttr));
+                } else {
+                    board.create('text', [-0.2, i, num(i)], JXG.merge({ anchorX: 'right', anchorY: 'middle' }, numAttr));
+                }
+            }
+
+            // Axis names
+            board.create('text', [XMAX + 0.45, 0.45, 'x'], { useKatex: true, fontSize: 14, anchorX: 'middle', anchorY: 'middle', fixed: true, highlight: false });
+            board.create('text', [0.35, YMAX + 0.45, 'y'], { useKatex: true, fontSize: 14, anchorX: 'middle', anchorY: 'middle', fixed: true, highlight: false });
+
+            }
+
+            // Mirror lines (reference lines), beneath the shapes
+            for (k = 0; k < CFG.mirrors.length; k++) {
+                var m = CFG.mirrors[k];
+                var hz = (m.y !== undefined);
+                var ends = m.ends ? m.ends : hz ? [[XMIN, m.y], [XMAX, m.y]] : [[m.x, YMIN], [m.x, YMAX]];
+                board.create('segment', ends, { strokeColor: COL_REF, strokeWidth: 1.6, dash: 2, fixed: true, highlight: false, layer: 4 });
+                board.create('text', [m.at[0], m.at[1], m.lab], { useKatex: true, fontSize: 14, color: COL_REF, anchorX: 'middle', anchorY: 'middle', fixed: true, highlight: false });
+            }
+
+            // Construction lines and arcs
+            for (k = 0; k < CFG.segs.length; k++) {
+                board.create('segment', CFG.segs[k], { strokeColor: '#6B7280', strokeWidth: 1.2, dash: 1, fixed: true, highlight: false, layer: 4 });
+            }
+            for (k = 0; k < CFG.arcs.length; k++) {
+                var a = CFG.arcs[k];
+                board.create('curve', [(function (a) { return function (u) { return a.c[0] + a.r * Math.cos(u); }; })(a), (function (a) { return function (u) { return a.c[1] + a.r * Math.sin(u); }; })(a), a.t[0], a.t[1]], { strokeColor: '#6B7280', strokeWidth: 1.2, dash: 1, fixed: true, highlight: false, layer: 4 });
+            }
+
+            // Shapes: outline only, images first, object last (on top)
+            for (k = 0; k < CFG.shapes.length; k++) {
+                var s = CFG.shapes[k];
+                var segAttr = { strokeColor: s.c, strokeWidth: 1.8, fixed: true, highlight: false, layer: 5 + k };
+                for (j = 0; j < s.v.length; j++) {
+                    var p = s.v[j], q = s.v[(j + 1) % s.v.length];
+                    if (isShared(p, q)) { continue; }
+                    board.create('segment', [p, q], segAttr);
+                }
+                board.create('text', [s.at[0], s.at[1], s.lab], { useKatex: true, fontSize: 14, color: s.c, anchorX: 'middle', anchorY: 'middle', fixed: true, highlight: false });
+            }
+
+            // Shared edge: image colour solid underneath, object colour dashed on top
+            if (CFG.shared) {
+                board.create('segment', CFG.shared.seg, { strokeColor: CFG.shared.under, strokeWidth: 1.8, fixed: true, highlight: false, layer: 8 });
+                board.create('segment', CFG.shared.seg, { strokeColor: CFG.shared.over, strokeWidth: 1.8, dash: 2, fixed: true, highlight: false, layer: 8 });
+            }
+
+            // Vectors: arrows with a filled head, label beside the shaft
+            for (k = 0; k < (CFG.vecs || []).length; k++) {
+                var v = CFG.vecs[k];
+                board.create('arrow', [v.a, v.b], { strokeColor: v.c, strokeWidth: 2.2, fixed: true, highlight: false, layer: 7, lastArrow: { type: 2, size: 7 } });
+                if (v.lab) { board.create('text', [v.at[0], v.at[1], v.lab], { useKatex: true, fontSize: 15, color: v.c, anchorX: 'middle', anchorY: 'middle', fixed: true, highlight: false }); }
+            }
+
+            for (k = 0; k < CFG.labs.length; k++) {
+                var L = CFG.labs[k];
+                board.create('text', [L.at[0], L.at[1], L.lab], { useKatex: true, fontSize: 14, color: L.c, anchorX: 'middle', anchorY: 'middle', fixed: true, highlight: false });
+            }
+
+            // Points (letter labels only, no coordinates)
+            for (k = 0; k < CFG.pts.length; k++) {
+                var d = CFG.pts[k];
+                board.create('point', d.p, { name: '', size: 2.5, color: COL_PT, fixed: true, highlight: false, showInfobox: false, withLabel: false, layer: 9 });
+                if (d.lab) {
+                    board.create('text', [d.at[0], d.at[1], d.lab], { useKatex: true, fontSize: 13, color: COL_PT, anchorX: 'middle', anchorY: 'middle', fixed: true, highlight: false });
+                }
+            }
+        }
+
+        function build(w, h) {
+            board = JXG.JSXGraph.initBoard('board', {
+                boundingbox: fitBox(w, h), keepAspectRatio: true,
+                axis: false, grid: false,
+                showNavigation: false, showCopyright: false, showInfobox: false,
+                pan: { enabled: false }, zoom: { enabled: false }
+            });
+            draw();
+        }
+
+        function onSize() {
+            var w = el.clientWidth, h = el.clientHeight;
+            if (!w || !h) { return; }            // iframe loaded hidden: wait for a real size
+            if (!board) { build(w, h); return; }
+            board.resizeContainer(w, h, true, true);
+            board.setBoundingBox(fitBox(w, h), false);
+        }
+
+        if (window.ResizeObserver) { new ResizeObserver(onSize).observe(el); }
+        window.addEventListener('resize', onSize);
+        onSize();
+    </script>
+</body>
+</html>
