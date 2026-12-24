@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Curve y = 7 - x squared with the tangent at (2, 3)</title>
+<!-- Recommended iframe: 488 x 430 px -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<style>
+html,body{margin:0;padding:0;overflow:hidden;background:transparent;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+.box{background:#fff;border-radius:8px;width:100%;max-width:488px}
+svg{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.m{font-family:KaTeX_Math,'Times New Roman',serif;font-style:italic}
+.r{font-family:KaTeX_Main,'Times New Roman',serif;font-style:normal}
+.ctl{display:flex;align-items:center;gap:12px;padding:4px 16px 10px;font-size:15px;color:#222}
+.ctl input{flex:1;min-width:120px;accent-color:#DC2626}
+.out{padding:0 16px 12px;font-size:16px;color:#222;display:flex;gap:28px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="box"><svg id="s" role="img" aria-label="Curve y = 7 - x squared with the tangent at (2, 3)"></svg><div id="ui"></div></div>
+<script>
+var C={"x": [-3, 3], "y": [-2, 8], "ux": 70, "uy": 38, "gx": 1, "gy": 1, "nx": 1, "ny": 1, "ml": 34, "mb": 20, "dom": [[-3, 3]], "col": ["#2563EB"], "segs": [{"a": [1, 7], "b": [3, -1], "c": "#DC2626", "d": 0, "w": 2}], "pts": [{"p": [2, 3], "l": "(2, 3)", "o": [12, -8], "c": "#222", "a": "start"}], "labs": [{"p": [-1.75, 6], "l": "y = 7 \u2212 x^2", "c": "#2563EB", "a": "end"}]};
+var F=[function(x){return 7-x*x}], DF=[];
+var NS='http://www.w3.org/2000/svg', s=document.getElementById('s');
+var L=C.ml, T=30, RR=34, BB=C.mb, W=L+RR+(C.x[1]-C.x[0])*C.ux, H=T+BB+(C.y[1]-C.y[0])*C.uy;
+s.setAttribute('viewBox','0 0 '+W+' '+H);
+function X(x){return L+(x-C.x[0])*C.ux} function Y(y){return T+(C.y[1]-y)*C.uy}
+function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);(p||s).appendChild(e);return e}
+function line(a,b,o){return el('line',Object.assign({x1:X(a[0]),y1:Y(a[1]),x2:X(b[0]),y2:Y(b[1]),stroke:'#222','stroke-width':2},o||{}))}
+function num(v){v=(v<0?-1:1)*Math.round(Math.abs(v)*100+1e-7)/100;return (v<0?'\u2212':'')+Math.abs(v)}
+// label markup: letters italic, digits and signs upright, ^{..} superscript
+function lab(x,y,t,o){o=o||{};var e=el('text',{x:x,y:y,'font-size':o.fs||17,fill:o.c||'#222','text-anchor':o.a||'middle','dominant-baseline':'middle'});
+ if(o.halo!==0){e.setAttribute('stroke','#fff');e.setAttribute('stroke-width',3.5);e.setAttribute('paint-order','stroke')}
+ if(o.plain){e.textContent=t;return e}
+ var i=0,up=false,back=false;while(i<t.length){var c=t[i];if(c=='^'){up=true;i++;continue}
+  var sp=el('tspan',{'class':/[A-Za-z]/.test(c)?'m':'r'},e);sp.textContent=c==' '?'\u00a0':c;
+  if(up){sp.setAttribute('font-size',(o.fs||17)*0.7);sp.setAttribute('dy',-6);back=true;up=false}else if(back){sp.setAttribute('dy',6);back=false}i++}
+ return e}
+var i,x,y;
+function steps(a,b,d){var r=[];for(var v=Math.ceil(a/d-1e-9)*d;v<=b+1e-9;v+=d)r.push(Math.round(v*1e6)/1e6);return r}
+steps(C.x[0],C.x[1],C.gx).forEach(function(v){line([v,C.y[0]],[v,C.y[1]],{stroke:'#C3C8D0','stroke-width':.9})});
+steps(C.y[0],C.y[1],C.gy).forEach(function(v){line([C.x[0],v],[C.x[1],v],{stroke:'#C3C8D0','stroke-width':.9})});
+function arrow(x1,y1,x2,y2,v){el('line',{x1:x1,y1:y1,x2:x2,y2:y2,stroke:'#444','stroke-width':1.3});el('path',{d:v?'M'+(x2-4)+' '+(y2+7)+'L'+x2+' '+y2+'L'+(x2+4)+' '+(y2+7):'M'+(x2-7)+' '+(y2-4)+'L'+x2+' '+y2+'L'+(x2-7)+' '+(y2+4),fill:'none',stroke:'#444','stroke-width':1.3})}
+arrow(X(C.x[0]),Y(0),X(C.x[1])+20,Y(0));arrow(X(0),Y(C.y[0]),X(0),Y(C.y[1])-20,1);
+if(C.xt){lab((X(C.x[0])+X(C.x[1]))/2,Y(0)+36,C.xt,{plain:1,fs:14});var q=lab(0,0,C.yt,{plain:1,fs:14});q.setAttribute('transform','translate('+(X(0)-42)+','+((Y(C.y[0])+Y(C.y[1]))/2)+') rotate(-90)')}
+else{lab(X(C.x[1])+22,Y(0)-13,'x');lab(X(0)+14,Y(C.y[1])-16,'y')}
+var cp=el('clipPath',{id:'c'});el('rect',{x:X(C.x[0]),y:Y(C.y[1])-4,width:(C.x[1]-C.x[0])*C.ux,height:(C.y[1]-C.y[0])*C.uy+8},cp);
+F.forEach(function(f,k){var d='',a=C.dom[k][0],b=C.dom[k][1];for(var n=0;n<=300;n++){var u=a+(b-a)*n/300;d+=(n?'L':'M')+X(u).toFixed(2)+' '+Y(f(u)).toFixed(2)}el('path',{d:d,fill:'none',stroke:C.col[k],'stroke-width':2.4,'clip-path':'url(#c)'})});
+steps(C.x[0],C.x[1],C.nx).forEach(function(v){if(v==0&&(C.x[0]<0||C.y[0]<0))return;lab(X(v),Y(0)+13,num(v),{plain:1,fs:12})});
+steps(C.y[0],C.y[1],C.ny).forEach(function(v){if(v==0)return;lab(X(0)-7,Y(v)+1,num(v),{plain:1,fs:12,a:'end'})});
+(C.segs||[]).forEach(function(g){line(g.a,g.b,{stroke:g.c||'#222','stroke-width':g.w||2,'stroke-dasharray':g.d?'6 5':'none'})});
+(C.pts||[]).forEach(function(p){el('circle',{cx:X(p.p[0]),cy:Y(p.p[1]),r:4.6,fill:p.c||'#222'});if(p.l)lab(X(p.p[0])+p.o[0],Y(p.p[1])+p.o[1],p.l,{a:p.a||'middle'})});
+(C.labs||[]).forEach(function(p){lab(X(p.p[0]),Y(p.p[1]),p.l,{c:p.c,a:p.a||'middle'})});
+if(C.move){var M=C.move,ln=[],dot=[],cur=M.start;
+ F.forEach(function(f,k){ln.push(el('line',{stroke:C.tc[k],'stroke-width':2.2,'clip-path':'url(#c)'}));dot.push(el('circle',{r:8,fill:C.tc[k],stroke:'#fff','stroke-width':2,style:'cursor:grab'}))});
+ var ui=document.getElementById('ui');ui.innerHTML='<div class="ctl"><label for="r">Move the point</label><input id="r" type="range" min="'+M.min+'" max="'+M.max+'" step="'+M.step+'" value="'+cur+'"></div><div class="out" aria-live="polite" id="o"></div>';
+ var r=document.getElementById('r'),o=document.getElementById('o');
+ function up(v){cur=Math.max(M.min,Math.min(M.max,Math.round((v-M.min)/M.step)*M.step+M.min));r.value=cur;var h='<span><span class="m">x</span> = '+num(cur)+'</span>';
+  F.forEach(function(f,k){var m=DF[k](cur),y=f(cur),px=M.len/Math.sqrt(C.ux*C.ux+m*m*C.uy*C.uy);ln[k].setAttribute('x1',X(cur-px));ln[k].setAttribute('y1',Y(y-m*px));ln[k].setAttribute('x2',X(cur+px));ln[k].setAttribute('y2',Y(y+m*px));dot[k].setAttribute('cx',X(cur));dot[k].setAttribute('cy',Y(y));h+='<span style="color:'+C.tc[k]+'">'+M.txt[k]+' = <b>'+num(m)+'</b></span>'});o.innerHTML=h}
+ r.addEventListener('input',function(){up(parseFloat(r.value))});
+ var dr=false;function at(e){var b=s.getBoundingClientRect();up(C.x[0]+((e.clientX-b.left)*W/b.width-L)/C.ux)}
+ dot.forEach(function(d){d.addEventListener('pointerdown',function(e){dr=true;s.setPointerCapture(e.pointerId);e.preventDefault()})});
+ s.addEventListener('pointermove',function(e){if(dr)at(e)});s.addEventListener('pointerup',function(){dr=false});s.addEventListener('pointercancel',function(){dr=false});
+ up(cur)}
+</script>
+</body>
+</html>
