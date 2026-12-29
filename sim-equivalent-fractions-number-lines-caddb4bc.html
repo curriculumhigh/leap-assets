@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Equivalent Fractions on Number Lines</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 500px; margin: 0; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        var board = JXG.JSXGraph.initBoard('board', {
+            boundingbox: [-2.5, 10.5, 13, -0.5],
+            axis: false,
+            grid: false,
+            showNavigation: false,
+            showCopyright: false,
+            pan: { enabled: false },
+            zoom: { enabled: false }
+        });
+
+        // ── Layout constants ────────────────────────────────────────────
+        var X0 = 1.0;       // left endpoint x (0)
+        var X1 = 11.0;      // right endpoint x (1)
+        var SPAN = X1 - X0;
+        var TICK_H = 0.35;   // tick half-height
+        var ARROW_EXT = 1.0; // how far arrows extend beyond 0 and 1
+
+        var COL_LINE = '#444444';
+        var COL_HL = '#2563EB';
+        var COL_REF = '#DC2626';
+
+        // Y positions for the three number lines (top to bottom)
+        var Y = [8.5, 5.0, 1.5];
+
+        // Line configs: [divisions, numerator, denominator]
+        var LINES = [
+            { div: 2,  num: 1,  den: 2  },
+            { div: 4,  num: 2,  den: 4  },
+            { div: 10, num: 5,  den: 10 }
+        ];
+
+        // ── Draw each number line ──────────────────────────────────────
+        for (var i = 0; i < LINES.length; i++) {
+            var y = Y[i];
+            var cfg = LINES[i];
+            var markedX = X0 + SPAN * (cfg.num / cfg.den);
+
+            // Number line with arrows extending beyond 0 and 1
+            board.create('arrow', [[X0, y], [X0 - ARROW_EXT, y]], {
+                strokeColor: COL_LINE, strokeWidth: 1.5, fixed: true, highlight: false,
+                lastArrow: { type: 2, size: 6 }
+            });
+            board.create('segment', [[X0, y], [X1, y]], {
+                strokeColor: COL_LINE, strokeWidth: 1.5, fixed: true, highlight: false
+            });
+            board.create('arrow', [[X1, y], [X1 + ARROW_EXT, y]], {
+                strokeColor: COL_LINE, strokeWidth: 1.5, fixed: true, highlight: false,
+                lastArrow: { type: 2, size: 6 }
+            });
+
+            // Highlighted segment from 0 to marked point
+            board.create('segment', [[X0, y], [markedX, y]], {
+                strokeColor: COL_HL, strokeWidth: 4, fixed: true, highlight: false, layer: 7
+            });
+
+            // Tick marks at each subdivision
+            for (var t = 0; t <= cfg.div; t++) {
+                var tx = X0 + SPAN * (t / cfg.div);
+                var isEndpoint = (t === 0 || t === cfg.div);
+                var isMarked = (t === cfg.num);
+                var th = (isEndpoint || isMarked) ? TICK_H * 1.4 : TICK_H;
+                var tCol = isMarked ? COL_HL : COL_LINE;
+                var tWidth = (isEndpoint || isMarked) ? 2 : 1.2;
+
+                board.create('segment', [[tx, y - th], [tx, y + th]], {
+                    strokeColor: tCol, strokeWidth: tWidth, fixed: true, highlight: false,
+                    layer: isMarked ? 8 : 5
+                });
+            }
+
+            // Marked point
+            board.create('point', [markedX, y], {
+                name: '', size: 5, color: COL_HL, fixed: true, highlight: false,
+                strokeColor: COL_HL, layer: 9
+            });
+
+            // Fraction label — shifted to the right of the dashed line so no overlap
+            var fracLatex = '\\tfrac{' + cfg.num + '}{' + cfg.den + '}';
+            board.create('text', [markedX + 0.55, y + 1.05, fracLatex], {
+                useKatex: true, fontSize: 15, color: COL_HL,
+                anchorX: 'left', anchorY: 'bottom',
+                fixed: true, highlight: false, cssStyle: 'font-weight:bold'
+            });
+
+            // Endpoint labels: 0 and 1
+            board.create('text', [X0, y - 0.85, '0'], {
+                useKatex: true, fontSize: 13, color: '#222222',
+                anchorX: 'middle', anchorY: 'top',
+                fixed: true, highlight: false
+            });
+            board.create('text', [X1, y - 0.85, '1'], {
+                useKatex: true, fontSize: 13, color: '#222222',
+                anchorX: 'middle', anchorY: 'top',
+                fixed: true, highlight: false
+            });
+        }
+
+        // ── Vertical dashed alignment line through all marked points ───
+        var markedXPos = X0 + SPAN * 0.5;
+        board.create('segment', [[markedXPos, Y[0] + 1.8], [markedXPos, Y[2] - 1.0]], {
+            strokeColor: COL_REF, strokeWidth: 1.0, dash: 3,
+            fixed: true, highlight: false, layer: 4
+        });
+    </script>
+</body>
+</html>
