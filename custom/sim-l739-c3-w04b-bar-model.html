@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bar model: 88% of the original value is $7920</title>
+    <!-- Static figure. Recommended iframe: 461 x 190 px -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .container { max-width: 500px; margin: 0 auto; padding: 6px; height: calc(100% - 12px); }
+        .board-wrapper { background: white; border-radius: 8px; padding: 10px; height: calc(100% - 20px); }
+        #board { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="board-wrapper">
+            <div id="board"></div>
+        </div>
+    </div>
+    <script>
+        // Percentage bar: the whole bar is 100 units long and the shaded part is exactly 88.
+        var BB = [-3, 30, 103, -16], PART = 88, H = 14;
+        var EDGE = '#555555', SHADE = '#2563EB', MARK = '#3B82F6';
+        var el = document.getElementById('board'), board = null;
+
+        // Square bracket from a to b: arms start at y0 (by the bar), spine at y1
+        function bracket(a, b, y0, y1) {
+            var at = { strokeColor: MARK, strokeWidth: 1.0, fixed: true, highlight: false, point1: { name: '', visible: false, fixed: true }, point2: { name: '', visible: false, fixed: true } };
+            board.create('segment', [[a, y0], [a, y1]], at);
+            board.create('segment', [[a, y1], [b, y1]], at);
+            board.create('segment', [[b, y1], [b, y0]], at);
+        }
+        function box(a, b, fill, op) {
+            board.create('polygon', [[a, 0], [b, 0], [b, H], [a, H]], {
+                fillColor: fill, fillOpacity: op, highlight: false, fixed: true, hasInnerPoints: false,
+                vertices: { name: '', visible: false, fixed: true },
+                borders: { strokeColor: EDGE, strokeWidth: 1.8, fixed: true, highlight: false }
+            });
+        }
+        function label(x, y, tex, col) {
+            board.create('text', [x, y, tex], { useKatex: true, fontSize: 13, color: col, anchorX: 'middle', anchorY: 'middle', fixed: true, highlight: false });
+        }
+        function draw() {
+            box(0, PART, SHADE, 0.12);
+            box(PART, 100, 'none', 0);
+            label(PART / 2, H / 2, '\\$7920', '#222222');
+            bracket(0, 100, H + 1.5, H + 4.5);
+            label(50, H + 10, '100\\% = {?}', MARK);
+            bracket(0, PART, -1.5, -4.5);
+            label(PART / 2, -10, '88\\%', MARK);
+        }
+        // Built once the frame has a size (it may load hidden), and rebuilt on resize
+        function render() {
+            var w = el.clientWidth, h = el.clientHeight;
+            if (w < 20 || h < 20) { return; }
+            if (board) { JXG.JSXGraph.freeBoard(board); }
+            board = JXG.JSXGraph.initBoard('board', {
+                boundingbox: BB, axis: false, grid: false, keepAspectRatio: false,
+                showNavigation: false, showCopyright: false, showInfobox: false,
+                pan: { enabled: false }, zoom: { enabled: false, wheel: false }
+            });
+            draw();
+        }
+        render();
+        new ResizeObserver(render).observe(el);
+    </script>
+</body>
+</html>
